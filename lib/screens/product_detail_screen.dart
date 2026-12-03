@@ -1,0 +1,319 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import '../app/format.dart';
+import '../app/theme.dart';
+import '../logic/recommender.dart';
+import '../models/product.dart';
+import '../models/profile.dart';
+import '../viewmodels/favorite_provider.dart';
+import '../viewmodels/profile_provider.dart';
+import '../widgets/amount_sheet.dart';
+import '../widgets/buttons.dart';
+import '../widgets/common.dart';
+import '../widgets/product_card.dart';
+
+class ProductDetailScreen extends StatefulWidget {
+  const ProductDetailScreen({super.key, required this.product, this.best = false});
+
+  final Product product;
+  final bool best;
+
+  @override
+  State<ProductDetailScreen> createState() => _ProductDetailScreenState();
+}
+
+class _ProductDetailScreenState extends State<ProductDetailScreen> {
+  late int _amount =
+      widget.product.kind == ProductKind.savings ? 500000 : 10000000;
+
+  bool get _monthly => widget.product.kind == ProductKind.savings;
+
+  Future<void> _editAmount() async {
+    final value = await showAmountSheet(
+      context,
+      initial: _amount,
+      monthly: _monthly,
+    );
+    if (value != null) setState(() => _amount = value);
+  }
+
+  void _toggleFavorite(FavoriteProvider favorites, bool saved) {
+    favorites.toggle(widget.product);
+    HapticFeedback.mediumImpact();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(saved ? '관심 상품에서 뺐어요' : '관심 상품에 담았어요'),
+          action: SnackBarAction(
+            label: '되돌리기',
+            onPressed: () => favorites.toggle(widget.product),
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final product = widget.product;
+    final profile = context.watch<ProfileProvider>().profile;
+    final favorites = context.watch<FavoriteProvider>();
+    final saved = favorites.contains(product);
+
+    return Scaffold(
+      appBar: AppBar(),
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              children: [
+                Hero(
+                  tag: heroTag(product),
+                  child: Material(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: ProductHeadline(
+                        product: product,
+                        profile: profile,
+                        best: widget.best,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (profile != null)
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 120),
+                    child: AppCard(
+                      color: AppColors.accentSoft,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.check_circle_outline, color: AppColors.accent, size: 20),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              Recommender.reason(product, profile, best: widget.best),
+                              style: AppText.body.copyWith(color: AppColors.text),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 180),
+                  child: _Calculator(
+                    product: product,
+                    profile: profile,
+                    amount: _amount,
+                    monthly: _monthly,
+                    onEdit: _editAmount,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 240),
+                  child: AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('알아 두세요', style: AppText.heading),
+                        const SizedBox(height: 12),
+                        for (final line in [product.summary, ...product.conditions])
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Padding(
+                                  padding: EdgeInsets.only(top: 9, right: 10),
+                                  child: SizedBox(
+                                    width: 4,
+                                    height: 4,
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: AppColors.textMuted,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Expanded(child: Text(line, style: AppText.body)),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  '예시 데이터예요. 정보 제공 목적이며 투자 권유가 아니에요.',
+                  style: AppText.caption,
+                ),
+              ],
+            ),
+          ),
+          BottomCta(
+            children: [
+              AppButton(
+                label: saved ? '관심 상품에서 빼기' : '관심 상품에 담기',
+                tone: saved ? ButtonTone.neutral : ButtonTone.primary,
+                onPressed: () => _toggleFavorite(favorites, saved),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 얼마를 넣으면 얼마를 받는지. 금액을 바꾸면 결과 숫자가 굴러가듯 바뀐다.
+class _Calculator extends StatelessWidget {
+  const _Calculator({
+    required this.product,
+    required this.profile,
+    required this.amount,
+    required this.monthly,
+    required this.onEdit,
+  });
+
+  final Product product;
+  final Profile? profile;
+  final int amount;
+  final bool monthly;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final interest = Recommender.interest(product, amount, profile);
+    final saving = product.kind.isSaving;
+    final taxFree = Recommender.isTaxFree(product, profile);
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(monthly ? '매달 넣을 돈' : '넣을 돈', style: AppText.caption),
+          const SizedBox(height: 4),
+          Semantics(
+            button: true,
+            label: '금액 바꾸기',
+            child: InkWell(
+              onTap: onEdit,
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        won(amount),
+                        style: AppText.figureSmall.copyWith(fontSize: 22),
+                      ),
+                    ),
+                    Text(
+                      '바꾸기',
+                      style: AppText.caption.copyWith(
+                        color: AppColors.accent,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, color: AppColors.accent, size: 20),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Divider(height: 1, color: AppColors.line),
+          ),
+          if (saving) ...[
+            Text('${product.months}개월 뒤 받는 이자', style: AppText.caption),
+            const SizedBox(height: 4),
+            CountUpText(
+              value: interest.net,
+              format: (v) => '+${won(v)}',
+              style: AppText.figure.copyWith(color: AppColors.accent),
+            ),
+            const SizedBox(height: 16),
+            _Row(label: '넣은 돈', value: won(interest.principal)),
+            _Row(label: '세금 떼기 전 이자', value: won(interest.gross)),
+            _Row(
+              label: '세금',
+              value: taxFree ? '0원 · 비과세' : '-${won(interest.tax)} (15.4%)',
+              highlight: taxFree,
+            ),
+            const SizedBox(height: 4),
+            _Row(label: '만기에 받는 돈', value: won(interest.total), strong: true),
+          ] else ...[
+            Text('1년 뒤 예상 수익 (과거 평균 기준)', style: AppText.caption),
+            const SizedBox(height: 4),
+            if (product.rate > 0)
+              CountUpText(
+                value: interest.gross,
+                format: (v) => '+${won(v)}',
+                style: AppText.figure,
+              )
+            else
+              Text('예측하기 어려워요', style: AppText.figure.copyWith(fontSize: 24)),
+            const SizedBox(height: 8),
+            Text(
+              '보장되지 않아요. 같은 기간에 손실이 날 수도 있어요',
+              style: AppText.caption.copyWith(color: AppColors.warn, fontSize: 14),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.label,
+    required this.value,
+    this.strong = false,
+    this.highlight = false,
+  });
+
+  final String label;
+  final String value;
+  final bool strong;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: strong ? AppText.label : AppText.body.copyWith(fontSize: 15),
+            ),
+          ),
+          Text(
+            value,
+            style: AppText.figureSmall.copyWith(
+              fontSize: strong ? 17 : 15,
+              fontWeight: strong ? FontWeight.w600 : FontWeight.w500,
+              color: highlight ? AppColors.accent : AppColors.text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

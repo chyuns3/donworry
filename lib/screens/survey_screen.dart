@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import '../app/motion.dart';
+import '../app/theme.dart';
+import '../logic/survey.dart';
+import '../viewmodels/profile_provider.dart';
+import '../widgets/buttons.dart';
+import '../widgets/common.dart';
+import '../widgets/option_tile.dart';
+import 'result_screen.dart';
+
+/// 한 화면에 질문 하나. 나이(입력) → 선택 질문 6개.
+class SurveyScreen extends StatefulWidget {
+  const SurveyScreen({super.key});
+
+  @override
+  State<SurveyScreen> createState() => _SurveyScreenState();
+}
+
+class _SurveyScreenState extends State<SurveyScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _ageController = TextEditingController();
+  final Map<String, int> _scores = {};
+  int _step = 0;
+  bool _forward = true;
+
+  int get _total => surveyQuestions.length + 1;
+  bool get _isLast => _step == _total - 1;
+
+  bool get _canNext => _step == 0
+      ? _ageController.text.isNotEmpty
+      : _scores.containsKey(surveyQuestions[_step - 1].id);
+
+  @override
+  void initState() {
+    super.initState();
+    _ageController.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _ageController.dispose();
+    super.dispose();
+  }
+
+  void _next() {
+    if (_step == 0) {
+      if (!_formKey.currentState!.validate()) {
+        HapticFeedback.lightImpact();
+        return;
+      }
+      FocusScope.of(context).unfocus();
+    }
+    if (_isLast) {
+      _finish();
+      return;
+    }
+    setState(() {
+      _forward = true;
+      _step++;
+    });
+  }
+
+  void _back() {
+    if (_step == 0) {
+      Navigator.of(context).maybePop();
+      return;
+    }
+    setState(() {
+      _forward = false;
+      _step--;
+    });
+  }
+
+  void _finish() {
+    context.read<ProfileProvider>().diagnose(
+          age: int.parse(_ageController.text),
+          scores: Map.of(_scores),
+        );
+    Navigator.of(context).pushReplacement(fadeRoute<void>(const ResultScreen()));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: _step == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            tooltip: '이전',
+            onPressed: _back,
+          ),
+          title: Text('${_step + 1} / $_total', style: AppText.caption),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(3),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: (_step + 1) / _total),
+              duration: Motion.of(context, Motion.slow),
+              curve: Motion.curve,
+              builder: (context, value, _) => LinearProgressIndicator(
+                value: value,
+                minHeight: 3,
+                backgroundColor: AppColors.fill,
+                color: AppColors.accent,
+              ),
+            ),
+          ),
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: Motion.of(context, Motion.base),
+                switchInCurve: Motion.curve,
+                switchOutCurve: Curves.easeIn,
+                layoutBuilder: (current, previous) => Stack(
+                  alignment: Alignment.topLeft,
+                  children: [...previous, ?current],
+                ),
+                transitionBuilder: (child, animation) {
+                  final incoming = child.key == ValueKey(_step);
+                  final direction = _forward ? 1.0 : -1.0;
+                  final dx = direction * (incoming ? 0.08 : -0.08);
+                  return FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween(begin: Offset(dx, 0), end: Offset.zero)
+                          .animate(animation),
+                      child: child,
+                    ),
+                  );
+                },
+                child: KeyedSubtree(
+                  key: ValueKey(_step),
+                  child: _step == 0
+                      ? _buildAgeStep()
+                      : _buildQuestion(surveyQuestions[_step - 1]),
+                ),
+              ),
+            ),
+            BottomCta(
+              children: [
+                AppButton(
+                  label: _isLast ? '결과 보기' : '다음',
+                  onPressed: _canNext ? _next : null,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAgeStep() {
+    const big = TextStyle(fontSize: 32);
+    return Form(
+      key: _formKey,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+        children: [
+          const Text('나이를 알려 주세요', style: AppText.title),
+          const SizedBox(height: 8),
+          const Text('나이에 따라 가입할 수 있는 상품과 세금 혜택이 달라져요', style: AppText.body),
+          const SizedBox(height: 32),
+          TextFormField(
+            controller: _ageController,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.done,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(3),
+            ],
+            style: AppText.figure.merge(big),
+            cursorColor: AppColors.accent,
+            decoration: InputDecoration(
+              hintText: '예) 25',
+              hintStyle: AppText.figure
+                  .merge(big)
+                  .copyWith(color: AppColors.lineStrong),
+              suffixText: '세',
+              suffixStyle: AppText.heading,
+              enabledBorder: const UnderlineInputBorder(
+                borderSide: BorderSide(color: AppColors.lineStrong),
+              ),
+              focusedBorder: const UnderlineInputBorder(
+                borderSide: BorderSide(color: AppColors.accent, width: 2),
+              ),
+              errorStyle: const TextStyle(color: AppColors.warn, fontSize: 14),
+            ),
+            validator: (value) {
+              final age = int.tryParse(value ?? '');
+              if (age == null) return '나이를 숫자로 적어 주세요';
+              if (age < 19) return '만 19세부터 이용할 수 있어요';
+              if (age > 120) return '나이를 한 번 더 확인해 주세요';
+              return null;
+            },
+            onFieldSubmitted: (_) {
+              if (_canNext) _next();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuestion(SurveyQuestion question) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+      children: [
+        Text(question.title, style: AppText.title),
+        const SizedBox(height: 8),
+        Text(question.help, style: AppText.body),
+        const SizedBox(height: 28),
+        for (var i = 0; i < question.options.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: FadeSlideIn(
+              delay: Duration(milliseconds: 40 * i),
+              child: OptionTile(
+                label: question.options[i].label,
+                selected: _scores[question.id] == question.options[i].score,
+                onTap: () => setState(
+                  () => _scores[question.id] = question.options[i].score,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

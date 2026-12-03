@@ -1,0 +1,74 @@
+enum ProductKind {
+  deposit('예금'),
+  savings('적금'),
+  bond('채권형'),
+  etf('ETF'),
+  stock('주식'),
+  crypto('코인');
+
+  const ProductKind(this.label);
+
+  final String label;
+
+  /// 원금이 보장되는 예금·적금인가
+  bool get isSaving => this == deposit || this == savings;
+}
+
+class Product {
+  const Product({
+    required this.id,
+    required this.name,
+    required this.provider,
+    required this.kind,
+    required this.risk,
+    required this.rate,
+    required this.summary,
+    this.months = 12,
+    this.minAge,
+    this.maxAge,
+    this.taxFreeEligible = false,
+    this.conditions = const [],
+  });
+
+  final String id;
+  final String name;
+  final String provider;
+  final ProductKind kind;
+
+  /// 위험 등급 1(매우 낮음) ~ 5(매우 높음)
+  final int risk;
+
+  /// 예금·적금: 최고 금리(연 %, 세전) / 투자 상품: 과거 평균 기대 수익률(연 %), 0이면 예측 불가
+  final double rate;
+  final String summary;
+  final int months;
+  final int? minAge;
+  final int? maxAge;
+
+  /// 비과세종합저축으로 가입할 수 있는가 (만 65세 이상)
+  final bool taxFreeEligible;
+  final List<String> conditions;
+
+  /// json-server 연결 때 쓴다 (db.json의 products)
+  factory Product.fromJson(Map<String, dynamic> json) => Product(
+        id: json['id'].toString(),
+        name: json['name'] as String,
+        provider: json['provider'] as String,
+        kind: ProductKind.values.byName(json['kind'] as String),
+        risk: json['risk'] as int,
+        rate: (json['rate'] as num).toDouble(),
+        summary: json['summary'] as String? ?? '',
+        months: json['months'] as int? ?? 12,
+        minAge: json['minAge'] as int?,
+        maxAge: json['maxAge'] as int?,
+        taxFreeEligible: json['taxFreeEligible'] as bool? ?? false,
+        conditions:
+            (json['conditions'] as List<dynamic>?)?.cast<String>() ?? const [],
+      );
+
+  @override
+  bool operator ==(Object other) => other is Product && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}

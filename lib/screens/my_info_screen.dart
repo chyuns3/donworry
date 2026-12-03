@@ -1,0 +1,252 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import '../app/format.dart';
+import '../app/motion.dart';
+import '../app/theme.dart';
+import '../logic/recommender.dart';
+import '../models/product.dart';
+import '../viewmodels/favorite_provider.dart';
+import '../viewmodels/profile_provider.dart';
+import '../widgets/buttons.dart';
+import '../widgets/common.dart';
+import 'product_detail_screen.dart';
+import 'survey_screen.dart';
+
+class MyInfoScreen extends StatefulWidget {
+  const MyInfoScreen({super.key});
+
+  @override
+  State<MyInfoScreen> createState() => _MyInfoScreenState();
+}
+
+class _MyInfoScreenState extends State<MyInfoScreen> {
+  final _listKey = GlobalKey<AnimatedListState>();
+  late final FavoriteProvider _favorites;
+  late List<Product> _items;
+
+  @override
+  void initState() {
+    super.initState();
+    _favorites = context.read<FavoriteProvider>();
+    _items = List.of(_favorites.items);
+    _favorites.addListener(_sync);
+  }
+
+  @override
+  void dispose() {
+    _favorites.removeListener(_sync);
+    super.dispose();
+  }
+
+  /// 다른 화면에서 담거나 뺀 관심 상품을 목록 움직임과 함께 맞춘다.
+  void _sync() {
+    final next = _favorites.items;
+    final duration = Motion.of(context, Motion.base);
+    for (var i = _items.length - 1; i >= 0; i--) {
+      if (!next.contains(_items[i])) {
+        final removed = _items.removeAt(i);
+        _listKey.currentState?.removeItem(
+          i,
+          (context, animation) => _buildRow(removed, animation),
+          duration: duration,
+        );
+      }
+    }
+    for (var i = 0; i < next.length; i++) {
+      if (!_items.contains(next[i])) {
+        _items.insert(i, next[i]);
+        _listKey.currentState?.insertItem(i, duration: duration);
+      }
+    }
+    setState(() {});
+  }
+
+  void _remove(Product product) {
+    _favorites.remove(product);
+    HapticFeedback.lightImpact();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: const Text('관심 상품에서 뺐어요'),
+          action: SnackBarAction(
+            label: '되돌리기',
+            onPressed: () => _favorites.toggle(product),
+          ),
+        ),
+      );
+  }
+
+  Widget _buildRow(Product product, Animation<double> animation) {
+    final profile = context.read<ProfileProvider>().profile;
+    final curved = CurvedAnimation(parent: animation, curve: Motion.curve);
+    final rate = product.kind.isSaving
+        ? '세후 연 ${pct(Recommender.afterTaxRate(product, profile))}%'
+        : product.rate > 0
+            ? '기대 수익 연 ${pct(product.rate)}%'
+            : '수익 예측 어려움';
+    return SizeTransition(
+      sizeFactor: curved,
+      child: FadeTransition(
+        opacity: curved,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Material(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                fadeRoute<void>(ProductDetailScreen(product: product)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 8, 14),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(product.name, style: AppText.label),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${product.provider} · $rate',
+                            style: AppText.caption,
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close, size: 20),
+                      color: AppColors.textMuted,
+                      tooltip: '관심 상품에서 빼기',
+                      onPressed: () => _remove(product),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profileProvider = context.watch<ProfileProvider>();
+    final profile = profileProvider.profile!;
+    final duration = Motion.of(context, Motion.base);
+
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+        children: [
+          const Text('내 정보', style: AppText.title),
+          const SizedBox(height: 20),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('나의 투자 성향', style: AppText.caption),
+                const SizedBox(height: 4),
+                Text(
+                  profile.type.label,
+                  style: AppText.title.copyWith(fontSize: 22, color: AppColors.accent),
+                ),
+                const SizedBox(height: 4),
+                Text(profile.type.summary, style: AppText.body),
+                const SizedBox(height: 2),
+                Text('만 ${profile.age}세 기준', style: AppText.caption),
+                const SizedBox(height: 16),
+                AppButton(
+                  label: '다시 진단하기',
+                  tone: ButtonTone.neutral,
+                  height: 48,
+                  onPressed: () => Navigator.of(context).pushAndRemoveUntil(
+                    fadeRoute<void>(const SurveyScreen()),
+                    (_) => false,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          AppCard(
+            padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('글씨 크게 보기', style: AppText.label),
+                      SizedBox(height: 2),
+                      Text('화면의 글씨를 크게 키워요', style: AppText.caption),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: profileProvider.seniorMode,
+                  activeTrackColor: AppColors.accent,
+                  onChanged: (value) {
+                    HapticFeedback.selectionClick();
+                    profileProvider.setSeniorMode(value);
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 28),
+          Row(
+            children: [
+              const Text('관심 상품', style: AppText.heading),
+              const SizedBox(width: 6),
+              AnimatedSwitcher(
+                duration: duration,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: ScaleTransition(scale: animation, child: child),
+                ),
+                child: Text(
+                  '${_items.length}',
+                  key: ValueKey(_items.length),
+                  style: AppText.heading.copyWith(color: AppColors.accent),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          AnimatedSwitcher(
+            duration: duration,
+            child: _items.isEmpty
+                ? const AppCard(
+                    key: ValueKey('empty'),
+                    child: Text(
+                      '아직 담은 상품이 없어요.\n상품 상세에서 관심 상품에 담을 수 있어요',
+                      style: AppText.body,
+                    ),
+                  )
+                : const SizedBox.shrink(key: ValueKey('list')),
+          ),
+          AnimatedList(
+            key: _listKey,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            initialItemCount: _items.length,
+            itemBuilder: (context, index, animation) =>
+                _buildRow(_items[index], animation),
+          ),
+          const SizedBox(height: 24),
+          const Text(
+            '돈워리는 정보 제공 목적이며 투자 권유가 아니에요.\n예시 데이터로 보여 드리고 있어요.',
+            style: AppText.caption,
+          ),
+        ],
+      ),
+    );
+  }
+}
