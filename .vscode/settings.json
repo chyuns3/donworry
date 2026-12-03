@@ -1,0 +1,5 @@
+{
+  "chat.useAgentsMdFile": true,
+  "chat.promptFiles": true,
+  "dart.flutterSdkPath": "D:\\f\\flutter"
+}
