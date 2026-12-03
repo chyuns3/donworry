@@ -8,6 +8,7 @@ import '../logic/survey.dart';
 import '../viewmodels/profile_provider.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
+import '../widgets/marketing_consent.dart';
 import '../widgets/option_tile.dart';
 import 'result_screen.dart';
 
@@ -26,6 +27,9 @@ class _SurveyScreenState extends State<SurveyScreen> {
   int _step = 0;
   bool _forward = true;
 
+  /// 광고 수신 동의. 다크패턴 예시(✕)에서는 미리 체크된 채로 시작한다.
+  late bool _consent;
+
   int get _total => surveyQuestions.length + 1;
   bool get _isLast => _step == _total - 1;
 
@@ -36,7 +40,15 @@ class _SurveyScreenState extends State<SurveyScreen> {
   @override
   void initState() {
     super.initState();
+    _consent = context.read<ProfileProvider>().darkPatternDemo;
     _ageController.addListener(() => setState(() {}));
+  }
+
+  void _switchConsentVersion() {
+    final provider = context.read<ProfileProvider>();
+    final dark = !provider.darkPatternDemo;
+    provider.setDarkPatternDemo(dark);
+    setState(() => _consent = dark);
   }
 
   @override
@@ -75,10 +87,12 @@ class _SurveyScreenState extends State<SurveyScreen> {
   }
 
   void _finish() {
-    context.read<ProfileProvider>().diagnose(
-          age: int.parse(_ageController.text),
-          scores: Map.of(_scores),
-        );
+    final provider = context.read<ProfileProvider>();
+    provider.diagnose(
+      age: int.parse(_ageController.text),
+      scores: Map.of(_scores),
+    );
+    provider.setMarketingConsent(_consent);
     Navigator.of(context).pushReplacement(fadeRoute<void>(const ResultScreen()));
   }
 
@@ -146,6 +160,22 @@ class _SurveyScreenState extends State<SurveyScreen> {
             ),
             BottomCta(
               children: [
+                AnimatedSize(
+                  duration: Motion.of(context, Motion.base),
+                  curve: Motion.curve,
+                  child: _isLast
+                      ? Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: MarketingConsent(
+                            darkPattern:
+                                context.watch<ProfileProvider>().darkPatternDemo,
+                            value: _consent,
+                            onChanged: (v) => setState(() => _consent = v),
+                            onSwitchVersion: _switchConsentVersion,
+                          ),
+                        )
+                      : const SizedBox(width: double.infinity),
+                ),
                 AppButton(
                   label: _isLast ? '결과 보기' : '다음',
                   onPressed: _canNext ? _next : null,

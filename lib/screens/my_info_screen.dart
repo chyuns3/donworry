@@ -14,6 +14,53 @@ import '../widgets/common.dart';
 import 'product_detail_screen.dart';
 import 'survey_screen.dart';
 
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.title,
+    required this.caption,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String caption;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AppText.label),
+                const SizedBox(height: 2),
+                AnimatedSwitcher(
+                  duration: Motion.of(context, Motion.base),
+                  child: Text(caption, key: ValueKey(caption), style: AppText.caption),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Switch(
+            value: value,
+            activeTrackColor: AppColors.accent,
+            onChanged: (v) {
+              HapticFeedback.selectionClick();
+              onChanged(v);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class MyInfoScreen extends StatefulWidget {
   const MyInfoScreen({super.key});
 
@@ -176,28 +223,38 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
           ),
           const SizedBox(height: 12),
           AppCard(
-            padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
-            child: Row(
+            padding: const EdgeInsets.fromLTRB(20, 4, 12, 4),
+            child: Column(
               children: [
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('글씨 크게 보기', style: AppText.label),
-                      SizedBox(height: 2),
-                      Text('화면의 글씨를 크게 키워요', style: AppText.caption),
-                    ],
-                  ),
-                ),
-                Switch(
+                _SwitchRow(
+                  title: '글씨 크게 보기',
+                  caption: '화면의 글씨를 크게 키워요',
                   value: profileProvider.seniorMode,
-                  activeTrackColor: AppColors.accent,
-                  onChanged: (value) {
-                    HapticFeedback.selectionClick();
-                    profileProvider.setSeniorMode(value);
-                  },
+                  onChanged: profileProvider.setSeniorMode,
+                ),
+                const Divider(height: 1, color: AppColors.line),
+                // 쉬운 취소: 설문에서 동의했더라도 여기서 한 번에 끌 수 있다.
+                _SwitchRow(
+                  title: '광고·혜택 알림',
+                  caption: profileProvider.marketingConsent
+                      ? '동의한 상태예요. 끄면 바로 받지 않아요'
+                      : '받지 않는 상태예요',
+                  value: profileProvider.marketingConsent,
+                  onChanged: profileProvider.setMarketingConsent,
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          AppCard(
+            color: AppColors.fill,
+            padding: const EdgeInsets.fromLTRB(20, 4, 12, 4),
+            child: _SwitchRow(
+              title: '다크패턴 예시 켜기 (발표용)',
+              caption: '켜면 설문 마지막의 광고 수신 동의가 미리 체크된 채로 나와요. '
+                  '실제로 광고를 보내지 않아요',
+              value: profileProvider.darkPatternDemo,
+              onChanged: profileProvider.setDarkPatternDemo,
             ),
           ),
           const SizedBox(height: 28),
