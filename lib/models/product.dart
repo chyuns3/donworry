@@ -1,14 +1,17 @@
 enum ProductKind {
-  deposit('예금'),
-  savings('적금'),
-  bond('채권형'),
-  etf('ETF'),
-  stock('주식'),
-  crypto('코인');
+  deposit('예금', '예금 · 한 번에 맡기기'),
+  savings('적금', '적금 · 매달 모으기'),
+  bond('채권형', '나라에 빌려주는 투자'),
+  etf('ETF', '여러 회사에 나눠 투자'),
+  stock('주식', '회사 한 곳에 투자'),
+  crypto('코인', '코인');
 
-  const ProductKind(this.label);
+  const ProductKind(this.label, this.easyLabel);
 
   final String label;
+
+  /// 쉬운 말로 보기에서 쓰는 이름
+  final String easyLabel;
 
   /// 원금이 보장되는 예금·적금인가
   bool get isSaving => this == deposit || this == savings;

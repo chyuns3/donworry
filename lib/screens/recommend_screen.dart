@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../app/easy.dart';
 import '../app/motion.dart';
 import '../app/theme.dart';
 import '../logic/recommender.dart';
@@ -10,6 +11,7 @@ import '../viewmodels/product_provider.dart';
 import '../viewmodels/profile_provider.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
+import '../widgets/easy_toggle.dart';
 import '../widgets/product_card.dart';
 import '../widgets/risk_confirm_sheet.dart';
 import 'product_detail_screen.dart';
@@ -111,17 +113,36 @@ class _ProductList extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
       children: [
-        Text('${profile.type.label} 맞춤 추천', style: AppText.caption.copyWith(fontSize: 14)),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${profile.type.label} 맞춤 추천',
+                style: AppText.caption.copyWith(fontSize: 14),
+              ),
+            ),
+            const EasyToggleButton(),
+          ],
+        ),
         const SizedBox(height: 4),
-        const Text('지금 가입하기 좋은\n상품이에요', style: AppText.title),
+        Text(
+          say(context, '지금 가입하기 좋은\n상품이에요', '지금 들기 좋은\n곳을 골랐어요'),
+          style: AppText.title,
+        ),
         const SizedBox(height: 28),
         if (savings.isNotEmpty) ...[
-          const _SectionTitle(title: '안전하게 모으기', caption: '원금이 보장돼요'),
+          _SectionTitle(
+            title: '안전하게 모으기',
+            caption: say(context, '원금이 보장돼요', '넣은 돈이 줄지 않아요'),
+          ),
           for (var i = 0; i < savings.length; i++) card(savings[i], best: i == 0),
         ],
         if (invests.isNotEmpty) ...[
           const SizedBox(height: 16),
-          const _SectionTitle(title: '조금 더 불리기', caption: '원금을 잃을 수 있어요'),
+          _SectionTitle(
+            title: say(context, '조금 더 불리기', '조금 더 늘려 보기'),
+            caption: say(context, '원금을 잃을 수 있어요', '넣은 돈보다 줄 수 있어요'),
+          ),
           for (final p in invests) card(p),
         ],
         const SizedBox(height: 12),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'app/easy.dart';
 import 'app/motion.dart';
 import 'app/theme.dart';
 import 'data/product_repository.dart';
@@ -34,22 +35,26 @@ class DonWorryApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         // 글씨 크게 보기: 켜고 끌 때 글씨가 부드럽게 커지고 작아진다.
-        builder: (context, child) => Selector<ProfileProvider, bool>(
-          selector: (_, p) => p.seniorMode,
-          builder: (context, senior, _) => TweenAnimationBuilder<double>(
-            tween: Tween(end: senior ? 1.25 : 1.0),
-            duration: Motion.of(context, Motion.base),
-            curve: Motion.curve,
-            builder: (context, scale, _) => MediaQuery(
-              data: MediaQuery.of(context)
-                  .copyWith(textScaler: TextScaler.linear(scale)),
-              // 웹·태블릿처럼 넓은 화면에서는 휴대폰 너비로 가운데에 보여 준다.
-              child: ColoredBox(
-                color: const Color(0xFFE4E6E2),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 480),
-                    child: child!,
+        // 쉬운 말로 보기: EasyMode로 감싸 화면마다 쉬운 말을 고르게 한다.
+        builder: (context, child) => Selector<ProfileProvider, (bool, bool)>(
+          selector: (_, p) => (p.seniorMode, p.easyMode),
+          builder: (context, mode, _) => EasyMode(
+            enabled: mode.$2,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: mode.$1 ? 1.25 : 1.0),
+              duration: Motion.of(context, Motion.base),
+              curve: Motion.curve,
+              builder: (context, scale, _) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(scale)),
+                // 웹·태블릿처럼 넓은 화면에서는 휴대폰 너비로 가운데에 보여 준다.
+                child: ColoredBox(
+                  color: const Color(0xFFE4E6E2),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 480),
+                      child: child!,
+                    ),
                   ),
                 ),
               ),

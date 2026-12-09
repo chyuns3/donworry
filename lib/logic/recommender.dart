@@ -111,7 +111,23 @@ class Recommender {
     );
   }
 
-  static String reason(Product p, Profile profile, {bool best = false}) {
+  /// 목록·상세·관심 상품에서 함께 쓰는 금리 한 줄
+  static String rateText(Product p, Profile? profile, {bool easy = false}) {
+    if (p.kind.isSaving) {
+      final rate = pct(afterTaxRate(p, profile));
+      return easy ? '세금 떼고 1년에 $rate%' : '세후 연 $rate%';
+    }
+    if (p.rate <= 0) {
+      return easy ? '얼마나 늘지 알 수 없어요' : '수익을 예측하기 어려워요';
+    }
+    return easy
+        ? '보통 1년에 ${pct(p.rate)}% 늘었어요'
+        : '기대 수익 연 ${pct(p.rate)}%';
+  }
+
+  static String reason(Product p, Profile profile,
+      {bool best = false, bool easy = false}) {
+    if (easy) return _easyReason(p, profile, best: best);
     final bestText = best ? '. 비교한 상품 중 가장 유리해요' : '';
     if (p.kind.isSaving) {
       final rate = pct(afterTaxRate(p, profile));
@@ -124,5 +140,22 @@ class Recommender {
       return '원금이 보장되고, 세금을 빼고 연 $rate%를 받아요$bestText';
     }
     return '${profile.type.label}이 감수할 수 있는 위험 안에 있어요. 다만 원금을 잃을 수도 있어요';
+  }
+
+  static String _easyReason(Product p, Profile profile, {bool best = false}) {
+    final bestText = best ? ' 보여 드린 것 중 이자를 가장 많이 줘요.' : '';
+    if (p.kind.isSaving) {
+      final example = interest(p, 1000000, profile);
+      final per = p.kind == ProductKind.savings
+          ? '매달 100만 원씩 ${p.months}달 넣으면'
+          : '100만 원을 ${p.months}달 맡기면';
+      final head = isTaxFree(p, profile)
+          ? '만 65세가 넘어서 이자에 세금을 안 내요.'
+          : p.maxAge != null
+              ? '만 ${p.maxAge}세까지만 들 수 있어서 이자를 더 줘요.'
+              : '넣은 돈이 줄어들지 않아요.';
+      return '$head $per 이자로 ${won(example.net)}을 더 받아요.$bestText';
+    }
+    return '내 답에 맞는 범위 안에 있어요. 하지만 넣은 돈보다 줄어들 수 있어요.';
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../app/easy.dart';
 import '../app/motion.dart';
 import '../app/theme.dart';
 import '../models/profile.dart';
@@ -113,9 +114,10 @@ class _ResultBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = profile.type;
+    final easy = EasyMode.of(context);
     final notes = [
       ...profile.notes,
-      if (profile.isSenior) '글씨를 크게 키웠어요. 내 정보에서 바꿀 수 있어요',
+      if (profile.isSenior) '쉬운 말로 바꾸고 글씨를 크게 키웠어요. 내 정보에서 바꿀 수 있어요',
     ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
@@ -149,7 +151,7 @@ class _ResultBody extends StatelessWidget {
         const SizedBox(height: 8),
         FadeSlideIn(
           delay: const Duration(milliseconds: 120),
-          child: Text(type.summary, style: AppText.body),
+          child: Text(easy ? type.easySummary : type.summary, style: AppText.body),
         ),
         if (notes.isNotEmpty) ...[
           const SizedBox(height: 20),
@@ -188,7 +190,10 @@ class _ResultBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('이렇게 나눠 담아 보세요', style: AppText.heading),
+                Text(
+                  say(context, '이렇게 나눠 담아 보세요', '이렇게 나눠 넣어 보세요'),
+                  style: AppText.heading,
+                ),
                 const SizedBox(height: 16),
                 _AllocationBar(items: type.allocation),
                 const SizedBox(height: 16),
@@ -206,7 +211,12 @@ class _ResultBody extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 10),
-                        Expanded(child: Text(item.$1, style: AppText.label)),
+                        Expanded(
+                          child: Text(
+                            easy ? allocationEasyName(item.$1) : item.$1,
+                            style: AppText.label,
+                          ),
+                        ),
                         Text('${item.$2}%', style: AppText.figureSmall),
                       ],
                     ),
@@ -216,11 +226,24 @@ class _ResultBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        const Text('정보 제공 목적이며 투자 권유가 아니에요', style: AppText.caption),
+        Text(
+          say(context, '정보 제공 목적이며 투자 권유가 아니에요',
+              '알려 드리기만 해요. 가입하라고 권하는 게 아니에요'),
+          style: AppText.caption,
+        ),
       ],
     );
   }
 }
+
+/// 비율 항목 이름을 쉬운 말로
+String allocationEasyName(String name) => switch (name) {
+      '예금·적금' => '은행 예금·적금',
+      '채권형' => '나라에 빌려주는 투자',
+      '지수 ETF' => '여러 회사에 나눠 투자',
+      '주식' => '회사 한 곳에 투자',
+      _ => name,
+    };
 
 /// 비율 막대: 왼쪽에서 오른쪽으로 차오른다.
 class _AllocationBar extends StatelessWidget {

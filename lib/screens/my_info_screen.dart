@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../app/format.dart';
+import '../app/easy.dart';
 import '../app/motion.dart';
 import '../app/theme.dart';
 import '../logic/recommender.dart';
@@ -12,6 +12,7 @@ import '../viewmodels/profile_provider.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 import 'product_detail_screen.dart';
+import 'start_screen.dart';
 import 'survey_screen.dart';
 
 class _SwitchRow extends StatelessWidget {
@@ -129,11 +130,11 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
   Widget _buildRow(Product product, Animation<double> animation) {
     final profile = context.read<ProfileProvider>().profile;
     final curved = CurvedAnimation(parent: animation, curve: Motion.curve);
-    final rate = product.kind.isSaving
-        ? '세후 연 ${pct(Recommender.afterTaxRate(product, profile))}%'
-        : product.rate > 0
-            ? '기대 수익 연 ${pct(product.rate)}%'
-            : '수익 예측 어려움';
+    final rate = Recommender.rateText(
+      product,
+      profile,
+      easy: EasyMode.of(context),
+    );
     return SizeTransition(
       sizeFactor: curved,
       child: FadeTransition(
@@ -205,7 +206,10 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
                   style: AppText.title.copyWith(fontSize: 22, color: AppColors.accent),
                 ),
                 const SizedBox(height: 4),
-                Text(profile.type.summary, style: AppText.body),
+                Text(
+                  EasyMode.of(context) ? profile.type.easySummary : profile.type.summary,
+                  style: AppText.body,
+                ),
                 const SizedBox(height: 2),
                 Text('만 ${profile.age}세 기준', style: AppText.caption),
                 const SizedBox(height: 16),
@@ -222,13 +226,15 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
             ),
           ),
           const SizedBox(height: 12),
+          const EasyModeCard(),
+          const SizedBox(height: 12),
           AppCard(
             padding: const EdgeInsets.fromLTRB(20, 4, 12, 4),
             child: Column(
               children: [
                 _SwitchRow(
                   title: '글씨 크게 보기',
-                  caption: '화면의 글씨를 크게 키워요',
+                  caption: '쉬운 말은 그대로 두고 글씨만 키워요',
                   value: profileProvider.seniorMode,
                   onChanged: profileProvider.setSeniorMode,
                 ),

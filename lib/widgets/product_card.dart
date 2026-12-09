@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../app/format.dart';
+import '../app/easy.dart';
 import '../app/theme.dart';
 import '../logic/recommender.dart';
 import '../models/product.dart';
@@ -26,24 +26,21 @@ class ProductHeadline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final saving = product.kind.isSaving;
-    final rateText = saving
-        ? '세후 연 ${pct(Recommender.afterTaxRate(product, profile))}%'
-        : product.rate > 0
-            ? '기대 수익 연 ${pct(product.rate)}%'
-            : '수익을 예측하기 어려워요';
+    final easy = EasyMode.of(context);
+    final rateText = Recommender.rateText(product, profile, easy: easy);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (best) ...[
-          const Tag('가장 유리해요'),
+          Tag(easy ? '이자를 가장 많이 줘요' : '가장 유리해요'),
           const SizedBox(height: 10),
         ],
         Row(
           children: [
             Expanded(
               child: Text(
-                '${product.provider} · ${product.kind.label}',
+                '${product.provider} · ${easy ? product.kind.easyLabel : product.kind.label}',
                 style: AppText.caption,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -71,7 +68,7 @@ class ProductHeadline extends StatelessWidget {
         if (!saving) ...[
           const SizedBox(height: 4),
           Text(
-            '원금을 잃을 수 있어요',
+            easy ? '넣은 돈보다 줄어들 수 있어요' : '원금을 잃을 수 있어요',
             style: AppText.caption.copyWith(color: AppColors.warn),
           ),
         ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../app/easy.dart';
 import '../app/format.dart';
 import '../app/theme.dart';
 import '../logic/recommender.dart';
@@ -98,7 +99,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              Recommender.reason(product, profile, best: widget.best),
+                              Recommender.reason(
+                                product,
+                                profile,
+                                best: widget.best,
+                                easy: EasyMode.of(context),
+                              ),
                               style: AppText.body.copyWith(color: AppColors.text),
                             ),
                           ),
@@ -202,7 +208,10 @@ class _Calculator extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(monthly ? '매달 넣을 돈' : '넣을 돈', style: AppText.caption),
+          Text(
+            monthly ? '매달 넣을 돈' : say(context, '넣을 돈', '맡길 돈'),
+            style: AppText.caption,
+          ),
           const SizedBox(height: 4),
           Semantics(
             button: true,
@@ -239,7 +248,11 @@ class _Calculator extends StatelessWidget {
             child: Divider(height: 1, color: AppColors.line),
           ),
           if (saving) ...[
-            Text('${product.months}개월 뒤 받는 이자', style: AppText.caption),
+            Text(
+              say(context, '${product.months}개월 뒤 받는 이자',
+                  '${product.months}달 뒤 더 받는 돈 (세금 떼고)'),
+              style: AppText.caption,
+            ),
             const SizedBox(height: 4),
             CountUpText(
               value: interest.net,
@@ -248,16 +261,29 @@ class _Calculator extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             _Row(label: '넣은 돈', value: won(interest.principal)),
-            _Row(label: '세금 떼기 전 이자', value: won(interest.gross)),
+            _Row(
+              label: say(context, '세금 떼기 전 이자', '이자 (세금 떼기 전)'),
+              value: won(interest.gross),
+            ),
             _Row(
               label: '세금',
-              value: taxFree ? '0원 · 비과세' : '-${won(interest.tax)} (15.4%)',
+              value: taxFree
+                  ? say(context, '0원 · 비과세', '0원 · 세금 안 내요')
+                  : '-${won(interest.tax)} (15.4%)',
               highlight: taxFree,
             ),
             const SizedBox(height: 4),
-            _Row(label: '만기에 받는 돈', value: won(interest.total), strong: true),
+            _Row(
+              label: say(context, '만기에 받는 돈', '끝나는 날 받는 돈'),
+              value: won(interest.total),
+              strong: true,
+            ),
           ] else ...[
-            Text('1년 뒤 예상 수익 (과거 평균 기준)', style: AppText.caption),
+            Text(
+              say(context, '1년 뒤 예상 수익 (과거 평균 기준)',
+                  '1년 뒤 늘어날 수 있는 돈 (지난 평균으로 어림)'),
+              style: AppText.caption,
+            ),
             const SizedBox(height: 4),
             if (product.rate > 0)
               CountUpText(
@@ -266,10 +292,14 @@ class _Calculator extends StatelessWidget {
                 style: AppText.figure,
               )
             else
-              Text('예측하기 어려워요', style: AppText.figure.copyWith(fontSize: 24)),
+              Text(
+                say(context, '예측하기 어려워요', '알 수 없어요'),
+                style: AppText.figure.copyWith(fontSize: 24),
+              ),
             const SizedBox(height: 8),
             Text(
-              '보장되지 않아요. 같은 기간에 손실이 날 수도 있어요',
+              say(context, '보장되지 않아요. 같은 기간에 손실이 날 수도 있어요',
+                  '꼭 이만큼 느는 건 아니에요. 넣은 돈보다 줄어들 수도 있어요'),
               style: AppText.caption.copyWith(color: AppColors.warn, fontSize: 14),
             ),
           ],

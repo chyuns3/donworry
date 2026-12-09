@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../app/easy.dart';
 import '../app/motion.dart';
 import '../app/theme.dart';
 import '../logic/survey.dart';
 import '../viewmodels/profile_provider.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
+import '../widgets/easy_toggle.dart';
 import '../widgets/marketing_consent.dart';
 import '../widgets/option_tile.dart';
 import 'result_screen.dart';
@@ -111,6 +113,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
             onPressed: _back,
           ),
           title: Text('${_step + 1} / $_total', style: AppText.caption),
+          actions: const [EasyToggleButton()],
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(3),
             child: TweenAnimationBuilder<double>(
@@ -197,7 +200,11 @@ class _SurveyScreenState extends State<SurveyScreen> {
         children: [
           const Text('나이를 알려 주세요', style: AppText.title),
           const SizedBox(height: 8),
-          const Text('나이에 따라 가입할 수 있는 상품과 세금 혜택이 달라져요', style: AppText.body),
+          Text(
+            say(context, '나이에 따라 가입할 수 있는 상품과 세금 혜택이 달라져요',
+                '나이에 따라 들 수 있는 곳과 세금을 덜 내는 방법이 달라져요'),
+            style: AppText.body,
+          ),
           const SizedBox(height: 32),
           TextFormField(
             controller: _ageController,
@@ -242,12 +249,13 @@ class _SurveyScreenState extends State<SurveyScreen> {
   }
 
   Widget _buildQuestion(SurveyQuestion question) {
+    final easy = EasyMode.of(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
       children: [
-        Text(question.title, style: AppText.title),
+        Text(question.titleText(easy), style: AppText.title),
         const SizedBox(height: 8),
-        Text(question.help, style: AppText.body),
+        Text(question.helpText(easy), style: AppText.body),
         const SizedBox(height: 28),
         for (var i = 0; i < question.options.length; i++)
           Padding(
@@ -255,7 +263,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
             child: FadeSlideIn(
               delay: Duration(milliseconds: 40 * i),
               child: OptionTile(
-                label: question.options[i].label,
+                label: question.options[i].text(easy),
                 selected: _scores[question.id] == question.options[i].score,
                 onTap: () => setState(
                   () => _scores[question.id] = question.options[i].score,

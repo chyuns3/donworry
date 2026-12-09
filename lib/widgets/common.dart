@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app/easy.dart';
 import '../app/motion.dart';
 import '../app/theme.dart';
 import '../models/risk.dart';
@@ -51,7 +52,7 @@ class RiskBadge extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          riskLabel(level),
+          riskLabel(level, easy: EasyMode.of(context)),
           style: AppText.caption.copyWith(
             color: AppColors.textSub,
             fontWeight: FontWeight.w500,
