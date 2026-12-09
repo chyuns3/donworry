@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../app/easy.dart';
 import '../app/format.dart';
+import '../app/motion.dart';
 import '../app/theme.dart';
 import '../logic/recommender.dart';
 import '../models/product.dart';
@@ -14,6 +15,7 @@ import '../widgets/amount_sheet.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 import '../widgets/product_card.dart';
+import 'glossary_screen.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   const ProductDetailScreen({super.key, required this.product, this.best = false});
@@ -155,6 +157,22 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               ],
                             ),
                           ),
+                        const SizedBox(height: 4),
+                        TextButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            fadeRoute<void>(
+                              GlossaryScreen(
+                                highlight: product.kind.isSaving ? '세후' : '예금자보호',
+                              ),
+                            ),
+                          ),
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            foregroundColor: AppColors.accent,
+                          ),
+                          icon: const Icon(Icons.menu_book_outlined, size: 18),
+                          label: const Text('어려운 말 풀이 보기'),
+                        ),
                       ],
                     ),
                   ),

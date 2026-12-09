@@ -6,6 +6,7 @@ import '../app/theme.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 import 'fraud_check_screen.dart';
+import 'glossary_screen.dart';
 import 'goal_screen.dart';
 import 'share_screen.dart';
 
@@ -39,6 +40,14 @@ class ToolsScreen extends StatelessWidget {
         caption: say(context, '진단 결과와 관심 상품을 글로 정리해 복사해요',
             '내 결과를 글로 만들어 드려요. 복사해서 가족에게 보내세요'),
         page: () => const ShareScreen(),
+      ),
+      _Tool(
+        icon: Icons.menu_book_outlined,
+        color: AppColors.textSub,
+        title: '어려운 말 풀이',
+        caption: say(context, '세후, 비과세, ETF 같은 말을 예와 함께 풀어 드려요',
+            '모르는 말이 나오면 여기서 찾아보세요'),
+        page: () => const GlossaryScreen(),
       ),
     ];
 
