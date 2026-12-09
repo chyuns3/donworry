@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../app/easy.dart';
 import '../app/motion.dart';
 import '../app/theme.dart';
 import '../logic/fraud.dart';
@@ -106,8 +107,8 @@ class _Checklist extends StatelessWidget {
       children: [
         const Text('이런 말을 들었나요?', style: AppText.title),
         const SizedBox(height: 8),
-        const Text(
-          '전화·문자·단톡방에서 들은 말을 모두 골라 주세요. 고른 내용은 어디에도 보내지 않아요',
+        Text(
+          keepWords('전화·문자·단톡방에서 들은 말을 모두 골라 주세요. 고른 내용은 어디에도 보내지 않아요'),
           style: AppText.body,
         ),
         const SizedBox(height: 24),
@@ -184,7 +185,7 @@ class _ResultView extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(title, style: AppText.title.copyWith(color: color)),
                 const SizedBox(height: 6),
-                Text(message, style: AppText.body.copyWith(color: AppColors.text)),
+                Text(keepWords(message), style: AppText.body.copyWith(color: AppColors.text)),
               ],
             ),
           ),
@@ -203,9 +204,9 @@ class _ResultView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('"${picked[i].text}"', style: AppText.label),
+                      Text(keepWords('"${picked[i].text}"'), style: AppText.label),
                       const SizedBox(height: 4),
-                      Text(picked[i].why, style: AppText.body.copyWith(fontSize: 15)),
+                      Text(keepWords(picked[i].why), style: AppText.body.copyWith(fontSize: 15)),
                     ],
                   ),
                 ),
@@ -235,7 +236,7 @@ class _ResultView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(c.$2, style: AppText.label),
-                        Text(c.$3, style: AppText.caption.copyWith(fontSize: 14)),
+                        Text(keepWords(c.$3), style: AppText.caption.copyWith(fontSize: 14)),
                       ],
                     ),
                   ),

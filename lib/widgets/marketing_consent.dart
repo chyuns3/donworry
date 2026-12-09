@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../app/easy.dart';
 import '../app/motion.dart';
 import '../app/theme.dart';
 
@@ -137,14 +138,14 @@ class _HonestVersion extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('혜택 알림 받기 (선택)', style: AppText.label),
-                    SizedBox(height: 2),
+                    const Text('혜택 알림 받기 (선택)', style: AppText.label),
+                    const SizedBox(height: 2),
                     Text(
-                      '금리가 높은 새 상품이 나오면 알려 드려요. 내 정보에서 언제든 끌 수 있어요',
+                      keepWords('금리가 높은 새 상품이 나오면 알려 드려요. 내 정보에서 언제든 끌 수 있어요'),
                       style: AppText.caption,
                     ),
                   ],

@@ -3,6 +3,8 @@ import 'package:donworry/screens/glossary_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers.dart';
+
 void main() {
   test('풀이하는 말은 겹치지 않고 모두 예가 있다', () {
     expect(glossary.map((t) => t.word).toSet().length, glossary.length);
@@ -13,11 +15,11 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: GlossaryScreen()));
     await tester.enterText(find.byType(TextField), '비과세');
     await tester.pumpAndSettle();
-    expect(find.text('비과세'), findsWidgets);
-    expect(find.text('ETF'), findsNothing);
+    expect(findText('비과세'), findsWidgets);
+    expect(findText('ETF'), findsNothing);
 
-    await tester.tap(find.text('비과세').last);
+    await tester.tap(findText('비과세').last);
     await tester.pumpAndSettle();
-    expect(find.textContaining('만 65세 이상은'), findsOneWidget);
+    expect(findTextContaining('만 65세 이상은'), findsOneWidget);
   });
 }

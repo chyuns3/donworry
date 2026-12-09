@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../app/easy.dart';
 import '../app/motion.dart';
 import '../app/theme.dart';
 import 'buttons.dart';
@@ -53,7 +54,7 @@ class OptionTile extends StatelessWidget {
                       fontWeight:
                           selected ? FontWeight.w600 : FontWeight.w500,
                     ),
-                    child: Text(label),
+                    child: Text(keepWords(label)),
                   ),
                 ),
                 const SizedBox(width: 12),

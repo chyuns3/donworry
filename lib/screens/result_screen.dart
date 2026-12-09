@@ -128,7 +128,10 @@ class _ResultBody extends StatelessWidget {
           curve: Curves.easeOutBack,
           builder: (context, scale, child) =>
               Transform.scale(scale: scale, alignment: Alignment.centerLeft, child: child),
-          child: const Icon(Icons.check_circle, color: AppColors.accent, size: 44),
+          child: const Align(
+            alignment: Alignment.centerLeft,
+            child: Icon(Icons.check_circle, color: AppColors.accent, size: 44),
+          ),
         ),
         const SizedBox(height: 20),
         const FadeSlideIn(child: Text('나의 투자 성향은', style: AppText.body)),
@@ -151,7 +154,7 @@ class _ResultBody extends StatelessWidget {
         const SizedBox(height: 8),
         FadeSlideIn(
           delay: const Duration(milliseconds: 120),
-          child: Text(easy ? type.easySummary : type.summary, style: AppText.body),
+          child: Text(keepWords(easy ? type.easySummary : type.summary), style: AppText.body),
         ),
         if (notes.isNotEmpty) ...[
           const SizedBox(height: 20),
@@ -170,7 +173,7 @@ class _ResultBody extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          note,
+                          keepWords(note),
                           style: AppText.caption.copyWith(
                             color: AppColors.textSub,
                             fontSize: 14,

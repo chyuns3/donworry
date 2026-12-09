@@ -8,6 +8,8 @@ import 'package:donworry/viewmodels/profile_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers.dart';
+
 void main() {
   test('쉬운 말을 켜면 큰 글씨도 켜지고, 끄면 함께 꺼진다', () {
     final provider = ProfileProvider();
@@ -48,12 +50,12 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('3분이면 찾을 수 있어요'), findsOneWidget);
+    expect(findTextContaining('3분이면 찾을 수 있어요'), findsOneWidget);
     await tester.ensureVisible(find.byType(Switch));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('3분이면 찾아 드려요'), findsOneWidget);
+    expect(findTextContaining('3분이면 찾아 드려요'), findsOneWidget);
   });
 }

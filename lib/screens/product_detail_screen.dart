@@ -101,12 +101,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              Recommender.reason(
+                              keepWords(Recommender.reason(
                                 product,
                                 profile,
                                 best: widget.best,
                                 easy: EasyMode.of(context),
-                              ),
+                              )),
                               style: AppText.body.copyWith(color: AppColors.text),
                             ),
                           ),
@@ -153,7 +153,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                     ),
                                   ),
                                 ),
-                                Expanded(child: Text(line, style: AppText.body)),
+                                Expanded(child: Text(keepWords(line), style: AppText.body)),
                               ],
                             ),
                           ),

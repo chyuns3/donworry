@@ -3,6 +3,8 @@ import 'package:donworry/widgets/marketing_consent.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers.dart';
+
 Widget _wrap(Widget child) =>
     MaterialApp(home: Scaffold(body: Padding(padding: const EdgeInsets.all(16), child: child)));
 
@@ -16,7 +18,7 @@ void main() {
     )));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('다크패턴 예시'), findsOneWidget);
+    expect(findTextContaining('다크패턴 예시'), findsOneWidget);
     expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
   });
 
@@ -29,8 +31,8 @@ void main() {
     )));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('정직한 버전'), findsOneWidget);
-    expect(find.text('혜택 알림 받기 (선택)'), findsOneWidget);
+    expect(findTextContaining('정직한 버전'), findsOneWidget);
+    expect(findText('혜택 알림 받기 (선택)'), findsOneWidget);
     expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
   });
 

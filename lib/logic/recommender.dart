@@ -225,6 +225,9 @@ class Recommender {
   static String rateText(Product p, Profile? profile, {bool easy = false}) {
     if (p.kind.isSaving) {
       final rate = pct(afterTaxRate(p, profile));
+      if (isTaxFree(p, profile)) {
+        return easy ? '세금 없이 1년에 $rate%' : '비과세 연 $rate%';
+      }
       return easy ? '세금 떼고 1년에 $rate%' : '세후 연 $rate%';
     }
     if (p.rate <= 0) {

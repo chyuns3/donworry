@@ -77,6 +77,17 @@ class _SurveyScreenState extends State<SurveyScreen> {
     });
   }
 
+  /// 답을 고르면 체크가 보일 만큼 잠깐 기다렸다가 다음 질문으로 넘어간다.
+  /// 마지막 질문은 동의 항목과 '결과 보기'가 있어 자동으로 넘기지 않는다.
+  void _pick(SurveyQuestion question, int score) {
+    setState(() => _scores[question.id] = score);
+    if (_isLast) return;
+    final step = _step;
+    Future<void>.delayed(const Duration(milliseconds: 350), () {
+      if (mounted && _step == step) _next();
+    });
+  }
+
   void _back() {
     if (_step == 0) {
       Navigator.of(context).maybePop();
@@ -253,9 +264,9 @@ class _SurveyScreenState extends State<SurveyScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
       children: [
-        Text(question.titleText(easy), style: AppText.title),
+        Text(keepWords(question.titleText(easy)), style: AppText.title),
         const SizedBox(height: 8),
-        Text(question.helpText(easy), style: AppText.body),
+        Text(keepWords(question.helpText(easy)), style: AppText.body),
         const SizedBox(height: 28),
         for (var i = 0; i < question.options.length; i++)
           Padding(
@@ -265,9 +276,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
               child: OptionTile(
                 label: question.options[i].text(easy),
                 selected: _scores[question.id] == question.options[i].score,
-                onTap: () => setState(
-                  () => _scores[question.id] = question.options[i].score,
-                ),
+                onTap: () => _pick(question, question.options[i].score),
               ),
             ),
           ),

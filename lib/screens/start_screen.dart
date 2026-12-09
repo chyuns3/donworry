@@ -47,6 +47,11 @@ class StartScreen extends StatelessWidget {
                     delay: const Duration(milliseconds: 60),
                     child: AnimatedSwitcher(
                       duration: Motion.of(context, Motion.base),
+                      // 기본은 가운데 정렬이라 짧은 제목이 가운데로 밀린다.
+                      layoutBuilder: (current, previous) => Stack(
+                        alignment: Alignment.topLeft,
+                        children: [...previous, ?current],
+                      ),
                       child: Text(
                         say(context, '내 성향에 맞는 금융 상품,\n3분이면 찾을 수 있어요',
                             '나한테 맞는 저축과 투자,\n3분이면 찾아 드려요'),
@@ -234,9 +239,9 @@ class _StepRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppText.label),
+                Text(keepWords(title), style: AppText.label),
                 const SizedBox(height: 2),
-                Text(description, style: AppText.caption.copyWith(fontSize: 14)),
+                Text(keepWords(description), style: AppText.caption.copyWith(fontSize: 14)),
               ],
             ),
           ),

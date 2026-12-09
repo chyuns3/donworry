@@ -88,8 +88,8 @@ const surveyQuestions = <SurveyQuestion>[
     id: 'emergency',
     title: '갑자기 돈이 필요할 때\n쓸 비상금이 있나요?',
     help: '비상금이 없으면 손실이 났을 때 급하게 팔게 돼요',
-    easyTitle: '병원비처럼 갑자기 돈이 필요할 때\n꺼내 쓸 돈이 있나요?',
-    easyHelp: '꺼내 쓸 돈이 없으면, 돈이 줄었을 때도 급하게 빼야 해요',
+    easyTitle: '갑자기 돈이 필요할 때\n꺼내 쓸 돈이 있나요?',
+    easyHelp: '병원비처럼 급한 일에 쓸 돈이 없으면, 돈이 줄었을 때도 급하게 빼야 해요',
     options: [
       SurveyOption('아직 없어요', 0),
       SurveyOption('1~2달 생활비 정도 있어요', 1, easyLabel: '한두 달 생활비 정도 있어요'),
@@ -100,7 +100,7 @@ const surveyQuestions = <SurveyQuestion>[
     id: 'share',
     title: '모아 둔 돈 중\n얼마를 여기에 넣으실 건가요?',
     help: '비중이 클수록 손실이 생활에 주는 영향이 커져요',
-    easyTitle: '모아 둔 돈이 1,000만 원이라면\n얼마를 넣으실 건가요?',
+    easyTitle: '모은 돈이 1,000만 원이면\n얼마를 넣으실 건가요?',
     easyHelp: '많이 넣을수록, 줄었을 때 생활이 더 힘들어져요',
     options: [
       SurveyOption('절반 넘게 넣을 거예요', 0, easyLabel: '500만 원보다 많이 넣을 거예요'),

@@ -488,7 +488,7 @@ class _Note extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              text,
+              keepWords(text),
               style: AppText.caption.copyWith(
                 color: warn ? AppColors.warn : AppColors.textSub,
                 fontSize: 14,

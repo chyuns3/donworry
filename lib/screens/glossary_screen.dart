@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../app/easy.dart';
 import '../app/motion.dart';
 import '../app/theme.dart';
 import '../logic/glossary.dart';
@@ -154,7 +155,7 @@ class _TermTile extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                term.meaning,
+                                keepWords(term.meaning),
                                 style: AppText.body.copyWith(color: AppColors.text),
                               ),
                               const SizedBox(height: 8),
@@ -162,7 +163,7 @@ class _TermTile extends StatelessWidget {
                                 color: AppColors.fill,
                                 padding: const EdgeInsets.all(12),
                                 child: Text(
-                                  '예) ${term.example}',
+                                  keepWords('예) ${term.example}'),
                                   style: AppText.body.copyWith(fontSize: 15),
                                 ),
                               ),

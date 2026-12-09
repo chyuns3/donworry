@@ -39,7 +39,7 @@ class MoneyStepsCard extends StatelessWidget {
             ExcludeSemantics(child: _Stepper(current: now, easy: easy)),
             const SizedBox(height: 14),
             Text(
-              easy ? step.easyDescription : step.description,
+              keepWords(easy ? step.easyDescription : step.description),
               style: AppText.body.copyWith(fontSize: 15),
             ),
             if (now == 0) ...[
