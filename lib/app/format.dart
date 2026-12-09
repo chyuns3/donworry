@@ -25,3 +25,7 @@ String pct(double value) {
   if (s.endsWith('.0')) s = s.substring(0, s.length - 2);
   return s;
 }
+
+/// 2026-12-09 → 2026.12.09
+String dotDate(DateTime d) =>
+    '${d.year}.${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}';

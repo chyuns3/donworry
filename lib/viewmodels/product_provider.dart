@@ -14,6 +14,9 @@ class ProductProvider extends ChangeNotifier {
   /// 추천 목록 화면의 FutureBuilder가 이 Future로 로딩·오류·빈·데이터를 보여 준다.
   Future<List<Product>> get future => _future;
 
+  DateTime get asOf => _repository.asOf;
+  bool get isSample => _repository.isSample;
+
   void reload() {
     _future = _repository.fetchProducts();
     notifyListeners();

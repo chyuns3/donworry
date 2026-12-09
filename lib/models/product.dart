@@ -56,6 +56,10 @@ class Product {
   final int? maxMonthly;
   final List<String> conditions;
 
+  /// 예금자보호: 은행·저축은행 예금과 적금은 한 곳에 1억 원까지 (2025년 9월부터).
+  /// 채권·ETF·주식·코인은 보호하지 않는다.
+  bool get depositProtected => kind.isSaving;
+
   /// json-server 연결 때 쓴다 (db.json의 products)
   factory Product.fromJson(Map<String, dynamic> json) => Product(
         id: json['id'].toString(),

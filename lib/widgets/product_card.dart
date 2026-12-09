@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app/easy.dart';
+import '../app/format.dart';
 import '../app/theme.dart';
 import '../logic/recommender.dart';
 import '../models/product.dart';
@@ -72,7 +73,107 @@ class ProductHeadline extends StatelessWidget {
             style: AppText.caption.copyWith(color: AppColors.warn),
           ),
         ],
+        const SizedBox(height: 12),
+        ProductBadges(product: product, profile: profile),
       ],
+    );
+  }
+}
+
+/// 상품마다 꼭 알아야 할 것: 예금자보호, 나이 조건, 비과세, 한 달 한도
+class ProductBadges extends StatelessWidget {
+  const ProductBadges({super.key, required this.product, required this.profile});
+
+  final Product product;
+  final Profile? profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final easy = EasyMode.of(context);
+    final p = product;
+    final badges = <_Badge>[
+      if (p.depositProtected)
+        _Badge(
+          Icons.shield_outlined,
+          easy ? '은행이 망해도 1억 원까지 돌려받아요' : '예금자보호 1억 원',
+          _BadgeTone.good,
+        )
+      else
+        _Badge(
+          Icons.remove_moderator_outlined,
+          easy ? '은행처럼 지켜 주지 않아요' : '예금자보호 안 돼요',
+          _BadgeTone.warn,
+        ),
+      if (p.maxAge != null)
+        _Badge(Icons.cake_outlined, '만 ${p.maxAge}세까지 가입', _BadgeTone.plain),
+      if (p.minAge != null)
+        _Badge(Icons.cake_outlined, '만 ${p.minAge}세부터 가입', _BadgeTone.plain),
+      if (Recommender.isTaxFree(p, profile))
+        _Badge(
+          Icons.receipt_long_outlined,
+          easy ? '이자에 세금 안 내요' : '비과세',
+          _BadgeTone.good,
+        ),
+      if (p.maxMonthly != null)
+        _Badge(
+          Icons.calendar_month_outlined,
+          '한 달 ${manWon(p.maxMonthly!)}까지',
+          _BadgeTone.plain,
+        ),
+    ];
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [for (final b in badges) _BadgeChip(badge: b)],
+    );
+  }
+}
+
+enum _BadgeTone { good, warn, plain }
+
+class _Badge {
+  const _Badge(this.icon, this.text, this.tone);
+
+  final IconData icon;
+  final String text;
+  final _BadgeTone tone;
+}
+
+class _BadgeChip extends StatelessWidget {
+  const _BadgeChip({required this.badge});
+
+  final _Badge badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final (fg, bg) = switch (badge.tone) {
+      _BadgeTone.good => (AppColors.accent, AppColors.accentSoft),
+      _BadgeTone.warn => (AppColors.warn, AppColors.warnSoft),
+      _BadgeTone.plain => (AppColors.textSub, AppColors.fill),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(badge.icon, size: 14, color: fg),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              badge.text,
+              style: AppText.caption.copyWith(
+                color: fg,
+                fontWeight: FontWeight.w500,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

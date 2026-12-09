@@ -2,6 +2,9 @@ import '../models/product.dart';
 
 /// API 연결 전 예시 데이터. 은행·운용사 이름과 금리는 지어낸 값이다.
 /// finlife 연결 후 json-server(db.json)의 실제 자료로 바꾼다.
+/// 예시 금리를 정한 날
+final mockProductsAsOf = DateTime(2026, 12, 9);
+
 const mockProducts = <Product>[
   Product(
     id: 'd1',
@@ -23,7 +26,7 @@ const mockProducts = <Product>[
     rate: 3.6,
     taxFreeEligible: true,
     summary: '저축은행이라 금리가 조금 더 높아요',
-    conditions: ['5,000만 원까지 예금자 보호를 받아요', '중간에 꺼내면 이자가 크게 줄어요'],
+    conditions: ['저축은행 예금도 1억 원까지 예금자 보호를 받아요', '중간에 꺼내면 이자가 크게 줄어요'],
   ),
   Product(
     id: 'd3',

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../app/easy.dart';
+import '../app/format.dart';
 import '../app/motion.dart';
 import '../app/theme.dart';
 import '../logic/recommender.dart';
@@ -60,6 +61,8 @@ class RecommendScreen extends StatelessWidget {
                     key: const ValueKey('data'),
                     products: list,
                     profile: profile,
+                    asOf: products.asOf,
+                    isSample: products.isSample,
                   );
           }
           return AnimatedSwitcher(
@@ -73,10 +76,18 @@ class RecommendScreen extends StatelessWidget {
 }
 
 class _ProductList extends StatelessWidget {
-  const _ProductList({super.key, required this.products, required this.profile});
+  const _ProductList({
+    super.key,
+    required this.products,
+    required this.profile,
+    required this.asOf,
+    required this.isSample,
+  });
 
   final List<Product> products;
   final Profile profile;
+  final DateTime asOf;
+  final bool isSample;
 
   Future<void> _open(BuildContext context, Product product, bool best) async {
     if (product.risk >= 4) {
@@ -129,7 +140,18 @@ class _ProductList extends StatelessWidget {
           say(context, '지금 가입하기 좋은\n상품이에요', '지금 들기 좋은\n곳을 골랐어요'),
           style: AppText.title,
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            const Icon(Icons.schedule, size: 14, color: AppColors.textMuted),
+            const SizedBox(width: 4),
+            Text(
+              '${dotDate(asOf)} 기준${isSample ? ' · 예시 금리' : ''}',
+              style: AppText.caption,
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
         if (savings.isNotEmpty) ...[
           _SectionTitle(
             title: '안전하게 모으기',
