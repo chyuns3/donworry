@@ -190,29 +190,6 @@ class _ResultView extends StatelessWidget {
             ),
           ),
         ),
-        if (picked.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          const Text('왜 의심해야 하나요?', style: AppText.heading),
-          const SizedBox(height: 12),
-          for (var i = 0; i < picked.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: FadeSlideIn(
-                delay: Duration(milliseconds: 120 + 60 * i),
-                child: AppCard(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(keepWords('"${picked[i].text}"'), style: AppText.label),
-                      const SizedBox(height: 4),
-                      Text(keepWords(picked[i].why), style: AppText.body.copyWith(fontSize: 15)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
         const SizedBox(height: 24),
         const Text('여기에 물어보세요', style: AppText.heading),
         const SizedBox(height: 12),
@@ -244,6 +221,29 @@ class _ResultView extends StatelessWidget {
               ),
             ),
           ),
+        if (picked.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          const Text('왜 의심해야 하나요?', style: AppText.heading),
+          const SizedBox(height: 12),
+          for (var i = 0; i < picked.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: FadeSlideIn(
+                delay: Duration(milliseconds: 120 + 60 * i),
+                child: AppCard(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(keepWords('"${picked[i].text}"'), style: AppText.label),
+                      const SizedBox(height: 4),
+                      Text(keepWords(picked[i].why), style: AppText.body.copyWith(fontSize: 15)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
         const SizedBox(height: 8),
         const Text(
           '앱이 전화를 대신 걸거나 고른 내용을 보내지 않아요.',

@@ -399,7 +399,9 @@ class _SplitBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           child: SizedBox(
             height: 12,
+            // stretch: 자식 없는 ColoredBox가 높이 0으로 그려지지 않게 한다.
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
                   flex: ((1 - share) * 1000).round(),

@@ -103,4 +103,13 @@ void main() {
     expect(i.tax, 50820);
     expect(i.net, 279180);
   });
+
+  test('나쁜 해 어림값은 위험 등급이 높을수록 크고, 예금은 0이다', () {
+    final drops = [for (var r = 1; r <= 5; r++) Recommender.badYearDrop(
+        mockProducts.firstWhere((p) => p.risk == r))];
+    expect(drops.first, 0);
+    for (var i = 1; i < drops.length; i++) {
+      expect(drops[i], greaterThan(drops[i - 1]));
+    }
+  });
 }

@@ -314,7 +314,12 @@ class _Calculator extends StatelessWidget {
                 say(context, '예측하기 어려워요', '알 수 없어요'),
                 style: AppText.figure.copyWith(fontSize: 24),
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
+            _Row(
+              label: say(context, '나쁜 해에는 (어림)', '안 좋은 해에는 (어림)'),
+              value: '-${won((amount * Recommender.badYearDrop(product)).round())}',
+              warn: true,
+            ),
             Text(
               say(context, '보장되지 않아요. 같은 기간에 손실이 날 수도 있어요',
                   '꼭 이만큼 느는 건 아니에요. 넣은 돈보다 줄어들 수도 있어요'),
@@ -333,12 +338,14 @@ class _Row extends StatelessWidget {
     required this.value,
     this.strong = false,
     this.highlight = false,
+    this.warn = false,
   });
 
   final String label;
   final String value;
   final bool strong;
   final bool highlight;
+  final bool warn;
 
   @override
   Widget build(BuildContext context) {
@@ -357,7 +364,11 @@ class _Row extends StatelessWidget {
             style: AppText.figureSmall.copyWith(
               fontSize: strong ? 17 : 15,
               fontWeight: strong ? FontWeight.w600 : FontWeight.w500,
-              color: highlight ? AppColors.accent : AppColors.text,
+              color: warn
+                  ? AppColors.warn
+                  : highlight
+                      ? AppColors.accent
+                      : AppColors.text,
             ),
           ),
         ],
