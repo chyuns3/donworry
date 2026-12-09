@@ -146,9 +146,11 @@ class _ProductList extends StatelessWidget {
           children: [
             const Icon(Icons.schedule, size: 14, color: AppColors.textMuted),
             const SizedBox(width: 4),
-            Text(
-              '${dotDate(asOf)} 기준${isSample ? ' · 예시 금리' : ''}',
-              style: AppText.caption,
+            Flexible(
+              child: Text(
+                '${dotDate(asOf)} 기준${isSample ? ' · 예시 금리' : ''}',
+                style: AppText.caption,
+              ),
             ),
           ],
         ),
@@ -195,9 +197,11 @@ class _SectionTitle extends StatelessWidget {
         children: [
           Text(title, style: AppText.heading),
           const SizedBox(width: 8),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 3),
-            child: Text(caption, style: AppText.caption),
+          Flexible(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Text(caption, style: AppText.caption),
+            ),
           ),
         ],
       ),

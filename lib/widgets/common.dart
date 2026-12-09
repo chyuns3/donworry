@@ -147,6 +147,7 @@ class _FadeSlideInState extends State<FadeSlideIn>
 }
 
 /// 숫자가 바뀌면 이전 값에서 새 값까지 굴러가듯 바뀐다.
+/// 스크린리더는 굴러가는 중간 숫자 대신 마지막 숫자만 읽는다.
 class CountUpText extends StatelessWidget {
   const CountUpText({
     super.key,
@@ -161,11 +162,15 @@ class CountUpText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: value.toDouble()),
-      duration: Motion.of(context, Motion.slow),
-      curve: Motion.curve,
-      builder: (context, v, _) => Text(format(v.round()), style: style),
+    return Semantics(
+      label: format(value),
+      excludeSemantics: true,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: value.toDouble()),
+        duration: Motion.of(context, Motion.slow),
+        curve: Motion.curve,
+        builder: (context, v, _) => Text(format(v.round()), style: style),
+      ),
     );
   }
 }

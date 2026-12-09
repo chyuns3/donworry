@@ -6,6 +6,7 @@ import '../app/theme.dart';
 import '../logic/recommender.dart';
 import '../models/product.dart';
 import '../models/profile.dart';
+import '../models/risk.dart';
 import 'buttons.dart';
 import 'common.dart';
 
@@ -82,7 +83,11 @@ class ProductHeadline extends StatelessWidget {
 
 /// 상품마다 꼭 알아야 할 것: 예금자보호, 나이 조건, 비과세, 한 달 한도
 class ProductBadges extends StatelessWidget {
-  const ProductBadges({super.key, required this.product, required this.profile});
+  const ProductBadges({
+    super.key,
+    required this.product,
+    required this.profile,
+  });
 
   final Product product;
   final Profile? profile;
@@ -194,21 +199,39 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PressScale(
-      child: Hero(
-        tag: heroTag(product),
-        child: Material(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: ProductHeadline(
-                product: product,
-                profile: profile,
-                best: best,
+    final easy = EasyMode.of(context);
+    final p = product;
+    // 카드 하나를 한 번에 읽는다: 이름, 금리, 위험, 보호 여부
+    final label = [
+      if (best) easy ? '이자를 가장 많이 줘요' : '가장 유리해요',
+      p.name,
+      '${p.provider} ${easy ? p.kind.easyLabel : p.kind.label}',
+      Recommender.rateText(p, profile, easy: easy),
+      riskLabel(p.risk, easy: easy),
+      if (!p.depositProtected) easy ? '넣은 돈보다 줄어들 수 있어요' : '원금 손실 가능',
+      if (p.depositProtected) '예금자보호 1억 원',
+    ].join(', ');
+    return Semantics(
+      button: true,
+      label: label,
+      hint: '자세히 보기',
+      excludeSemantics: true,
+      child: PressScale(
+        child: Hero(
+          tag: heroTag(product),
+          child: Material(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: ProductHeadline(
+                  product: product,
+                  profile: profile,
+                  best: best,
+                ),
               ),
             ),
           ),

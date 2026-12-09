@@ -195,7 +195,11 @@ class _ResultBody extends StatelessWidget {
                   style: AppText.heading,
                 ),
                 const SizedBox(height: 16),
-                _AllocationBar(items: type.allocation),
+                Semantics(
+                  label: '나눠 담는 비율: ${type.allocation.map((a) => '${easy ? allocationEasyName(a.$1) : a.$1} ${a.$2}%').join(', ')}',
+                  excludeSemantics: true,
+                  child: _AllocationBar(items: type.allocation),
+                ),
                 const SizedBox(height: 16),
                 for (final item in type.allocation)
                   Padding(

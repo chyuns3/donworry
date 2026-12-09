@@ -184,29 +184,35 @@ class _DemoLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 좁은 화면·큰 글씨에서는 표시가 두 줄로 내려가고 버튼은 오른쪽에 남는다.
     return Row(
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Text(
-            label,
-            style: AppText.caption.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              label,
+              style: AppText.caption.copyWith(
+                color: color,
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+              ),
             ),
           ),
         ),
-        const Spacer(),
+        const SizedBox(width: 8),
         TextButton(
           onPressed: onAction,
           style: TextButton.styleFrom(
             visualDensity: VisualDensity.compact,
-            textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+            textStyle: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           child: Text(action),
         ),
