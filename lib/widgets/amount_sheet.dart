@@ -11,19 +11,33 @@ Future<int?> showAmountSheet(
   BuildContext context, {
   required int initial,
   required bool monthly,
+  String? title,
+  int max = 50000000,
 }) {
   return showModalBottomSheet<int>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => _AmountSheet(initial: initial, monthly: monthly),
+    builder: (_) => _AmountSheet(
+      initial: initial,
+      monthly: monthly,
+      title: title,
+      max: max,
+    ),
   );
 }
 
 class _AmountSheet extends StatefulWidget {
-  const _AmountSheet({required this.initial, required this.monthly});
+  const _AmountSheet({
+    required this.initial,
+    required this.monthly,
+    required this.title,
+    required this.max,
+  });
 
   final int initial;
   final bool monthly;
+  final String? title;
+  final int max;
 
   @override
   State<_AmountSheet> createState() => _AmountSheetState();
@@ -31,7 +45,7 @@ class _AmountSheet extends StatefulWidget {
 
 class _AmountSheetState extends State<_AmountSheet> {
   static const _min = 10000;
-  static const _max = 50000000;
+  int get _max => widget.max;
   static const _quick = [10000, 100000, 1000000, 10000000];
 
   late int _value = widget.initial;
@@ -68,7 +82,7 @@ class _AmountSheetState extends State<_AmountSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              widget.monthly ? '매달 얼마씩 넣을까요?' : '얼마를 넣을까요?',
+              widget.title ?? (widget.monthly ? '매달 얼마씩 넣을까요?' : '얼마를 넣을까요?'),
               style: AppText.heading,
             ),
             const SizedBox(height: 16),
@@ -99,7 +113,7 @@ class _AmountSheetState extends State<_AmountSheet> {
                           Expanded(
                             child: Text(
                               _tooBig
-                                  ? '5,000만 원까지 계산할 수 있어요'
+                                  ? '${manWon(_max)}까지 계산할 수 있어요'
                                   : '1만 원부터 계산할 수 있어요',
                               style: AppText.caption.copyWith(
                                 color: AppColors.warn,
@@ -110,7 +124,7 @@ class _AmountSheetState extends State<_AmountSheet> {
                           TextButton(
                             onPressed: () =>
                                 setState(() => _value = _tooBig ? _max : _min),
-                            child: Text(_tooBig ? '5,000만 원으로 맞추기' : '1만 원으로 맞추기'),
+                            child: Text(_tooBig ? '${manWon(_max)}으로 맞추기' : '1만 원으로 맞추기'),
                           ),
                         ],
                       ),

@@ -30,6 +30,7 @@ class Product {
     this.minAge,
     this.maxAge,
     this.taxFreeEligible = false,
+    this.maxMonthly,
     this.conditions = const [],
   });
 
@@ -50,6 +51,9 @@ class Product {
 
   /// 비과세종합저축으로 가입할 수 있는가 (만 65세 이상)
   final bool taxFreeEligible;
+
+  /// 적금에 한 달에 넣을 수 있는 최대 금액 (없으면 제한 없음)
+  final int? maxMonthly;
   final List<String> conditions;
 
   /// json-server 연결 때 쓴다 (db.json의 products)
@@ -65,6 +69,7 @@ class Product {
         minAge: json['minAge'] as int?,
         maxAge: json['maxAge'] as int?,
         taxFreeEligible: json['taxFreeEligible'] as bool? ?? false,
+        maxMonthly: json['maxMonthly'] as int?,
         conditions:
             (json['conditions'] as List<dynamic>?)?.cast<String>() ?? const [],
       );

@@ -25,6 +25,32 @@ class Interest {
   int get total => principal + net;
 }
 
+/// 목표 금액에서 거꾸로 계산한 결과
+class GoalPlan {
+  const GoalPlan({
+    required this.product,
+    required this.months,
+    required this.monthly,
+    required this.result,
+    this.skipped,
+    this.overLimit = false,
+  });
+
+  /// 계산에 쓴 적금
+  final Product product;
+  final int months;
+
+  /// 매달 넣을 돈 (1,000원 단위로 올림)
+  final int monthly;
+  final Interest result;
+
+  /// 이자는 더 많지만 한 달 한도 때문에 못 쓴 적금
+  final Product? skipped;
+
+  /// 어느 적금도 한 달 한도 안에서 목표를 채울 수 없음
+  final bool overLimit;
+}
+
 /// 추천 규칙. 화면과 분리해 두어 단위 테스트로 판정한다 (docs/goal.md 성공 기준).
 class Recommender {
   Recommender._();
@@ -112,6 +138,90 @@ class Recommender {
   }
 
   /// 목록·상세·관심 상품에서 함께 쓰는 금리 한 줄
+  /// 매달 같은 돈을 단리 적금에 넣었을 때 (기간을 바꿔 계산할 수 있게 분리)
+  static Interest savingsInterest({
+    required int monthly,
+    required int months,
+    required double rate,
+    required bool taxFree,
+  }) {
+    final gross = monthly * (rate / 100) * (months * (months + 1) / 2) / 12;
+    return Interest(
+      principal: monthly * months,
+      gross: gross.round(),
+      tax: taxFree ? 0 : (gross * taxRate).round(),
+    );
+  }
+
+  /// 목표 금액을 채우려면 매달 얼마를 넣어야 하는지 (savingsInterest의 역산)
+  static int monthlyForGoal({
+    required int target,
+    required int months,
+    required double rate,
+    required bool taxFree,
+  }) {
+    final keep = taxFree ? 1.0 : 1 - taxRate;
+    final factor = months + (rate / 100) * months * (months + 1) / 24 * keep;
+    var monthly = ((target / factor) / 1000).ceil() * 1000;
+    // 반올림 때문에 몇 원 모자라면 1,000원씩 올린다.
+    while (savingsInterest(
+          monthly: monthly,
+          months: months,
+          rate: rate,
+          taxFree: taxFree,
+        ).total <
+        target) {
+      monthly += 1000;
+    }
+    return monthly;
+  }
+
+  /// 가입할 수 있는 적금 중 세후 금리가 높은 것부터, 한 달 한도 안에 드는 것으로 계산한다.
+  static GoalPlan? planGoal(
+    List<Product> all,
+    Profile profile, {
+    required int target,
+    required int months,
+  }) {
+    final candidates = all
+        .where((p) => p.kind == ProductKind.savings && canJoin(p, profile.age))
+        .toList()
+      ..sort((a, b) =>
+          afterTaxRate(b, profile).compareTo(afterTaxRate(a, profile)));
+    if (candidates.isEmpty) return null;
+
+    GoalPlan plan(Product p, {Product? skipped, bool overLimit = false}) {
+      final taxFree = isTaxFree(p, profile);
+      final monthly = monthlyForGoal(
+        target: target,
+        months: months,
+        rate: p.rate,
+        taxFree: taxFree,
+      );
+      return GoalPlan(
+        product: p,
+        months: months,
+        monthly: monthly,
+        result: savingsInterest(
+          monthly: monthly,
+          months: months,
+          rate: p.rate,
+          taxFree: taxFree,
+        ),
+        skipped: skipped,
+        overLimit: overLimit,
+      );
+    }
+
+    final best = candidates.first;
+    for (final p in candidates) {
+      final candidate = plan(p, skipped: identical(p, best) ? null : best);
+      final limit = p.maxMonthly;
+      if (limit == null || candidate.monthly <= limit) return candidate;
+    }
+    return plan(best, overLimit: true);
+  }
+
   static String rateText(Product p, Profile? profile, {bool easy = false}) {
     if (p.kind.isSaving) {
       final rate = pct(afterTaxRate(p, profile));

@@ -6,6 +6,7 @@ import '../app/theme.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 import 'fraud_check_screen.dart';
+import 'goal_screen.dart';
 
 /// 도구 탭: 추천 밖에서 돈 걱정을 덜어 주는 작은 도구들. 카드 하나에 한 가지 일.
 class ToolsScreen extends StatelessWidget {
@@ -14,6 +15,14 @@ class ToolsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tools = <_Tool>[
+      _Tool(
+        icon: Icons.flag_outlined,
+        color: AppColors.accent,
+        title: say(context, '목표 금액 모으기', '목표만큼 모으기'),
+        caption: say(context, '언제까지 얼마를 모을지 정하면 매달 넣을 돈을 알려 드려요',
+            '언제까지 얼마를 모을지 고르면, 매달 얼마씩 넣을지 알려 드려요'),
+        page: () => const GoalScreen(),
+      ),
       _Tool(
         icon: Icons.gpp_maybe_outlined,
         color: AppColors.warn,
