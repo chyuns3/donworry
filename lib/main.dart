@@ -4,31 +4,45 @@ import 'package:provider/provider.dart';
 import 'app/easy.dart';
 import 'app/motion.dart';
 import 'app/theme.dart';
+import 'data/local_store.dart';
 import 'data/product_repository.dart';
+import 'screens/home_shell.dart';
 import 'screens/start_screen.dart';
 import 'viewmodels/favorite_provider.dart';
 import 'viewmodels/product_provider.dart';
 import 'viewmodels/profile_provider.dart';
 
-void main() {
-  runApp(const DonWorryApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final store = await LocalStore.open();
+  runApp(DonWorryApp(store: store));
 }
 
 class DonWorryApp extends StatelessWidget {
-  const DonWorryApp({super.key, this.repository});
+  const DonWorryApp({super.key, this.repository, this.store});
 
   /// 테스트나 json-server 연결 때 바꿔 끼운다.
   final ProductRepository? repository;
+
+  /// 휴대폰 저장소. 테스트에서는 null이라 아무것도 저장하지 않는다.
+  final LocalStore? store;
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => ProfileProvider()),
+        ChangeNotifierProvider(create: (_) => ProfileProvider(store: store)),
+        ChangeNotifierProvider(create: (_) => FavoriteProvider(store: store)),
         ChangeNotifierProvider(
-          create: (_) => ProductProvider(repository ?? MockProductRepository()),
+          create: (context) {
+            final products =
+                ProductProvider(repository ?? MockProductRepository());
+            // 상품을 불러오면 저장해 둔 관심 상품을 되살린다.
+            final favorites = context.read<FavoriteProvider>();
+            products.future.then(favorites.restore, onError: (_) {});
+            return products;
+          },
         ),
-        ChangeNotifierProvider(create: (_) => FavoriteProvider()),
       ],
       child: MaterialApp(
         title: '돈워리',
@@ -61,7 +75,12 @@ class DonWorryApp extends StatelessWidget {
             ),
           ),
         ),
-        home: const StartScreen(),
+        // 진단한 적이 있으면 바로 추천 화면부터
+        home: Builder(
+          builder: (context) => context.read<ProfileProvider>().profile == null
+              ? const StartScreen()
+              : const HomeShell(),
+        ),
       ),
     );
   }

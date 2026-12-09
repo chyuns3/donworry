@@ -112,6 +112,60 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
     setState(() {});
   }
 
+  /// 지우기 전에 한 번 묻는다. 두 버튼은 같은 크기·같은 무게.
+  Future<void> _confirmReset() async {
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('처음부터 다시 할까요?', style: AppText.heading),
+              const SizedBox(height: 8),
+              const Text(
+                '진단 결과, 관심 상품, 글씨·쉬운 말 설정을 이 휴대폰에서 지워요.',
+                style: AppText.body,
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: AppButton(
+                      label: '그대로 두기',
+                      tone: ButtonTone.neutral,
+                      onPressed: () => Navigator.of(context).pop(false),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: AppButton(
+                      label: '지우고 다시 하기',
+                      tone: ButtonTone.neutral,
+                      onPressed: () => Navigator.of(context).pop(true),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final profile = context.read<ProfileProvider>();
+    _favorites.clear();
+    await _favorites.store?.writeFavoriteIds(const []);
+    await profile.reset();
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      fadeRoute<void>(const StartScreen()),
+      (_) => false,
+    );
+  }
+
   void _remove(Product product) {
     _favorites.remove(product);
     HapticFeedback.lightImpact();
@@ -186,7 +240,9 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
   @override
   Widget build(BuildContext context) {
     final profileProvider = context.watch<ProfileProvider>();
-    final profile = profileProvider.profile!;
+    final profile = profileProvider.profile;
+    // '처음부터 다시 하기'로 지운 직후, 화면이 바뀌는 동안에는 빈 화면으로 둔다.
+    if (profile == null) return const SizedBox.shrink();
     final duration = Motion.of(context, Motion.base);
 
     return SafeArea(
@@ -322,7 +378,20 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
                 _buildRow(_items[index], animation),
           ),
           const SizedBox(height: 24),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: _confirmReset,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.textSub,
+                padding: EdgeInsets.zero,
+              ),
+              child: const Text('처음부터 다시 하기'),
+            ),
+          ),
+          const SizedBox(height: 8),
           const Text(
+            '진단 결과와 관심 상품은 이 휴대폰에만 저장해요.\n'
             '돈워리는 정보 제공 목적이며 투자 권유가 아니에요.\n예시 데이터로 보여 드리고 있어요.',
             style: AppText.caption,
           ),

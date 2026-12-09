@@ -42,7 +42,9 @@ class _ShareScreenState extends State<ShareScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final profile = context.watch<ProfileProvider>().profile!;
+    final profile = context.watch<ProfileProvider>().profile;
+    // '처음부터 다시 하기'로 지운 직후, 화면이 바뀌는 동안에는 빈 화면으로 둔다.
+    if (profile == null) return const SizedBox.shrink();
     final favorites = context.watch<FavoriteProvider>().items;
     final products = context.watch<ProductProvider>();
     final text = ShareText.build(
