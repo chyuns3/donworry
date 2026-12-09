@@ -79,9 +79,10 @@ class _SurveyScreenState extends State<SurveyScreen> {
 
   /// 답을 고르면 체크가 보일 만큼 잠깐 기다렸다가 다음 질문으로 넘어간다.
   /// 마지막 질문은 동의 항목과 '결과 보기'가 있어 자동으로 넘기지 않는다.
+  /// 스크린리더를 쓰는 중이면 읽던 자리를 잃지 않게 넘기지 않고 '다음'을 누르게 둔다.
   void _pick(SurveyQuestion question, int score) {
     setState(() => _scores[question.id] = score);
-    if (_isLast) return;
+    if (_isLast || MediaQuery.accessibleNavigationOf(context)) return;
     final step = _step;
     Future<void>.delayed(const Duration(milliseconds: 350), () {
       if (mounted && _step == step) _next();

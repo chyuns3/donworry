@@ -47,4 +47,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText(surveyQuestions[1].title), findsOneWidget);
   });
+
+  testWidgets('스크린리더를 쓰는 중이면 답을 골라도 자동으로 넘기지 않는다', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(accessibleNavigation: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
+    await tester.pumpWidget(const DonWorryApp());
+    await tester.pumpAndSettle();
+    await tester.tap(findText('시작하기'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '30');
+    await tester.pump();
+    await tester.tap(findText('다음'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    await tester.tap(findText(surveyQuestions[0].options[1].label));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(findText(surveyQuestions[0].title), findsOneWidget);
+
+    await tester.tap(findText('다음'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(findText(surveyQuestions[1].title), findsOneWidget);
+  });
 }
