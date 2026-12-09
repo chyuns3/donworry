@@ -12,6 +12,7 @@ import '../viewmodels/profile_provider.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 import 'product_detail_screen.dart';
+import 'share_screen.dart';
 import 'start_screen.dart';
 import 'survey_screen.dart';
 
@@ -213,14 +214,31 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
                 const SizedBox(height: 2),
                 Text('만 ${profile.age}세 기준', style: AppText.caption),
                 const SizedBox(height: 16),
-                AppButton(
-                  label: '다시 진단하기',
-                  tone: ButtonTone.neutral,
-                  height: 48,
-                  onPressed: () => Navigator.of(context).pushAndRemoveUntil(
-                    fadeRoute<void>(const SurveyScreen()),
-                    (_) => false,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppButton(
+                        label: '다시 진단하기',
+                        tone: ButtonTone.neutral,
+                        height: 48,
+                        onPressed: () => Navigator.of(context).pushAndRemoveUntil(
+                          fadeRoute<void>(const SurveyScreen()),
+                          (_) => false,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: AppButton(
+                        label: '가족에게 보내기',
+                        tone: ButtonTone.neutral,
+                        height: 48,
+                        onPressed: () => Navigator.of(context).push(
+                          fadeRoute<void>(const ShareScreen()),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

@@ -7,6 +7,7 @@ import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 import 'fraud_check_screen.dart';
 import 'goal_screen.dart';
+import 'share_screen.dart';
 
 /// 도구 탭: 추천 밖에서 돈 걱정을 덜어 주는 작은 도구들. 카드 하나에 한 가지 일.
 class ToolsScreen extends StatelessWidget {
@@ -30,6 +31,14 @@ class ToolsScreen extends StatelessWidget {
         caption: say(context, '들은 말을 고르면 의심할 점을 알려 드려요',
             '전화나 문자로 들은 말이 수상하면 눌러 보세요'),
         page: () => const FraudCheckScreen(),
+      ),
+      _Tool(
+        icon: Icons.family_restroom_outlined,
+        color: const Color(0xFF3C7F8C),
+        title: '가족에게 보내기',
+        caption: say(context, '진단 결과와 관심 상품을 글로 정리해 복사해요',
+            '내 결과를 글로 만들어 드려요. 복사해서 가족에게 보내세요'),
+        page: () => const ShareScreen(),
       ),
     ];
 
