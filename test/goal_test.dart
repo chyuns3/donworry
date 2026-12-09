@@ -2,7 +2,15 @@ import 'package:donworry/data/mock_products.dart';
 import 'package:donworry/logic/recommender.dart';
 import 'package:donworry/models/profile.dart';
 import 'package:donworry/models/risk.dart';
+import 'package:donworry/data/product_repository.dart';
+import 'package:donworry/screens/goal_screen.dart';
+import 'package:donworry/viewmodels/product_provider.dart';
+import 'package:donworry/viewmodels/profile_provider.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+import 'helpers.dart';
 
 void main() {
   test('역산한 월 납입액으로 넣으면 목표 금액 이상이 모인다', () {
@@ -66,5 +74,22 @@ void main() {
     expect(plan.overLimit, isTrue);
     // 70세는 청년 적금에 가입할 수 없다
     expect(plan.product.id, isNot('s2'));
+  });
+
+  testWidgets('65세 비과세로 계산하면 이자 줄에 비과세라고 적는다', (tester) async {
+    final provider = ProfileProvider()
+      ..diagnose(age: 70, scores: const {'loss': 0, 'emergency': 2});
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: provider),
+        ChangeNotifierProvider(
+          create: (_) => ProductProvider(MockProductRepository(delay: Duration.zero)),
+        ),
+      ],
+      child: const MaterialApp(home: GoalScreen()),
+    ));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(findText('이자 (비과세)'), findsOneWidget);
   });
 }
