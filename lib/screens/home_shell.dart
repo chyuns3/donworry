@@ -4,8 +4,9 @@ import 'package:flutter/services.dart';
 import '../app/motion.dart';
 import 'my_info_screen.dart';
 import 'recommend_screen.dart';
+import 'tools_screen.dart';
 
-/// 진단 뒤의 기본 화면. 엄지가 닿는 아래쪽 탭 두 개.
+/// 진단 뒤의 기본 화면. 엄지가 닿는 아래쪽 탭 세 개.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -16,7 +17,7 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
-  static const _pages = [RecommendScreen(), MyInfoScreen()];
+  static const _pages = [RecommendScreen(), ToolsScreen(), MyInfoScreen()];
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +50,11 @@ class _HomeShellState extends State<HomeShell> {
             icon: Icon(Icons.savings_outlined),
             selectedIcon: Icon(Icons.savings),
             label: '추천',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.handyman_outlined),
+            selectedIcon: Icon(Icons.handyman),
+            label: '도구',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),

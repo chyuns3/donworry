@@ -1,0 +1,120 @@
+import 'package:flutter/material.dart';
+
+import '../app/easy.dart';
+import '../app/motion.dart';
+import '../app/theme.dart';
+import '../widgets/buttons.dart';
+import '../widgets/common.dart';
+import 'fraud_check_screen.dart';
+
+/// 도구 탭: 추천 밖에서 돈 걱정을 덜어 주는 작은 도구들. 카드 하나에 한 가지 일.
+class ToolsScreen extends StatelessWidget {
+  const ToolsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tools = <_Tool>[
+      _Tool(
+        icon: Icons.gpp_maybe_outlined,
+        color: AppColors.warn,
+        title: '사기인지 확인하기',
+        caption: say(context, '들은 말을 고르면 의심할 점을 알려 드려요',
+            '전화나 문자로 들은 말이 수상하면 눌러 보세요'),
+        page: () => const FraudCheckScreen(),
+      ),
+    ];
+
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+        children: [
+          const Text('도구', style: AppText.title),
+          const SizedBox(height: 4),
+          Text(
+            say(context, '돈 모으기와 지키기를 도와요', '돈을 모으고 지키는 걸 도와 드려요'),
+            style: AppText.body,
+          ),
+          const SizedBox(height: 24),
+          for (var i = 0; i < tools.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: FadeSlideIn(
+                delay: Duration(milliseconds: 50 * i),
+                child: _ToolCard(tool: tools[i]),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Tool {
+  const _Tool({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.caption,
+    required this.page,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String caption;
+  final Widget Function() page;
+}
+
+class _ToolCard extends StatelessWidget {
+  const _ToolCard({required this.tool});
+
+  final _Tool tool;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '${tool.title}. ${tool.caption}',
+      excludeSemantics: true,
+      child: PressScale(
+        child: Material(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => Navigator.of(context).push(fadeRoute<void>(tool.page())),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 12, 18),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: tool.color.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(tool.icon, color: tool.color),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tool.title, style: AppText.label),
+                        const SizedBox(height: 2),
+                        Text(tool.caption, style: AppText.caption.copyWith(fontSize: 14)),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right, color: AppColors.textMuted),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
