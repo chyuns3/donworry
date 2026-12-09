@@ -18,7 +18,14 @@ import 'product_detail_screen.dart';
 
 /// 목표에서 거꾸로 계산: "언제까지 얼마"를 고르면 매달 넣을 돈과 맞는 적금을 알려 준다.
 class GoalScreen extends StatefulWidget {
-  const GoalScreen({super.key});
+  const GoalScreen({super.key, this.initialTarget, this.initialMonths, this.note});
+
+  /// 돈 모으는 순서의 '비상금 모으기'처럼 목표를 미리 채워 열 때
+  final int? initialTarget;
+  final int? initialMonths;
+
+  /// 미리 채운 목표가 어디서 왔는지 한 줄 (예: 생활비 200만 원 × 3달)
+  final String? note;
 
   @override
   State<GoalScreen> createState() => _GoalScreenState();
@@ -27,8 +34,8 @@ class GoalScreen extends StatefulWidget {
 class _GoalScreenState extends State<GoalScreen> {
   static const _periods = [12, 24, 36];
 
-  int _target = 10000000;
-  int _months = 24;
+  late int _target = widget.initialTarget ?? 10000000;
+  late int _months = widget.initialMonths ?? 24;
 
   Future<void> _editTarget() async {
     final value = await showAmountSheet(
@@ -83,6 +90,10 @@ class _GoalScreenState extends State<GoalScreen> {
                 style: AppText.title,
               ),
               const SizedBox(height: 20),
+              if (widget.note != null) ...[
+                _Note(text: widget.note!),
+                const SizedBox(height: 12),
+              ],
               _TargetCard(target: _target, onEdit: _editTarget),
               const SizedBox(height: 12),
               _PeriodPicker(

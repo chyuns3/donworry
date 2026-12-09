@@ -13,6 +13,7 @@ import '../viewmodels/profile_provider.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 import '../widgets/easy_toggle.dart';
+import '../widgets/money_steps_card.dart';
 import '../widgets/product_card.dart';
 import '../widgets/risk_confirm_sheet.dart';
 import 'product_detail_screen.dart';
@@ -151,7 +152,9 @@ class _ProductList extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
+        FadeSlideIn(child: MoneyStepsCard(profile: profile)),
+        const SizedBox(height: 28),
         if (savings.isNotEmpty) ...[
           _SectionTitle(
             title: '안전하게 모으기',
