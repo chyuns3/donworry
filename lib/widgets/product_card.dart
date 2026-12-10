@@ -40,14 +40,19 @@ class ProductHeadline extends StatelessWidget {
     required this.product,
     required this.profile,
     this.best = false,
+    this.compact = false,
   });
 
   final Product product;
   final Profile? profile;
   final bool best;
 
+  /// 목록 카드: 이름·금리·위험·가입 조건만. 세금·우대 조건·한도 같은 설명은 상세 화면에서.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
+    if (compact) return _CompactHeadline(product: product, profile: profile, best: best);
     final saving = product.kind.isSaving;
     final easy = EasyMode.of(context);
     final rateText = Recommender.rateText(product, profile, easy: easy);
@@ -104,6 +109,105 @@ class ProductHeadline extends StatelessWidget {
         ],
         const SizedBox(height: 12),
         ProductBadges(product: product, profile: profile),
+      ],
+    );
+  }
+}
+
+/// 목록 카드용 짧은 머리: 은행·종류·위험 한 줄, 이름, 금리 한 줄, 꼭 알아야 할 표시 몇 개
+class _CompactHeadline extends StatelessWidget {
+  const _CompactHeadline({required this.product, required this.profile, required this.best});
+
+  final Product product;
+  final Profile? profile;
+  final bool best;
+
+  @override
+  Widget build(BuildContext context) {
+    final easy = EasyMode.of(context);
+    final p = product;
+    final saving = p.kind.isSaving;
+    final above = Recommender.aboveProfile(p, profile);
+    final head = saving
+        ? (p.bonusRate > 0
+            ? (easy ? '1년에 최대 ${pct(p.rate)}%' : '최대 연 ${pct(p.rate)}%')
+            : (easy ? '1년에 ${pct(p.rate)}%' : '연 ${pct(p.rate)}%'))
+        : Recommender.rateText(p, profile, easy: easy);
+    final tags = <_Badge>[
+      if (!saving)
+        _Badge(Icons.trending_down, easy ? '줄어들 수 있어요' : '원금 손실 가능', _BadgeTone.warn)
+      else if (!p.depositProtected)
+        _Badge(Icons.remove_moderator_outlined, easy ? '지켜 주지 않아요' : '예금자보호 안 돼요',
+            _BadgeTone.warn),
+      if (p.minAge != null) _Badge(Icons.cake_outlined, '만 ${p.minAge}세부터', _BadgeTone.plain),
+      if (p.maxAge != null) _Badge(Icons.cake_outlined, '만 ${p.maxAge}세까지', _BadgeTone.plain),
+      if (p.firstCustomerOnly)
+        _Badge(Icons.person_add_alt_1_outlined, easy ? '처음인 사람만' : '첫 거래 고객만',
+            _BadgeTone.plain),
+      if (p.isExample) _Badge(Icons.edit_note, easy ? '연습용 예시' : '예시 상품', _BadgeTone.warn),
+    ];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (best || above) ...[
+          above
+              ? _WarnTag(easy ? '내 답보다 위험해요' : '내 성향보다 위험해요')
+              : Tag(easy ? '이자를 가장 많이 줘요' : '가장 유리해요'),
+          const SizedBox(height: 8),
+        ],
+        Row(
+          children: [
+            ProviderLogo(product: p),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '${p.provider} · ${easy ? p.kind.easyLabel : p.kind.label}',
+                style: AppText.caption,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 8),
+            RiskBadge(p.risk),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          p.name,
+          style: AppText.label.copyWith(fontSize: 17, fontWeight: FontWeight.w600),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.end,
+          spacing: 8,
+          children: [
+            Text(
+              head,
+              style: AppText.figureSmall.copyWith(
+                fontSize: 20,
+                color: saving ? AppColors.accent : AppColors.text,
+              ),
+            ),
+            if (saving && p.bonusRate > 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 3),
+                child: Text(
+                  easy ? '조건 없이 ${pct(p.baseRate!)}%' : '기본 ${pct(p.baseRate!)}%',
+                  style: AppText.caption,
+                ),
+              ),
+          ],
+        ),
+        if (tags.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [for (final b in tags) _BadgeChip(badge: b)],
+          ),
+        ],
       ],
     );
   }
@@ -332,11 +436,11 @@ class ProductCard extends StatelessWidget {
       p.name,
       '${p.provider} ${easy ? p.kind.easyLabel : p.kind.label}',
       Recommender.rateText(p, profile, easy: easy),
-      if (p.kind.isSaving) Recommender.taxText(p, profile, easy: easy),
-      ?Recommender.highRateShort(p, easy: easy),
       riskLabel(p.risk, easy: easy),
       if (!p.depositProtected) easy ? '넣은 돈보다 줄어들 수 있어요' : '원금 손실 가능',
-      if (p.depositProtected) '예금자보호 1억 원',
+      if (p.minAge != null) '만 ${p.minAge}세부터',
+      if (p.maxAge != null) '만 ${p.maxAge}세까지',
+      if (p.firstCustomerOnly) easy ? '처음인 사람만' : '첫 거래 고객만',
     ].join(', ');
     return Semantics(
       button: true,
@@ -354,11 +458,12 @@ class ProductCard extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               child: Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
                 child: ProductHeadline(
                   product: product,
                   profile: profile,
                   best: best,
+                  compact: true,
                 ),
               ),
             ),
