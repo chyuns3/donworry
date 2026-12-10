@@ -8,6 +8,7 @@ import '../logic/glossary.dart';
 import '../widgets/common.dart';
 
 /// 어려운 말 풀이: 말을 누르면 그 자리에서 풀이가 펼쳐진다. 찾기 칸으로 거를 수 있다.
+/// Stateful: 찾기 칸 글자와 펼친 말이 이 화면 안에서만 바뀌어서
 class GlossaryScreen extends StatefulWidget {
   const GlossaryScreen({super.key, this.highlight});
 

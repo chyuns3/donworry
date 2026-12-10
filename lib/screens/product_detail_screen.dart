@@ -19,6 +19,7 @@ import '../widgets/product_card.dart';
 import '../widgets/rate_history_card.dart';
 import 'glossary_screen.dart';
 
+/// Stateful: 계산기에 넣은 금액이 이 화면 안에서만 바뀌어서 (관심 상품은 FavoriteProvider)
 class ProductDetailScreen extends StatefulWidget {
   const ProductDetailScreen({super.key, required this.product, this.best = false});
 
@@ -234,7 +235,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 }
 
-/// 얼마를 넣으면 얼마를 받는지. 금액을 바꾸면 결과 숫자가 굴러가듯 바뀐다.
 /// 금리가 높은 이유(한도·우대 조건·첫 거래·판매 한정 등). 높은 금리만 보고 고르지 않게.
 class _ReasonsCard extends StatelessWidget {
   const _ReasonsCard({required this.title, required this.reasons});
@@ -285,6 +285,7 @@ class _ReasonsCard extends StatelessWidget {
   }
 }
 
+/// 얼마를 넣으면 얼마를 받는지. 금액을 바꾸면 결과 숫자가 굴러가듯 바뀐다.
 class _Calculator extends StatelessWidget {
   const _Calculator({
     required this.product,

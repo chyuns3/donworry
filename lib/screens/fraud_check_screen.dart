@@ -10,6 +10,7 @@ import '../widgets/common.dart';
 import '../widgets/option_tile.dart';
 
 /// 사기 의심 체크: 들은 말을 고르고(한 화면), 확인하면 같은 자리에서 결과로 바뀐다.
+/// Stateful: 고른 말과 결과 보기 여부가 이 화면 안에서만 바뀌어서
 class FraudCheckScreen extends StatefulWidget {
   const FraudCheckScreen({super.key});
 

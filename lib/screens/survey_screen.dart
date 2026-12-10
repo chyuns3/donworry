@@ -17,6 +17,7 @@ import 'result_screen.dart';
 import 'start_screen.dart';
 
 /// 한 화면에 질문 하나. 나이(입력) → 선택 질문 6개.
+/// Stateful: 지금 질문 번호, 고른 답, 나이 입력, 동의 체크가 설문 동안만 바뀌어서
 class SurveyScreen extends StatefulWidget {
   const SurveyScreen({super.key});
 

@@ -12,6 +12,7 @@ import '../widgets/common.dart';
 import 'home_shell.dart';
 import 'survey_screen.dart';
 
+/// Stateful: "분석 중" 잠깐 보여 준 뒤 결과를 드러내는 타이머 상태가 있어서
 class ResultScreen extends StatefulWidget {
   const ResultScreen({super.key});
 

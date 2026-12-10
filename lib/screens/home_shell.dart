@@ -7,6 +7,7 @@ import 'recommend_screen.dart';
 import 'tools_screen.dart';
 
 /// 진단 뒤의 기본 화면. 엄지가 닿는 아래쪽 탭 세 개.
+/// Stateful: 지금 고른 탭과 탭 전환 애니메이션 컨트롤러를 들고 있어서
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 

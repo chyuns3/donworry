@@ -63,6 +63,7 @@ class _SwitchRow extends StatelessWidget {
   }
 }
 
+/// Stateful: 관심 상품을 넣고 뺄 때 목록이 움직이도록 화면에 보이는 목록(AnimatedList)을 따로 들고 있어서 (원본은 FavoriteProvider)
 class MyInfoScreen extends StatefulWidget {
   const MyInfoScreen({super.key});
 

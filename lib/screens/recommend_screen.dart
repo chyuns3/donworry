@@ -20,6 +20,7 @@ import 'product_detail_screen.dart';
 import 'survey_screen.dart';
 
 /// 추천 상품 목록. FutureBuilder로 로딩·오류·빈·데이터 4상태를 보여 준다.
+/// Stateless: 바뀌는 값(상품·진단)은 모두 Provider에 있고, 이 화면은 읽어서 그리기만 해서
 class RecommendScreen extends StatelessWidget {
   const RecommendScreen({super.key});
 

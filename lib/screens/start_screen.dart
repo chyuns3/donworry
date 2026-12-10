@@ -10,6 +10,7 @@ import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 import 'survey_screen.dart';
 
+/// Stateless: 쉬운 말 켜기는 ProfileProvider가 가지고, 이 화면은 보여 주기만 해서
 class StartScreen extends StatelessWidget {
   const StartScreen({super.key});
 
@@ -115,6 +116,7 @@ class StartScreen extends StatelessWidget {
 
 /// 설문 전에 바로 켤 수 있는 '쉬운 말로 보기'. 켜면 글씨도 함께 커진다.
 /// 시작 화면과 내 정보에서 똑같이 쓴다.
+/// Stateless: 켜짐 여부는 ProfileProvider에 있어서
 class EasyModeCard extends StatelessWidget {
   const EasyModeCard({super.key});
 

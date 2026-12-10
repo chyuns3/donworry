@@ -13,6 +13,7 @@ import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 
 /// 가족에게 보내기: 보낼 글을 먼저 보여 주고, 복사만 한다. 앱이 직접 보내지 않는다.
+/// Stateful: "복사했어요" 표시가 복사한 뒤에만 바뀌어서
 class ShareScreen extends StatefulWidget {
   const ShareScreen({super.key});
 

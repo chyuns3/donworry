@@ -11,6 +11,7 @@ import 'goal_screen.dart';
 import 'share_screen.dart';
 
 /// 도구 탭: 추천 밖에서 돈 걱정을 덜어 주는 작은 도구들. 카드 하나에 한 가지 일.
+/// Stateless: 도구 카드 목록이 고정이고 누르면 다른 화면으로 가기만 해서
 class ToolsScreen extends StatelessWidget {
   const ToolsScreen({super.key});
 

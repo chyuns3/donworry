@@ -17,6 +17,7 @@ import '../widgets/common.dart';
 import 'product_detail_screen.dart';
 
 /// 목표에서 거꾸로 계산: "언제까지 얼마"를 고르면 매달 넣을 돈과 맞는 적금을 알려 준다.
+/// Stateful: 목표 금액과 기간을 이 화면에서 바꾸고 바로 다시 계산해서
 class GoalScreen extends StatefulWidget {
   const GoalScreen({super.key, this.initialTarget, this.initialMonths, this.note});
 
