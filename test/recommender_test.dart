@@ -188,7 +188,7 @@ void main() {
       final s2 = mockProducts.firstWhere((p) => p.id == 's2');
       expect(s2.bonusRate, 1.0);
       expect(Recommender.rateText(s2, youngStable), '최대 연 4.6% (기본 3.6%)');
-      expect(Recommender.taxText(s2, youngStable), startsWith('세금 떼면 최대 연 '));
+      expect(Recommender.taxText(s2, youngStable), startsWith('세후 최대 연 '));
     });
   });
 

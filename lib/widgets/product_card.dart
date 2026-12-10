@@ -98,7 +98,7 @@ class _SavingRate extends StatelessWidget {
     final p = product;
     final hasBonus = p.bonusRate > 0;
     final head = hasBonus
-        ? (easy ? '많으면 1년에 ${pct(p.rate)}%' : '최대 연 ${pct(p.rate)}%')
+        ? (easy ? '1년에 최대 ${pct(p.rate)}%' : '최대 연 ${pct(p.rate)}%')
         : (easy ? '1년에 ${pct(p.rate)}%' : '연 ${pct(p.rate)}%');
     Widget chip(String text, {bool strong = false}) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

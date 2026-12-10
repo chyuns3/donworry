@@ -217,8 +217,8 @@ class _Chart extends StatelessWidget {
         Text(
           [
             taxFree
-                ? say(context, '비과세 최고 금리예요.', '세금을 안 내는 가장 높은 이자예요.')
-                : say(context, '세금을 뗀 최고 금리예요.', '세금을 뗀 가장 높은 이자예요.'),
+                ? say(context, '비과세 최고 금리예요.', '세금 없이 받는 가장 높은 이자예요.')
+                : say(context, '세후 최고 금리예요.', '세금 떼면 받는 가장 높은 이자예요.'),
             if (isSample) say(context, '예시 기록이에요.', '연습용으로 지어낸 기록이에요.'),
           ].join(' '),
           style: AppText.caption,

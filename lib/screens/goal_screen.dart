@@ -295,7 +295,7 @@ class _PlanCard extends StatelessWidget {
                 color: AppColors.accent,
                 label: Recommender.isTaxFree(p, profile)
                     ? say(context, '이자 (비과세)', '이자 (세금 없음)')
-                    : say(context, '이자 (세후)', '이자 (세금 떼고)'),
+                    : say(context, '이자 (세후)', '이자 (세금 떼면)'),
                 value: '+${won(result.net)}',
               ),
               const Padding(

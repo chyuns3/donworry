@@ -294,7 +294,7 @@ class Recommender {
       final max = pct(p.rate);
       if (p.bonusRate > 0) {
         final base = pct(p.baseRate!);
-        return easy ? '조건 다 채우면 1년에 $max% (기본 $base%)' : '최대 연 $max% (기본 $base%)';
+        return easy ? '1년에 최대 $max% (기본 $base%)' : '최대 연 $max% (기본 $base%)';
       }
       return easy ? '1년에 $max%' : '연 $max%';
     }
@@ -306,14 +306,14 @@ class Recommender {
         : '기대 수익 연 ${pct(p.rate)}%';
   }
 
-  /// 큰 숫자 아래 세금 한 줄: '세금 떼면 최대 연 3.89%' / 비과세
+  /// 큰 숫자 아래 세금 한 줄. 일반: '세후 최대 연 3.89%', 쉬운 말: '세금 떼면 1년에 최대 3.89%'
   static String taxText(Product p, Profile? profile, {bool easy = false}) {
     final rate = pct(afterTaxRate(p, profile));
-    final most = p.bonusRate > 0 ? (easy ? '많으면 ' : '최대 ') : '';
+    final most = p.bonusRate > 0 ? '최대 ' : '';
     if (isTaxFree(p, profile)) {
-      return easy ? '세금을 안 내서 $most$rate% 그대로 받아요' : '비과세라 세금 없이 $most연 $rate%';
+      return easy ? '세금 없이 1년에 $most$rate%' : '비과세 $most연 $rate%';
     }
-    return easy ? '세금을 떼면 $most$rate%예요' : '세금 떼면 $most연 $rate%';
+    return easy ? '세금 떼면 1년에 $most$rate%' : '세후 $most연 $rate%';
   }
 
   static String reason(Product p, Profile profile,
@@ -324,12 +324,12 @@ class Recommender {
     if (p.kind.isSaving) {
       final rate = pct(afterTaxRate(p, profile));
       if (isTaxFree(p, profile)) {
-        return '만 65세 이상이라 비과세로 가입할 수 있어요. 세금 없이 최대 연 $rate%를 받아요$bestText$rise';
+        return '만 65세 이상이라 비과세로 가입할 수 있어요. 비과세 최대 연 $rate%를 받아요$bestText$rise';
       }
       if (p.maxAge != null) {
-        return '만 ${p.maxAge}세 이하만 가입할 수 있어서 금리가 높아요. 세금을 빼고 최대 연 $rate%예요$bestText$rise';
+        return '만 ${p.maxAge}세 이하만 가입할 수 있어서 금리가 높아요. 세후 최대 연 $rate%예요$bestText$rise';
       }
-      return '원금이 보장되고, 세금을 빼고 최대 연 $rate%를 받아요$bestText$rise';
+      return '원금이 보장되고, 세후 최대 연 $rate%를 받아요$bestText$rise';
     }
     return '${profile.type.label}이 감수할 수 있는 위험 안에 있어요. 다만 원금을 잃을 수도 있어요';
   }

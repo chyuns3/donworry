@@ -283,7 +283,7 @@ class _Calculator extends StatelessWidget {
           if (saving) ...[
             Text(
               say(context, '${product.months}개월 뒤 받는 이자',
-                  '${product.months}달 뒤 더 받는 돈 (세금 떼고)'),
+                  '${product.months}달 뒤 더 받는 돈 (세금 떼면)'),
               style: AppText.caption,
             ),
             const SizedBox(height: 4),

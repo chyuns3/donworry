@@ -35,7 +35,7 @@ void main() {
     expect(easy, contains('100만 원'));
     expect(easy, isNot(contains('세후')));
     // 보통 말은 그대로
-    expect(Recommender.reason(deposit, profile), contains('세금을 빼고'));
+    expect(Recommender.reason(deposit, profile), contains('세후'));
   });
 
   test('쉬운 말이 없는 선택지는 원래 말을 쓴다', () {

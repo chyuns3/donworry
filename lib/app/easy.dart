@@ -16,7 +16,7 @@ class EasyMode extends InheritedWidget {
 }
 
 /// 보통 말과 쉬운 말 중 지금 켜진 쪽을 고른다.
-/// 쓰는 곳: Text(say(context, '세후 연 3%', '세금 떼고 1년에 3%'))
+/// 쓰는 곳: Text(say(context, '세후 연 3%', '세금 떼면 1년에 3%'))
 String say(BuildContext context, String normal, String easy) =>
     keepWords(EasyMode.of(context) ? easy : normal);
 
