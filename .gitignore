@@ -52,3 +52,6 @@ app.*.map.json
 .env.*
 !.env.example
 
+
+# json-server (npm)
+node_modules/

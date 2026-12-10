@@ -1,0 +1,32 @@
+// 앱의 예시 데이터(lib/data/mock_products.dart)를 JSON으로 내보낸다.
+// dart run tools/finlife/export_mock.dart
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:donworry/data/mock_products.dart';
+import 'package:donworry/models/product.dart';
+
+Map<String, Object?> toJson(Product p) => {
+      'id': p.id,
+      'name': p.name,
+      'provider': p.provider,
+      'kind': p.kind.name,
+      'risk': p.risk,
+      'rate': p.rate,
+      'summary': p.summary,
+      'months': p.months,
+      'minAge': p.minAge,
+      'maxAge': p.maxAge,
+      'taxFreeEligible': p.taxFreeEligible,
+      'maxMonthly': p.maxMonthly,
+      'conditions': p.conditions,
+    };
+
+void main() {
+  const encoder = JsonEncoder.withIndent('  ');
+  final saving = mockProducts.where((p) => p.kind.isSaving).map(toJson).toList();
+  final invest = mockProducts.where((p) => !p.kind.isSaving).map(toJson).toList();
+  File('tools/finlife/sample_savings.json').writeAsStringSync('${encoder.convert(saving)}\n');
+  File('tools/finlife/investments.json').writeAsStringSync('${encoder.convert(invest)}\n');
+  stdout.writeln('예금·적금 ${saving.length}개, 투자 상품 ${invest.length}개를 내보냈어요');
+}

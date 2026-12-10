@@ -1,0 +1,92 @@
+[
+  {
+    "id": "b1",
+    "name": "국채 3년 ETF",
+    "provider": "예시자산운용",
+    "kind": "bond",
+    "risk": 2,
+    "rate": 3.4,
+    "summary": "나라가 빌린 돈에 투자해요. 값이 조금 오르내려요",
+    "months": 12,
+    "minAge": null,
+    "maxAge": null,
+    "taxFreeEligible": false,
+    "maxMonthly": null,
+    "conditions": [
+      "증권 계좌가 있어야 해요",
+      "수익률은 지난 1년 기준이고 보장되지 않아요"
+    ]
+  },
+  {
+    "id": "e1",
+    "name": "코스피200 ETF",
+    "provider": "예시자산운용",
+    "kind": "etf",
+    "risk": 3,
+    "rate": 7.0,
+    "summary": "국내 대표 기업 200곳에 한 번에 나눠 투자해요",
+    "months": 12,
+    "minAge": null,
+    "maxAge": null,
+    "taxFreeEligible": false,
+    "maxMonthly": null,
+    "conditions": [
+      "증권 계좌가 있어야 해요",
+      "수익률은 지난 10년 평균이고 보장되지 않아요"
+    ]
+  },
+  {
+    "id": "e2",
+    "name": "미국 S&P500 ETF",
+    "provider": "예시자산운용",
+    "kind": "etf",
+    "risk": 4,
+    "rate": 10.0,
+    "summary": "미국 대표 기업 500곳에 투자해요. 환율에 따라서도 달라져요",
+    "months": 12,
+    "minAge": null,
+    "maxAge": null,
+    "taxFreeEligible": false,
+    "maxMonthly": null,
+    "conditions": [
+      "증권 계좌가 있어야 해요",
+      "수익률은 지난 10년 평균이고 보장되지 않아요"
+    ]
+  },
+  {
+    "id": "k1",
+    "name": "국내 대형주 직접 투자",
+    "provider": "개별 주식",
+    "kind": "stock",
+    "risk": 4,
+    "rate": 8.0,
+    "summary": "한 회사의 주식을 직접 사요. 회사 사정에 따라 크게 오르내려요",
+    "months": 12,
+    "minAge": null,
+    "maxAge": null,
+    "taxFreeEligible": false,
+    "maxMonthly": null,
+    "conditions": [
+      "증권 계좌가 있어야 해요",
+      "한 종목에 몰아 넣지 않는 게 좋아요"
+    ]
+  },
+  {
+    "id": "c1",
+    "name": "비트코인",
+    "provider": "가상자산",
+    "kind": "crypto",
+    "risk": 5,
+    "rate": 0.0,
+    "summary": "하루에도 10% 넘게 오르내릴 수 있어요",
+    "months": 12,
+    "minAge": null,
+    "maxAge": null,
+    "taxFreeEligible": false,
+    "maxMonthly": null,
+    "conditions": [
+      "예금자 보호를 받지 못해요",
+      "잃어도 생활에 지장 없는 돈으로만 해요"
+    ]
+  }
+]

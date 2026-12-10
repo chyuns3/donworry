@@ -1,0 +1,112 @@
+// finlife(금융상품한눈에) 응답을 앱의 Product 형태(db.json products)로 바꾼다.
+// 네트워크를 쓰지 않는 순수 함수만 둔다 (tools/finlife/convert.test.mjs로 확인).
+
+/** 12개월 옵션 중 기준이 될 옵션 하나를 고른다 (단리 우선, 최고 우대 금리가 높은 것). */
+export function pickOption(options, months = 12) {
+  const candidates = options.filter((o) => Number(o.save_trm) === months);
+  if (candidates.length === 0) return null;
+  const rate = (o) => Number(o.intr_rate2 ?? o.intr_rate ?? 0);
+  return [...candidates].sort((a, b) => {
+    // 앱 계산기가 단리라서 단리(S)를 먼저 쓴다.
+    if (a.intr_rate_type !== b.intr_rate_type) return a.intr_rate_type === 'S' ? -1 : 1;
+    // 적금은 자유적립식(F)이 '매달 같은 금액' 계산과 어긋나지 않게 정액적립식(S)을 먼저.
+    if ((a.rsrv_type ?? '') !== (b.rsrv_type ?? '')) return a.rsrv_type === 'S' ? -1 : 1;
+    return rate(b) - rate(a);
+  })[0];
+}
+
+/** "만 34세 이하", "만19세~34세" 같은 글에서 나이 조건을 읽는다. 못 읽으면 null. */
+export function parseAge(text = '') {
+  const t = String(text).replace(/\s+/g, '');
+  let minAge = null;
+  let maxAge = null;
+  const range = t.match(/만?(\d{2})세?[~∼-]만?(\d{2})세/);
+  if (range) {
+    minAge = Number(range[1]);
+    maxAge = Number(range[2]);
+  } else {
+    const max = t.match(/만?(\d{2})세(이하|까지)/);
+    const min = t.match(/만?(\d{2})세이상/);
+    if (max) maxAge = Number(max[1]);
+    if (min) minAge = Number(min[1]);
+  }
+  return { minAge, maxAge };
+}
+
+/** "1인당 월 50만원", "월 300,000원" → 원 단위 숫자. 못 읽으면 null. */
+export function parseMonthlyLimit(text = '') {
+  const t = String(text).replace(/\s+/g, '').replace(/,/g, '');
+  const man = t.match(/월(?:최대)?(\d+)만원/);
+  if (man) return Number(man[1]) * 10000;
+  const won = t.match(/월(?:최대)?(\d{4,})원/);
+  if (won) return Number(won[1]);
+  return null;
+}
+
+/** 긴 공시 문장을 화면 한 줄 크기로 줄인다. */
+export function shortLine(text, max = 60) {
+  const line = String(text ?? '')
+    .replace(/\r/g, '')
+    .split('\n')
+    .map((s) => s.replace(/^[\s\-*·※○●▶0-9.)]+/, '').trim())
+    .find((s) => s.length > 0);
+  if (!line) return null;
+  return line.length > max ? `${line.slice(0, max - 1)}…` : line;
+}
+
+/**
+ * finlife 응답(result.baseList + result.optionList)을 Product 목록으로 바꾼다.
+ * kind: 'deposit' | 'savings'
+ */
+export function toProducts(result, kind) {
+  const base = result?.baseList ?? [];
+  const options = result?.optionList ?? [];
+  const products = [];
+  for (const b of base) {
+    const own = options.filter(
+      (o) => o.fin_co_no === b.fin_co_no && o.fin_prdt_cd === b.fin_prdt_cd,
+    );
+    const option = pickOption(own);
+    if (!option) continue; // 12개월 상품이 없으면 계산기와 맞지 않아 뺀다
+    const bestRate = Number(option.intr_rate2 ?? option.intr_rate ?? 0);
+    const baseRate = Number(option.intr_rate ?? bestRate);
+    const age = parseAge(`${b.join_member ?? ''} ${b.etc_note ?? ''}`);
+    const conditions = [
+      bestRate > baseRate
+        ? `우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 ${baseRate}%예요`
+        : null,
+      b.join_member ? `가입 대상: ${shortLine(b.join_member)}` : null,
+      b.spcl_cnd && !/없음|해당없음/.test(b.spcl_cnd) ? `우대 조건: ${shortLine(b.spcl_cnd)}` : null,
+      b.join_way ? `가입 방법: ${b.join_way}` : null,
+    ].filter(Boolean);
+
+    products.push({
+      id: `${kind === 'deposit' ? 'd' : 's'}-${b.fin_co_no}-${b.fin_prdt_cd}`,
+      name: b.fin_prdt_nm.trim(),
+      provider: b.kor_co_nm.trim(),
+      kind,
+      risk: 1,
+      rate: bestRate,
+      summary:
+        kind === 'deposit'
+          ? '12개월 동안 맡기면 만기에 이자를 받아요'
+          : '12개월 동안 매달 같은 금액을 넣어요',
+      months: 12,
+      minAge: age.minAge,
+      maxAge: age.maxAge,
+      // 비과세종합저축은 대부분의 예금·적금에 적용할 수 있다 (만 65세 이상, 조건은 바뀔 수 있음)
+      taxFreeEligible: true,
+      maxMonthly:
+        kind === 'savings'
+          ? parseMonthlyLimit(`${b.etc_note ?? ''} ${b.join_member ?? ''}`)
+          : null,
+      conditions,
+    });
+  }
+  return products;
+}
+
+/** 금리 높은 순으로 kind마다 최대 n개만 남긴다 (목록이 너무 길지 않게). */
+export function topByRate(products, n) {
+  return [...products].sort((a, b) => b.rate - a.rate).slice(0, n);
+}

@@ -1,0 +1,15 @@
+{
+  "name": "donworry-data",
+  "private": true,
+  "description": "돈워리 상품 데이터: finlife → db.json → json-server",
+  "type": "module",
+  "scripts": {
+    "data": "node tools/finlife/fetch.mjs",
+    "data:sample": "node tools/finlife/fetch.mjs --sample",
+    "server": "json-server --watch db.json --port 3000",
+    "test:data": "node --test tools/finlife/convert.test.mjs"
+  },
+  "devDependencies": {
+    "json-server": "0.17.4"
+  }
+}
