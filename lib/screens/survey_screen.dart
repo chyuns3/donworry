@@ -12,7 +12,9 @@ import '../widgets/common.dart';
 import '../widgets/easy_toggle.dart';
 import '../widgets/marketing_consent.dart';
 import '../widgets/option_tile.dart';
+import 'home_shell.dart';
 import 'result_screen.dart';
+import 'start_screen.dart';
 
 /// 한 화면에 질문 하나. 나이(입력) → 선택 질문 6개.
 class SurveyScreen extends StatefulWidget {
@@ -91,13 +93,28 @@ class _SurveyScreenState extends State<SurveyScreen> {
 
   void _back() {
     if (_step == 0) {
-      Navigator.of(context).maybePop();
+      _leave();
       return;
     }
     setState(() {
       _forward = false;
       _step--;
     });
+  }
+
+  /// 첫 화면에서 뒤로: 쌓인 화면이 있으면 그리로, 없으면(다시 진단으로 들어온 경우 등)
+  /// 진단 결과가 있으면 홈, 없으면 시작 화면으로 간다.
+  void _leave() {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+      return;
+    }
+    final hasProfile = context.read<ProfileProvider>().profile != null;
+    navigator.pushAndRemoveUntil(
+      fadeRoute<void>(hasProfile ? const HomeShell() : const StartScreen()),
+      (_) => false,
+    );
   }
 
   void _finish() {
@@ -113,16 +130,17 @@ class _SurveyScreenState extends State<SurveyScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: _step == 0,
+      canPop: _step == 0 && Navigator.of(context).canPop(),
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
       child: Scaffold(
         appBar: AppBar(
+          // 위의 X는 언제나 진단을 그만두고 나가기. 한 질문 뒤로는 아래 '이전'.
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            tooltip: '이전',
-            onPressed: _back,
+            icon: const Icon(Icons.close),
+            tooltip: '진단 그만두기',
+            onPressed: _leave,
           ),
           title: Text('${_step + 1} / $_total', style: AppText.caption),
           actions: const [EasyToggleButton()],
@@ -191,15 +209,40 @@ class _SurveyScreenState extends State<SurveyScreen> {
                         )
                       : const SizedBox(width: double.infinity),
                 ),
-                AppButton(
-                  label: _isLast ? '결과 보기' : '다음',
-                  onPressed: _canNext ? _next : null,
-                ),
+                _buildButtons(),
               ],
             ),
           ],
         ),
       ),
+    );
+  }
+
+  /// 나이: '다음'. 선택 질문: 고르면 저절로 넘어가니 '이전'만.
+  /// 마지막 질문: '이전' + '결과 보기'. 스크린리더를 쓰면 자동으로 넘기지 않으니 '다음'도 둔다.
+  Widget _buildButtons() {
+    if (_step == 0) {
+      return AppButton(label: '다음', onPressed: _canNext ? _next : null);
+    }
+    final manualNext = _isLast || MediaQuery.accessibleNavigationOf(context);
+    final back = AppButton(
+      label: '이전',
+      tone: ButtonTone.neutral,
+      onPressed: _back,
+    );
+    if (!manualNext) return back;
+    return Row(
+      children: [
+        Expanded(child: back),
+        const SizedBox(width: 8),
+        Expanded(
+          flex: 2,
+          child: AppButton(
+            label: _isLast ? '결과 보기' : '다음',
+            onPressed: _canNext ? _next : null,
+          ),
+        ),
+      ],
     );
   }
 

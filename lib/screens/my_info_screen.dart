@@ -277,10 +277,7 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
                         label: '다시 진단하기',
                         tone: ButtonTone.neutral,
                         height: 48,
-                        onPressed: () => Navigator.of(context).pushAndRemoveUntil(
-                          fadeRoute<void>(const SurveyScreen()),
-                          (_) => false,
-                        ),
+                        onPressed: () => Navigator.of(context).push(fadeRoute<void>(const SurveyScreen())),
                       ),
                     ),
                     const SizedBox(width: 8),

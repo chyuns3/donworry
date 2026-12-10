@@ -11,31 +11,6 @@ import 'helpers.dart';
 
 /// 작은 휴대폰(360×740)에서 쉬운 말 + 큰 글씨(1.25배)로 모든 화면을 지나간다.
 /// 글자가 넘치면(RenderFlex overflow) 테스트가 실패한다.
-Future<void> settle(WidgetTester tester) async {
-  await tester.pump(const Duration(seconds: 1));
-  await tester.pumpAndSettle();
-}
-
-Future<void> tapText(WidgetTester tester, String text) async {
-  // 목록 아래쪽에 있어 아직 안 그려졌으면 조금씩 내려 본다.
-  for (var i = 0; i < 6 && findText(text).evaluate().isEmpty; i++) {
-    final lists = find.byType(Scrollable).hitTestable();
-    if (lists.evaluate().isEmpty) break;
-    await tester.drag(lists.first, const Offset(0, -250));
-    await tester.pumpAndSettle();
-  }
-  if (findText(text).evaluate().isEmpty) {
-    final shown = tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).toList();
-    fail('"$text" 없음. 보이는 글: $shown');
-  }
-  // 탭이 겹쳐 있어 같은 글이 숨은 탭에도 있으면, 앞쪽(지금 탭) 것을 누른다.
-  final finder = findText(text).first;
-  await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
-  await tester.tap(finder);
-  await settle(tester);
-}
-
 Future<void> walk(WidgetTester tester, {required int age, required bool easy}) async {
   tester.view.physicalSize = const Size(360 * 3, 740 * 3);
   tester.view.devicePixelRatio = 3;

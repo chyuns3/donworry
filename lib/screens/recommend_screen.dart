@@ -57,10 +57,7 @@ class RecommendScreen extends StatelessWidget {
                     title: '지금은 맞는 상품이 없어요',
                     message: '답을 바꾸면 다른 상품을 볼 수 있어요',
                     actionLabel: '다시 진단하기',
-                    onAction: () => Navigator.of(context).pushAndRemoveUntil(
-                      fadeRoute<void>(const SurveyScreen()),
-                      (_) => false,
-                    ),
+                    onAction: () => Navigator.of(context).push(fadeRoute<void>(const SurveyScreen())),
                   )
                 : _ProductList(
                     key: const ValueKey('data'),
