@@ -54,7 +54,11 @@ npm run test:data              # finlife 변환 테스트
    찾는 순서: 직접 넣은 로고(`tools/finlife/logo_overrides/`) → 원형 심볼(뱅크샐러드 CDN의 금융회사 심볼) → 홈페이지 아이콘.
    못 찾으면 앱이 회사 대표 색(`tools/finlife/brand_colors.json`, 로고나 홈페이지 theme-color에서 뽑음) 바탕에 이름 첫 글자를 보여 준다.
    로고의 권리는 각 금융회사에 있고, 회사를 알아보기 쉽게 하려고만 쓴다. 로고만 다시: `npm run logos -- --refresh`
-4. `npm run server`를 다시 켜면 앱에 "자료: 금융감독원 금융상품통합비교공시, ○○ 기준"이 나온다
+   금리 기록: 금감원은 상품별 지난 금리를 주지 않아서, 받을 때마다 `tools/finlife/rate_history.json`에 쌓는다 (2026-12-10부터).
+4. 시중 평균 금리(차트의 회색 점선): [한국은행 ECOS 오픈 API](https://ecos.bok.or.kr/api/) 인증키(무료)를 `.env`의 `ECOS_API_KEY=`에 넣으면
+   `npm run data`가 최근 24개월 평균(은행 정기예금 1~2년, 은행 정기적금, 저축은행 정기예금 1년)을 `tools/finlife/market.json`에 받아 붙인다.
+   키가 없으면 저장해 둔 market.json을 쓴다. 평균만 다시: `npm run market`
+5. `npm run server`를 다시 켜면 앱에 "자료: 금융감독원 금융상품통합비교공시, ○○ 기준"이 나온다
 
 키 없이 예시로 되돌리기: `npm run data:sample`
 

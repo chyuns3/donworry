@@ -25,6 +25,14 @@ Map<String, Object?> toJson(Product p) => {
         'rateHistory': [
           for (final r in p.rateHistory) {'date': r.date, 'rate': r.rate},
         ],
+      if (p.market != null)
+        'market': {
+          'label': p.market!.label,
+          'source': p.market!.source,
+          'points': [
+            for (final r in p.market!.points) {'date': r.date, 'rate': r.rate},
+          ],
+        },
     };
 
 void main() {

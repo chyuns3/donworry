@@ -44,7 +44,8 @@ void main() {
       await show(tester, d1, easy: easy);
       await tester.tap(find.byType(InkWell).first);
       await tester.pumpAndSettle();
-      expect(findTextContaining('7월 9일 연 '), findsOneWidget);
+      expect(findTextContaining('7월 9일 '), findsOneWidget);
+      expect(findTextContaining(easy ? '다른 곳 평균은' : '시중 평균:'), findsWidgets);
       expect(findTextContaining('올랐어요'), findsWidgets);
       expect(findTextContaining(easy ? '지어낸 기록' : '예시 기록'), findsOneWidget);
     }
@@ -65,5 +66,34 @@ void main() {
     await tester.tap(find.byType(InkWell).first);
     await tester.pumpAndSettle();
     expect(findTextContaining('12월 10일부터 금리를 기록하고 있어요'), findsOneWidget);
+  });
+
+  testWidgets('상품 기록이 하루뿐이어도 시중 평균이 있으면 차트를 그리고 차이를 알려 준다', (tester) async {
+    final p = Product.fromJson({
+      'id': 'r',
+      'name': '실제 예금',
+      'provider': '가',
+      'kind': 'deposit',
+      'risk': 1,
+      'rate': 4.0,
+      'rateHistory': [
+        {'date': '2026-12-10', 'rate': 4.0},
+      ],
+      'market': {
+        'label': '은행 정기예금(1~2년) 평균',
+        'source': '한국은행 경제통계시스템(ECOS)',
+        'points': [
+          {'date': '2026-09-15', 'rate': 3.58},
+          {'date': '2026-10-15', 'rate': 3.77},
+        ],
+      },
+    });
+    expect(p.market!.points.length, 2);
+    await show(tester, p);
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    expect(findTextContaining('이날부터 기록 중'), findsOneWidget);
+    expect(findTextContaining('시중 평균보다'), findsOneWidget);
+    expect(findTextContaining('ECOS'), findsOneWidget);
   });
 }

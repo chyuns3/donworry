@@ -6,6 +6,42 @@ import '../models/product.dart';
 /// 예시 금리를 정한 날
 final mockProductsAsOf = DateTime(2026, 12, 9);
 
+const _exampleDepositMarket = MarketRate(
+  label: '은행 정기예금 평균 (예시)',
+  source: '예시 데이터',
+  points: [
+    RatePoint('2026-01-15', 3.0),
+    RatePoint('2026-02-15', 2.95),
+    RatePoint('2026-03-15', 2.9),
+    RatePoint('2026-04-15', 2.9),
+    RatePoint('2026-05-15', 2.95),
+    RatePoint('2026-06-15', 3.0),
+    RatePoint('2026-07-15', 3.05),
+    RatePoint('2026-08-15', 3.1),
+    RatePoint('2026-09-15', 3.2),
+    RatePoint('2026-10-15', 3.25),
+    RatePoint('2026-11-15', 3.3),
+  ],
+);
+
+const _exampleSavingsMarket = MarketRate(
+  label: '은행 정기적금 평균 (예시)',
+  source: '예시 데이터',
+  points: [
+    RatePoint('2026-01-15', 3.2),
+    RatePoint('2026-02-15', 3.15),
+    RatePoint('2026-03-15', 3.1),
+    RatePoint('2026-04-15', 3.1),
+    RatePoint('2026-05-15', 3.15),
+    RatePoint('2026-06-15', 3.2),
+    RatePoint('2026-07-15', 3.25),
+    RatePoint('2026-08-15', 3.3),
+    RatePoint('2026-09-15', 3.35),
+    RatePoint('2026-10-15', 3.4),
+    RatePoint('2026-11-15', 3.45),
+  ],
+);
+
 const mockProducts = <Product>[
   Product(
     id: 'd1',
@@ -26,6 +62,7 @@ const mockProducts = <Product>[
       RatePoint('2026-11-09', 3.25),
       RatePoint('2026-12-09', 3.3),
     ],
+    market: _exampleDepositMarket,
   ),
   Product(
     id: 'd2',
@@ -46,6 +83,7 @@ const mockProducts = <Product>[
       RatePoint('2026-11-09', 3.6),
       RatePoint('2026-12-09', 3.6),
     ],
+    market: _exampleDepositMarket,
   ),
   Product(
     id: 'd3',
@@ -67,6 +105,7 @@ const mockProducts = <Product>[
       RatePoint('2026-11-09', 3.5),
       RatePoint('2026-12-09', 3.5),
     ],
+    market: _exampleDepositMarket,
   ),
   Product(
     id: 's1',
@@ -88,6 +127,7 @@ const mockProducts = <Product>[
       RatePoint('2026-11-09', 3.85),
       RatePoint('2026-12-09', 3.9),
     ],
+    market: _exampleSavingsMarket,
   ),
   Product(
     id: 's2',
@@ -109,6 +149,7 @@ const mockProducts = <Product>[
       RatePoint('2026-11-09', 4.7),
       RatePoint('2026-12-09', 4.6),
     ],
+    market: _exampleSavingsMarket,
   ),
   Product(
     id: 'b1',

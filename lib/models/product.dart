@@ -30,6 +30,24 @@ class RatePoint {
       RatePoint(json['date'] as String, (json['rate'] as num).toDouble());
 }
 
+/// 시중 평균 금리 (한국은행 ECOS, 월별). 상품 금리와 같은 차트에 회색 점선으로 그린다.
+class MarketRate {
+  const MarketRate({required this.label, required this.source, required this.points});
+
+  final String label;
+  final String source;
+  final List<RatePoint> points;
+
+  factory MarketRate.fromJson(Map<String, dynamic> json) => MarketRate(
+        label: json['label'] as String? ?? '시중 평균',
+        source: json['source'] as String? ?? '',
+        points: [
+          for (final p in json['points'] as List<dynamic>? ?? const [])
+            RatePoint.fromJson(p as Map<String, dynamic>),
+        ],
+      );
+}
+
 class Product {
   const Product({
     required this.id,
@@ -49,6 +67,7 @@ class Product {
     this.maxMonthly,
     this.conditions = const [],
     this.rateHistory = const [],
+    this.market,
   });
 
   final String id;
@@ -94,6 +113,9 @@ class Product {
   /// npm run data를 실행할 때마다 쌓는다 (tools/finlife/rate_history.json).
   final List<RatePoint> rateHistory;
 
+  /// 비교할 시중 평균 금리 (없으면 null)
+  final MarketRate? market;
+
   /// 예금자보호: 은행·저축은행 예금과 적금은 한 곳에 1억 원까지 (2025년 9월부터).
   /// 채권·ETF·주식·코인은 보호하지 않는다.
   bool get depositProtected => kind.isSaving;
@@ -121,6 +143,9 @@ class Product {
           for (final point in json['rateHistory'] as List<dynamic>? ?? const [])
             RatePoint.fromJson(point as Map<String, dynamic>),
         ],
+        market: json['market'] == null
+            ? null
+            : MarketRate.fromJson(json['market'] as Map<String, dynamic>),
       );
 
   @override

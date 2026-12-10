@@ -82,8 +82,9 @@ async function main() {
     for (const [group, label] of GROUPS) {
       const d = await fetchAll('depositProductsSearch', key, group);
       const s = await fetchAll('savingProductsSearch', key, group);
-      const dp = toProducts(d, 'deposit');
-      const sp = toProducts(s, 'savings');
+      // 권역(은행 020000 / 저축은행 030300): 시중 평균 금리를 고를 때 쓴다
+      const dp = toProducts(d, 'deposit').map((p) => ({ ...p, providerGroup: group }));
+      const sp = toProducts(s, 'savings').map((p) => ({ ...p, providerGroup: group }));
       console.log(`${label}: 예금 ${dp.length}개, 적금 ${sp.length}개 (12개월 상품만)`);
       all.push(...dp, ...sp);
       deposits.push(...topByRate(dp, KEEP_PER_GROUP));
