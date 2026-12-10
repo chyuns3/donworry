@@ -13,6 +13,26 @@ import 'provider_logo.dart';
 
 String heroTag(Product p) => 'product-${p.id}';
 
+/// 목록 카드 ↔ 상세 머리 Hero 전환 중에는 크기가 두 화면 사이 값이라 내용이 잠깐 넘칠 수 있다.
+/// 전환하는 동안만 원래 높이로 그리고 넘치는 부분은 잘라 보이게 한다.
+Widget heroShuttle(
+  BuildContext flightContext,
+  Animation<double> animation,
+  HeroFlightDirection direction,
+  BuildContext fromContext,
+  BuildContext toContext,
+) {
+  final hero = (direction == HeroFlightDirection.push ? toContext : fromContext).widget as Hero;
+  return ClipRect(
+    child: OverflowBox(
+      alignment: Alignment.topCenter,
+      minHeight: 0,
+      maxHeight: double.infinity,
+      child: hero.child,
+    ),
+  );
+}
+
 /// 목록 카드와 상세 화면 맨 위에서 똑같이 쓰는 머리 부분. Hero로 이어진다.
 class ProductHeadline extends StatelessWidget {
   const ProductHeadline({
@@ -37,6 +57,11 @@ class ProductHeadline extends StatelessWidget {
       children: [
         if (best) ...[
           Tag(easy ? '이자를 가장 많이 줘요' : '가장 유리해요'),
+          const SizedBox(height: 10),
+        ],
+        // 전체보기·검색에서만 보이는 상품: 적합성 원칙상 추천하지 않는다는 표시
+        if (Recommender.aboveProfile(product, profile)) ...[
+          _WarnTag(easy ? '내 답보다 위험해요' : '내 성향보다 위험해요'),
           const SizedBox(height: 10),
         ],
         Row(
@@ -303,6 +328,7 @@ class ProductCard extends StatelessWidget {
     // 카드 하나를 한 번에 읽는다: 이름, 금리, 위험, 보호 여부
     final label = [
       if (best) easy ? '이자를 가장 많이 줘요' : '가장 유리해요',
+      if (Recommender.aboveProfile(p, profile)) easy ? '내 답보다 위험해요' : '내 성향보다 위험해요',
       p.name,
       '${p.provider} ${easy ? p.kind.easyLabel : p.kind.label}',
       Recommender.rateText(p, profile, easy: easy),
@@ -320,6 +346,7 @@ class ProductCard extends StatelessWidget {
       child: PressScale(
         child: Hero(
           tag: heroTag(product),
+          flightShuttleBuilder: heroShuttle,
           child: Material(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),
@@ -337,6 +364,40 @@ class ProductCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// '내 성향보다 위험해요' 표시 (빨강, Tag와 같은 크기)
+class _WarnTag extends StatelessWidget {
+  const _WarnTag(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.warnSoft,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.warning_amber_rounded, size: 14, color: AppColors.warn),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              text,
+              style: AppText.caption.copyWith(
+                color: AppColors.warn,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

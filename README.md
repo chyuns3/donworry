@@ -96,9 +96,10 @@ flowchart LR
 |---|---|---|---|
 | 1 | 시작 → 성향 진단 설문 (`survey_screen.dart`) | 동작 | Form 검증, Stateful, 답 고르면 자동 넘김(스크린리더면 끔) |
 | 2 | 진단 결과 (`result_screen.dart`) | 동작 | ProfileProvider, 비율 막대 애니메이션 |
-| 3 | 추천 목록 (`recommend_screen.dart`) | 동작 | FutureBuilder 4상태, ProductProvider, Hero |
+| 3 | 추천 목록 (`recommend_screen.dart`) | 동작 | FutureBuilder 4상태, 분류 버튼(예금·적금·입출금·고위험·전체보기, 처음 선택은 설문으로), 6개씩 나눠 보이기 → 끝에 닿으면 '불러오는 중' → 18개 뒤 '더 많은 상품 보기', Hero |
 | 4 | 상품 상세 (`product_detail_screen.dart`) | 동작 | 세후 이자 계산기, 금리가 높은 이유, 금리 변화 차트, 관심 상품 |
 | 5 | 내 정보 (`my_info_screen.dart`) | 동작 | 관심 상품(AnimatedList), 다시 진단, 쉬운 말, 다크패턴 예시 켜기·끄기 |
+| + | 검색 (`search_screen.dart`): 은행 이름·상품 종류('적금', '파킹', '코인')·상품 이름, 최근 검색어 8개 | 동작 | `lib/logic/browse.dart`, SearchProvider |
 | + | 도구 탭: 목표 금액 · 사기 의심 체크 · 가족에게 보내기 · 어려운 말 풀이 | 동작 | |
 
 ### 애니메이션과 "왜 움직이나"
@@ -138,7 +139,7 @@ flowchart LR
 
 ### 테스트
 
-- `flutter test` 81개: json-server 쓰기(POST→PATCH→DELETE, 404면 다시 POST, 서버가 꺼져도 휴대폰 저장, 빠르게 담았다 빼도 서버에 찌꺼기 없음), 페르소나 3명 오추천 0건, 성향별 순위, 금리 상승 보너스 한도, 파킹통장 조건, 작은 화면(360px)+큰 글씨 전체 화면 넘침, 설문 이전·X 버튼 등
+- `flutter test` 94개: 분류·검색 규칙(전체보기가 아니면 성향보다 위험한 상품 없음), 6개씩 나눠 보이기와 더 보기 버튼, json-server 쓰기(POST→PATCH→DELETE, 404면 다시 POST, 서버가 꺼져도 휴대폰 저장, 빠르게 담았다 빼도 서버에 찌꺼기 없음), 페르소나 3명 오추천 0건, 성향별 순위, 금리 상승 보너스 한도, 파킹통장 조건, 작은 화면(360px)+큰 글씨 전체 화면 넘침, 설문 이전·X 버튼 등
 - `npm run test:data` 18개: finlife 변환(나이·한도·첫 거래·판매 한정 읽기), 로고, ECOS 변환
 
 ### 실기기 · 사용자 리뷰

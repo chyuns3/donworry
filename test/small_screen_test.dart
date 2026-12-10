@@ -46,12 +46,34 @@ Future<void> walk(WidgetTester tester, {required int age, required bool easy}) a
   await tapText(tester, '나에게 맞는 상품 보기');
   expect(find.byType(HomeShell), findsOneWidget);
 
+  // 분류 버튼: 전체보기를 켰다 끈다 (작은 화면에서 버튼이 넘치지 않는지)
+  await tapText(tester, easy ? '모두 보기' : '전체보기');
+  await tapText(tester, easy ? '모두 보기' : '전체보기');
+
   // 추천 목록 → 첫 상품 상세 → 돌아오기
-  await tester.ensureVisible(find.byType(ProductCard).first);
+  await tester.scrollUntilVisible(
+    find.byType(ProductCard).first,
+    250,
+    scrollable: find.byType(Scrollable).hitTestable().first,
+  );
   await tester.pumpAndSettle();
   await tester.tap(find.byType(ProductCard).first);
   await settle(tester);
   expect(find.byType(ProductDetailScreen), findsOneWidget);
+  await tester.pageBack();
+  await settle(tester);
+
+  // 검색: 최근 검색어 화면 → '적금' 검색 결과 → 돌아오기
+  await tester.scrollUntilVisible(
+    find.byTooltip('상품 검색'),
+    -250,
+    scrollable: find.byType(Scrollable).hitTestable().first,
+  );
+  await tester.tap(find.byTooltip('상품 검색'));
+  await settle(tester);
+  await tester.enterText(find.byType(TextField), '적금');
+  await settle(tester);
+  expect(findTextContaining('개 찾았어요'), findsOneWidget);
   await tester.pageBack();
   await settle(tester);
 

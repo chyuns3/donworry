@@ -9,6 +9,7 @@ import '../logic/recommender.dart';
 import '../models/product.dart';
 import '../viewmodels/favorite_provider.dart';
 import '../viewmodels/profile_provider.dart';
+import '../viewmodels/search_provider.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 import 'product_detail_screen.dart';
@@ -157,6 +158,7 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
     );
     if (ok != true || !mounted) return;
     final profile = context.read<ProfileProvider>();
+    context.read<SearchProvider>().clear();
     _favorites.clear();
     await _favorites.store?.writeFavoriteIds(const []);
     await profile.reset();

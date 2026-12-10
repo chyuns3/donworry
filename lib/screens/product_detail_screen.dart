@@ -92,6 +92,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               children: [
                 Hero(
                   tag: heroTag(product),
+                  flightShuttleBuilder: heroShuttle,
                   child: Material(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(16),

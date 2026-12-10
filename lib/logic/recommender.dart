@@ -164,20 +164,7 @@ class Recommender {
         .where((p) => p.risk <= profile.type.level && canJoin(p, profile.age))
         .where((p) => p.kind != ProductKind.parking || needsEmergency)
         .toList();
-    list.sort((a, b) {
-      final aParking = a.kind == ProductKind.parking;
-      if (aParking != (b.kind == ProductKind.parking)) return aParking ? -1 : 1;
-      // 비상금은 확실히 받는 금리가 중요해서 기본 금리 순
-      if (aParking) return (b.baseRate ?? b.rate).compareTo(a.baseRate ?? a.rate);
-      final byShare = share(b, profile.type).compareTo(share(a, profile.type));
-      if (byShare != 0) return byShare;
-      if (a.kind.isSaving != b.kind.isSaving) return a.kind.isSaving ? -1 : 1;
-      if (a.kind.isSaving) {
-        return rankScore(b, profile).compareTo(rankScore(a, profile));
-      }
-      final byRisk = a.risk.compareTo(b.risk);
-      return byRisk != 0 ? byRisk : b.rate.compareTo(a.rate);
-    });
+    list.sort((a, b) => compare(a, b, profile));
     // 파킹통장은 3개까지만 (비상금 통장은 하나면 충분해서 목록을 길게 하지 않는다)
     var parking = 0;
     list.removeWhere((p) => p.kind == ProductKind.parking && ++parking > maxParking);
@@ -185,6 +172,27 @@ class Recommender {
   }
 
   static const maxParking = 3;
+
+  /// 추천 순서: 파킹통장(기본 금리 순) → 추천 비율이 큰 종류 → 같은 종류 안에서는
+  /// 예금·적금은 세후 금리 + 오름 보너스, 투자는 위험 낮은 순. 검색·분류별 보기도 이 순서를 쓴다.
+  static int compare(Product a, Product b, Profile profile) {
+    final aParking = a.kind == ProductKind.parking;
+    if (aParking != (b.kind == ProductKind.parking)) return aParking ? -1 : 1;
+    // 비상금은 확실히 받는 금리가 중요해서 기본 금리 순
+    if (aParking) return (b.baseRate ?? b.rate).compareTo(a.baseRate ?? a.rate);
+    final byShare = share(b, profile.type).compareTo(share(a, profile.type));
+    if (byShare != 0) return byShare;
+    if (a.kind.isSaving != b.kind.isSaving) return a.kind.isSaving ? -1 : 1;
+    if (a.kind.isSaving) {
+      return rankScore(b, profile).compareTo(rankScore(a, profile));
+    }
+    final byRisk = a.risk.compareTo(b.risk);
+    return byRisk != 0 ? byRisk : b.rate.compareTo(a.rate);
+  }
+
+  /// 내 성향보다 위험한 상품인가 (적합성 원칙: 추천하지 않고, 직접 찾아볼 때만 경고와 함께)
+  static bool aboveProfile(Product p, Profile? profile) =>
+      profile != null && p.risk > profile.type.level;
 
   /// 단리 기준. 적금은 매달 같은 금액을 넣는다고 본다.
   static Interest interest(Product p, int amount, Profile? profile) {

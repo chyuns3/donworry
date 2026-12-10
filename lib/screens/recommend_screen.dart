@@ -15,12 +15,15 @@ import '../widgets/common.dart';
 import '../widgets/easy_toggle.dart';
 import '../widgets/money_steps_card.dart';
 import '../widgets/product_card.dart';
-import '../widgets/risk_confirm_sheet.dart';
-import 'product_detail_screen.dart';
+import '../logic/browse.dart';
+import 'all_products_screen.dart';
+import 'open_product.dart';
+import 'search_screen.dart';
 import 'survey_screen.dart';
 
 /// 추천 상품 목록. FutureBuilder로 로딩·오류·빈·데이터 4상태를 보여 준다.
 /// Stateless: 바뀌는 값(상품·진단)은 모두 Provider에 있고, 이 화면은 읽어서 그리기만 해서
+/// (고른 분류와 보여 준 개수는 안쪽 _ProductList가 가진다)
 class RecommendScreen extends StatelessWidget {
   const RecommendScreen({super.key});
 
@@ -62,7 +65,7 @@ class RecommendScreen extends StatelessWidget {
                   )
                 : _ProductList(
                     key: const ValueKey('data'),
-                    products: list,
+                    all: snapshot.data!,
                     profile: profile,
                     asOf: products.asOf,
                     isSample: products.isSample,
@@ -79,82 +82,202 @@ class RecommendScreen extends StatelessWidget {
   }
 }
 
-class _ProductList extends StatelessWidget {
+/// 분류 버튼 + 나눠 보여 주기.
+/// 처음 6개 → 끝에 닿으면 '불러오는 중'을 잠깐 보이고 6개씩 더 → 18개를 넘으면 '더 많은 상품 보기'.
+/// (상품은 이미 다 받아 와 있다. 한 번에 길게 늘어놓지 않으려고 나눠 보여 준다.)
+/// Stateful: 고른 분류와 지금까지 보여 준 개수가 이 화면 안에서만 바뀌어서
+class _ProductList extends StatefulWidget {
   const _ProductList({
     super.key,
-    required this.products,
+    required this.all,
     required this.profile,
     required this.asOf,
     required this.isSample,
     required this.source,
   });
 
-  final List<Product> products;
+  /// 받아 온 상품 전부 (분류·성향으로 거르는 것은 이 화면이 한다)
+  final List<Product> all;
   final Profile profile;
   final DateTime asOf;
   final bool isSample;
   final String source;
 
-  Future<void> _open(BuildContext context, Product product, bool best) async {
-    if (product.risk >= 4) {
-      final ok = await confirmHighRisk(context);
-      if (!ok || !context.mounted) return;
+  @override
+  State<_ProductList> createState() => _ProductListState();
+}
+
+class _ProductListState extends State<_ProductList> {
+  static const pageSize = 6;
+
+  /// 끝에 닿아 저절로 더 불러오는 것은 여기까지 (그 뒤는 '더 많은 상품 보기')
+  static const maxAutoPages = 3;
+
+  late Set<ProductFilter> _filters = Browse.defaults(widget.profile);
+  bool _showAll = false;
+  int _shown = pageSize;
+  bool _loadingMore = false;
+
+  @override
+  void didUpdateWidget(_ProductList old) {
+    super.didUpdateWidget(old);
+    // 다시 진단하면 처음 선택도 새 설문으로
+    if (old.profile.type != widget.profile.type ||
+        old.profile.emergency != widget.profile.emergency) {
+      _filters = Browse.defaults(widget.profile);
+      _showAll = false;
+      _shown = pageSize;
     }
-    Navigator.of(context).push(
-      fadeRoute<void>(ProductDetailScreen(product: product, best: best)),
-    );
+  }
+
+  void _resetPaging() {
+    _shown = pageSize;
+    _loadingMore = false;
+  }
+
+  void _toggle(ProductFilter f) {
+    setState(() {
+      if (_showAll) {
+        // 전체보기에서 하나를 누르면 그것만 본다
+        _showAll = false;
+        _filters = {f};
+      } else if (_filters.contains(f)) {
+        _filters = {..._filters}..remove(f);
+      } else {
+        _filters = {..._filters, f};
+      }
+      _resetPaging();
+    });
+  }
+
+  void _toggleAll() {
+    setState(() {
+      _showAll = !_showAll;
+      if (!_showAll) _filters = Browse.defaults(widget.profile);
+      _resetPaging();
+    });
+  }
+
+  Future<void> _loadMore() async {
+    if (_loadingMore) return;
+    setState(() => _loadingMore = true);
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return;
+    setState(() {
+      _shown += pageSize;
+      _loadingMore = false;
+    });
+  }
+
+  String _filterLabel(BuildContext context) {
+    if (_showAll) return say(context, '전체보기', '모두');
+    final easy = EasyMode.of(context);
+    return [
+      for (final f in ProductFilter.values)
+        if (_filters.contains(f)) easy ? f.easyLabel : f.label,
+    ].join(' · ');
   }
 
   @override
   Widget build(BuildContext context) {
-    final parking = products.where((p) => p.kind == ProductKind.parking).toList();
-    final savings = products
-        .where((p) => p.kind.isSaving && p.kind != ProductKind.parking)
-        .toList();
-    final invests = products.where((p) => !p.kind.isSaving).toList();
-    var order = 0;
+    final profile = widget.profile;
+    final easy = EasyMode.of(context);
+    final list = Browse.list(widget.all, profile, _filters, showAll: _showAll);
+    final visible = list.take(_shown).toList();
+    final pagesShown = (_shown / pageSize).ceil();
+    // 순위(금리 상승 보너스 포함)와 상관없이 세후 금리가 가장 높은 상품에만 '가장 유리해요'
+    final best = Recommender.bestSaving(
+      list.where((p) => !Recommender.aboveProfile(p, profile)).toList(),
+      profile,
+    );
 
-    Widget card(Product p, {bool best = false}) {
-      final delay = Duration(milliseconds: 50 * order++);
-      return Padding(
+    Widget sectionTitle(String section) => switch (section) {
+          'parking' => _SectionTitle(
+              title: say(context, '비상금은 파킹통장에', '급할 때 쓸 돈은 여기에'),
+              caption: say(context, '언제든 꺼낼 수 있어요', '언제든 바로 꺼내요'),
+            ),
+          'saving' => _SectionTitle(
+              title: '안전하게 모으기',
+              caption: say(context, '원금이 보장돼요', '넣은 돈이 줄지 않아요'),
+            ),
+          'invest' => _SectionTitle(
+              title: say(context, '조금 더 불리기', '조금 더 늘려 보기'),
+              caption: say(context, '원금을 잃을 수 있어요', '넣은 돈보다 줄 수 있어요'),
+            ),
+          _ => _SectionTitle(
+              title: say(context, '내 성향보다 위험한 상품', '내 답보다 위험한 곳'),
+              caption: say(context, '추천하지 않아요', '권하지 않아요'),
+            ),
+        };
+
+    final items = <Widget>[];
+    String? lastSection;
+    for (var i = 0; i < visible.length; i++) {
+      final p = visible[i];
+      final section = Browse.section(p, profile);
+      if (section != lastSection) {
+        if (lastSection != null) items.add(const SizedBox(height: 16));
+        items.add(sectionTitle(section));
+        lastSection = section;
+      }
+      final isBest = identical(p, best);
+      items.add(Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: FadeSlideIn(
-          delay: delay,
+          // 새로 붙은 묶음만 차례로 떠오르게
+          delay: Duration(milliseconds: 50 * (i % pageSize)),
           child: ProductCard(
             product: p,
             profile: profile,
-            best: best,
-            onTap: () => _open(context, p, best),
+            best: isBest,
+            onTap: () => openProduct(context, p, profile: profile, best: isBest),
           ),
+        ),
+      ));
+    }
+
+    final Widget end;
+    if (list.isEmpty) {
+      end = Padding(
+        padding: const EdgeInsets.symmetric(vertical: 32),
+        child: Text(
+          keepWords(say(context, '고른 분류에 맞는 상품이 없어요. 위에서 분류를 골라 주세요',
+              '고른 것에 맞는 곳이 없어요. 위에서 골라 주세요')),
+          style: AppText.body,
+          textAlign: TextAlign.center,
+        ),
+      );
+    } else if (_shown < list.length && pagesShown < maxAutoPages) {
+      // 끝에 닿으면(이 줄이 그려지면) 더 불러온다
+      end = _LoadMoreRow(key: ValueKey('more-$_shown'), onShown: _loadMore);
+    } else if (_shown < list.length) {
+      end = Padding(
+        padding: const EdgeInsets.only(top: 4, bottom: 8),
+        child: AppButton(
+          label: say(context, '더 많은 상품 보기 (${list.length - _shown}개 더)',
+              '더 보기 (${list.length - _shown}개 더)'),
+          tone: ButtonTone.neutral,
+          height: 52,
+          onPressed: () => Navigator.of(context).push(fadeRoute<void>(AllProductsScreen(
+            products: list,
+            profile: profile,
+            filterLabel: _filterLabel(context),
+            best: best,
+          ))),
+        ),
+      );
+    } else {
+      end = Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Text(
+          say(context, '모두 봤어요 · ${list.length}개', '다 봤어요 · ${list.length}개'),
+          style: AppText.caption,
+          textAlign: TextAlign.center,
         ),
       );
     }
 
-    // 순위(금리 상승 보너스 포함)와 상관없이 세후 금리가 가장 높은 상품에만 '가장 유리해요'
-    final best = Recommender.bestSaving(products, profile);
-    final rest = products.where((p) => p.kind != ProductKind.parking);
-    final savingsFirst = rest.isEmpty || rest.first.kind.isSaving;
-
-    List<Widget> savingsSection() => [
-          if (savings.isNotEmpty) ...[
-            _SectionTitle(
-              title: '안전하게 모으기',
-              caption: say(context, '원금이 보장돼요', '넣은 돈이 줄지 않아요'),
-            ),
-            for (final p in savings) card(p, best: identical(p, best)),
-          ],
-        ];
-
-    List<Widget> investSection() => [
-          if (invests.isNotEmpty) ...[
-            _SectionTitle(
-              title: say(context, '조금 더 불리기', '조금 더 늘려 보기'),
-              caption: say(context, '원금을 잃을 수 있어요', '넣은 돈보다 줄 수 있어요'),
-            ),
-            for (final p in invests) card(p),
-          ],
-        ];
-
+    final parking = list.where((p) => p.kind == ProductKind.parking);
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
       children: [
@@ -165,6 +288,11 @@ class _ProductList extends StatelessWidget {
                 '${profile.type.label} 맞춤 추천',
                 style: AppText.caption.copyWith(fontSize: 14),
               ),
+            ),
+            IconButton(
+              tooltip: '상품 검색',
+              icon: const Icon(Icons.search, color: AppColors.text),
+              onPressed: () => Navigator.of(context).push(fadeRoute<void>(const SearchScreen())),
             ),
             const EasyToggleButton(),
           ],
@@ -181,7 +309,7 @@ class _ProductList extends StatelessWidget {
             const SizedBox(width: 4),
             Flexible(
               child: Text(
-                '${dotDate(asOf)} 기준${isSample ? ' · 예시 금리' : ''}'
+                '${dotDate(widget.asOf)} 기준${widget.isSample ? ' · 예시 금리' : ''}'
                 ' · ${say(context, '추천 비율이 큰 것부터', '나에게 맞는 것부터')}',
                 style: AppText.caption,
               ),
@@ -190,37 +318,137 @@ class _ProductList extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         FadeSlideIn(child: MoneyStepsCard(profile: profile)),
-        const SizedBox(height: 28),
-        // 비상금이 아직 없으면 파킹통장을 맨 위에 (돈 모으는 순서 1단계)
-        if (parking.isNotEmpty) ...[
-          _SectionTitle(
-            title: say(context, '비상금은 파킹통장에', '급할 때 쓸 돈은 여기에'),
-            caption: say(context, '언제든 꺼낼 수 있어요', '언제든 바로 꺼내요'),
+        const SizedBox(height: 20),
+        // 분류: 처음 선택은 설문으로 (Browse.defaults)
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final f in ProductFilter.values)
+              _FilterChip(
+                label: easy ? f.easyLabel : f.label,
+                selected: _showAll || _filters.contains(f),
+                onTap: () => _toggle(f),
+              ),
+            _FilterChip(
+              label: say(context, '전체보기', '모두 보기'),
+              selected: _showAll,
+              onTap: _toggleAll,
+            ),
+          ],
+        ),
+        if (_showAll) ...[
+          const SizedBox(height: 8),
+          Text(
+            keepWords(say(context, '내 성향보다 위험한 상품도 함께 보여 드려요. 이런 상품은 추천하지 않아요',
+                '내 답보다 위험한 곳도 같이 보여요. 권하지는 않아요')),
+            style: AppText.caption.copyWith(color: AppColors.warn),
           ),
-          for (final p in parking) card(p),
-          const SizedBox(height: 16),
         ],
-        // 성향의 추천 비율이 큰 쪽 묶음을 먼저 (Recommender.recommend 순서를 따른다)
-        if (savingsFirst) ...[
-          ...savingsSection(),
-          if (invests.isNotEmpty) const SizedBox(height: 16),
-          ...investSection(),
-        ] else ...[
-          ...investSection(),
-          if (savings.isNotEmpty) const SizedBox(height: 16),
-          ...savingsSection(),
-        ],
+        const SizedBox(height: 20),
+        ...items,
+        end,
         const SizedBox(height: 12),
         Text(
-          isSample
+          widget.isSample
               ? '예시 데이터예요. 금융감독원 자료를 연결하면 실제 금리로 바뀌어요.\n정보 제공 목적이며 투자 권유가 아니에요.'
-              : '자료: ${source.isEmpty ? '금융감독원 금융상품통합비교공시' : source}, ${dotDate(asOf)} 기준.\n'
+              : '자료: ${widget.source.isEmpty ? '금융감독원 금융상품통합비교공시' : widget.source}, ${dotDate(widget.asOf)} 기준.\n'
                   '예금·적금 금리는 우대 조건을 모두 채웠을 때의 최고 금리예요. ${parking.any((p) => p.isExample) ? '파킹통장과 ' : ''}투자 상품은 예시예요.\n'
                   '${parking.isNotEmpty && !parking.any((p) => p.isExample) ? '파킹통장: 은행연합회 입출금자유예금 비교공시.\n' : ''}'
                   '정보 제공 목적이며 투자 권유가 아니에요.',
           style: AppText.caption,
         ),
       ],
+    );
+  }
+}
+
+/// 분류 버튼. 고르면 파랑, 아니면 회색 (두 상태 모두 같은 크기)
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? AppColors.accentSoft : AppColors.surface,
+        shape: StadiumBorder(
+          side: BorderSide(color: selected ? AppColors.accent : AppColors.lineStrong),
+        ),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (selected) ...[
+                  const Icon(Icons.check, size: 16, color: AppColors.accent),
+                  const SizedBox(width: 4),
+                ],
+                Text(
+                  label,
+                  style: AppText.label.copyWith(
+                    fontSize: 15,
+                    color: selected ? AppColors.accent : AppColors.textSub,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 목록 끝의 '불러오는 중'. 이 줄이 그려지면(끝에 닿으면) onShown으로 더 불러온다.
+class _LoadMoreRow extends StatefulWidget {
+  const _LoadMoreRow({super.key, required this.onShown});
+
+  final VoidCallback onShown;
+
+  @override
+  State<_LoadMoreRow> createState() => _LoadMoreRowState();
+}
+
+class _LoadMoreRowState extends State<_LoadMoreRow> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onShown();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      label: '상품을 더 불러오고 있어요',
+      child: const Padding(
+        padding: EdgeInsets.symmetric(vertical: 20),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.accent),
+            ),
+            SizedBox(width: 10),
+            Text('상품을 더 불러오고 있어요', style: AppText.caption),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -235,16 +463,16 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      // 큰 글씨에서 옆자리가 모자라면 설명이 다음 줄로 내려간다 (한 글자씩 꺾이지 않게)
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.end,
+        spacing: 8,
+        runSpacing: 2,
         children: [
-          Text(title, style: AppText.heading),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 3),
-              child: Text(caption, style: AppText.caption),
-            ),
+          Text(keepWords(title), style: AppText.heading),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 3),
+            child: Text(keepWords(caption), style: AppText.caption),
           ),
         ],
       ),
