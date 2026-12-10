@@ -69,15 +69,20 @@
 - 12/23 23:59: v2.0 태그 push, 저장소 URL·영상 링크·부속 자료·포트폴리오 제출
 - 범위 조정 기준: 12/16까지 화면 5개가 연결되지 않으면 확장은 시니어 모드 하나로 줄인다
 
-## 6. 시스템 아키텍처 (만들며 채움 → docs/architecture.md)
-- 그리기: 화면 5개 → ViewModel(ProfileProvider, ProductProvider, FavoriteProvider) → Repository(ProductRepository, ProfileRepository) → json-server(db.json: products, profiles, favorites)
-- 이해: 층마다 "무엇을 알고 무엇을 모르나" 한 줄 (예: 화면은 json-server 주소를 모른다)
-- 확인: 박스 ↔ lib/ 파일 짝짓기, "관심 상품 추가" 버튼 하나로 호출이 그림대로 지나가는지 로그로 따라가기
+## 6. 시스템 아키텍처 (12/10 채움 — 그림은 README 4장)
+- 그림: 화면 → ViewModel(ProfileProvider, ProductProvider, FavoriteProvider) → Repository(JsonServerProductRepository · MockProductRepository, LocalStore) → json-server(db.json: meta, products) / shared_preferences
+- 층마다 아는 것과 모르는 것
+  - 화면: Provider만 안다. 서버 주소와 http를 모른다
+  - ViewModel: Repository 인터페이스만 안다. json-server인지 예시 데이터인지 모른다 (서버가 끊기면 '예시 데이터로 보기'로 바꿔 끼움)
+  - Repository: 주소와 JSON 모양만 안다. 추천 규칙을 모른다 (규칙은 lib/logic/recommender.dart, 단위 테스트로 판정)
+- 계획과 달라진 점: ProfileRepository · POST /profiles · POST /favorites 대신 진단 답과 관심 상품을 LocalStore(shared_preferences)로 휴대폰에 저장했다. json-server는 읽기(GET /meta, /products)만 한다 → 스타터 필수 요소 7번(json-server 쓰기)은 아직 못 채움, 결정 필요
+- 앱 밖(PC): tools/finlife가 금감원 finlife·한국은행 ECOS·은행연합회 공시를 받아 db.json을 만든다. 인증키는 .env에만 있고 앱에는 없다
 
-## 7. 데이터 흐름 뷰 (만들며 채움)
-- 데이터 1 예적금 금리: finlife 응답(사전 저장) → db.json /products → ProductRepository → ProductProvider가 세후 금리 계산·성향 필터 → ③ 추천 목록 → ④ 상세 계산기 → 관심 상품으로
-- 데이터 2 성향 프로필: ① 설문 Form → ProfileProvider.diagnose() → POST /profiles → ② 결과, ③ 목록 필터, ⑤ 내 정보에서 함께 사용 (SSOT)
-- 데이터 3 관심 상품: ④ 상세 "관심" 버튼 → FavoriteProvider → POST /favorites → ⑤ 내 정보 목록
+## 7. 데이터 흐름 뷰 (12/10 채움)
+- 데이터 1 예금·적금 금리: finlife 응답(PC에서 npm run data) → 12개월 단리 조건·기본/최고 금리·한도·나이·첫 거래·판매 한정 정리, 금리 기록 쌓기, ECOS 시중 평균 붙이기 → db.json /products → JsonServerProductRepository → ProductProvider → Recommender(성향 필터, 추천 비율 순, 세후 금리 + 오름 보너스) → ③ 추천 목록 → ④ 상세(계산기, 금리가 높은 이유, 금리 변화 차트) → 관심 상품
+- 데이터 2 성향 프로필: ① 설문 Form → ProfileProvider.diagnose() → LocalStore(휴대폰) → ② 결과, ③ 목록 필터·순서, ④ 상세 이유, ⑤ 내 정보에서 함께 사용 (SSOT)
+- 데이터 3 관심 상품: ④ 상세 '관심 상품에 담기' → FavoriteProvider → LocalStore(휴대폰) → ⑤ 내 정보 목록 (AnimatedList)
+- 데이터 4 파킹통장: 은행연합회 입출금자유예금 공시를 손으로 옮긴 tools/finlife/parking.json → db.json → 비상금이 석 달 치가 안 되는 사람에게만 맨 위에
 
 ## 8. 폰에서 · 사용자 리뷰 (완성 뒤)
 - 기기: 내 폰이 iPhone 17이고 개발 PC가 Windows라 iOS 빌드(Xcode 필요)를 할 수 없다. Android 폰을 빌릴 수 있으면 1대에 설치하고, 안 되면 이유를 적고 에뮬레이터(BlueStacks) 영상으로 대신한다 (교수님 의견: APK + 에뮬레이터)

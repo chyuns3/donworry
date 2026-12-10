@@ -4,48 +4,163 @@
 
 GAI3008-01 응용모바일프로그래밍 기말 프로젝트 · 개인 과제 · 조현성 (2024106012)
 
-> 정보 제공 목적이며 투자 권유가 아닙니다. 지금은 예시 데이터(지어낸 은행·금리)로 동작합니다.
+> 정보 제공 목적이며 투자 권유가 아닙니다. 예금·적금은 금융감독원 공시, 파킹통장은 은행연합회 공시의 실제 금리이고, 투자 상품(ETF·주식·코인)은 예시입니다.
 
-## 화면 흐름
+목차: [1. 앱 소개](#1-앱-소개) · [2. 문제와 목적](#2-문제와-목적) · [3. 사용 기술](#3-사용-기술) · [4. 설계와 구현](#4-설계와-구현) · [5. 검증과 고찰](#5-검증과-고찰) · [6. 실행 방법](#6-실행-방법) · [7. 참고 자료와 AI 사용 기록](#7-참고-자료와-ai-사용-기록)
 
-시작 → 성향 진단 설문(한 화면에 질문 하나) → 진단 결과(5등급, 추천 비율) → 추천 상품 목록 → 상품 상세 · 세후 이자 계산기 / 내 정보(관심 상품, 글씨 크게 보기)
+---
 
-## 다크패턴 예시 (학습용)
+## 1. 앱 소개
 
-설문 마지막 화면의 광고 수신 동의를 **미리 체크된 선택**으로 일부러 설계했습니다. 화면에 "다크패턴 예시"가 표시되고, 정직한 버전(기본값 꺼짐)으로 바로 바꿔 볼 수 있습니다. 실제로 연락처를 받거나 광고를 보내지 않습니다. 자세한 내용은 [docs/goal.md](docs/goal.md) 9장.
+**돈워리**는 설문 7개로 투자 성향을 진단하고, 그 성향보다 위험한 상품은 빼고 맞는 예금·적금·파킹통장·투자 상품을 순서대로 보여 줍니다. 상품마다 "왜 이 상품인지", 세금을 뗀 실제 이자, 금리가 높은 이유(우대 조건·한도·첫 거래 등)를 함께 보여 줘서 높은 숫자만 보고 고르지 않게 돕습니다. 노인을 위해 '쉬운 말로 크게 보기'를 켜면 퍼센트 대신 금액으로 설명하고 글씨가 커집니다.
 
-## 구조
+| 추천 목록 (데이터) | 상품 상세 | 진단 결과 |
+|---|---|---|
+| <img src="docs/screenshots/01_list_data.png" width="220"> | <img src="docs/screenshots/02_detail_why_high.png" width="220"> | <img src="docs/screenshots/05_result.png" width="220"> |
 
+## 2. 문제와 목적
+
+- **누구의 어떤 순간**: 첫 월급을 받고 예금·적금·주식·코인 중 무엇을 할지 고르는 사회 초년생, 은행 창구에서 권유받은 상품이 나에게 맞는지 판단하지 못하는 70대 어르신
+- **근거**: 한국은행·금융감독원 '2024 전국민 금융이해력 조사'에서 20대와 70대의 금융이해력이 가장 낮았고, 20대의 재무 목표 점수는 2022년 48.0점에서 36.1점으로 떨어졌다 ([디지털타임스, 2024](https://www.dt.co.kr/article/11661613), [docs/evidence.md](docs/evidence.md))
+- **목적**: 가입하기 전에 3분 안에 내 성향에 맞는 상품과 그 이유를 확인하게 한다 (금융소비자보호법의 적합성 원칙을 앱 규칙으로)
+- **이뤘는지 판단하는 기준**
+  - 규칙: 페르소나 3명(25세 안정형, 70세 안정형, 30세 공격투자형)에게 성향보다 위험한 상품이 추천되는 경우 0건 → `test/recommender_test.dart`
+  - 사람: 2~3명에게 보여 주고 설문부터 추천까지 걸린 시간, "왜 이 상품인지" 자기 말로 설명할 수 있는지 관찰 → [docs/reviews.md](docs/reviews.md)
+
+## 3. 사용 기술
+
+| 기술 | 어디에 (파일) | 무엇을 |
+|---|---|---|
+| Future · async/await | `lib/data/json_server_repository.dart`, `lib/viewmodels/product_provider.dart` | json-server에서 상품을 기다려 받기 (6초 시간 제한) |
+| Stateless · Stateful | `lib/screens/*.dart` 클래스 위 주석 | 예: 추천 목록은 Stateless(값은 Provider), 설문은 Stateful(질문 번호·답·나이) |
+| Form · 입력 검증 | `lib/screens/survey_screen.dart`, `lib/widgets/amount_sheet.dart` | 나이 19~120 숫자만, 답 없이 못 넘어감, 금액 1만 원~한도 |
+| FutureBuilder 4상태 | `lib/screens/recommend_screen.dart` | 로딩(회색 자리) · 오류(다시 불러오기 / 예시 데이터로 보기) · 빈 · 데이터 |
+| Provider (ChangeNotifier) | `lib/viewmodels/` `ProfileProvider` · `ProductProvider` · `FavoriteProvider` | 성향을 결과·추천·상세·내 정보가 함께 씀, 관심 상품을 상세와 내 정보가 함께 씀 |
+| json-server 0.17.4 | `db.json`, `package.json`(`npm run server`), `lib/data/json_server_repository.dart` | `GET /meta`, `GET /products` |
+| 애니메이션 + 동작 줄이기 | `lib/app/motion.dart`, `lib/widgets/product_card.dart`(Hero) | `MediaQuery.disableAnimations`가 켜지면 모든 움직임 0 |
+| 공공 데이터 (앱 밖에서) | `tools/finlife/` | 금감원 finlife(예금·적금·금융회사), 한국은행 ECOS(시중 평균 금리) → `db.json` |
+
+패키지: `provider`, `http`, `shared_preferences`(진단 답·관심 상품·보기 설정을 휴대폰에 저장)
+
+## 4. 설계와 구현
+
+### 시스템 아키텍처 (3층)
+
+```mermaid
+flowchart LR
+    subgraph Screens["화면 (lib/screens)"]
+      S1[SurveyScreen] --> S2[ResultScreen]
+      S2 --> S3[RecommendScreen]
+      S3 --> S4[ProductDetailScreen]
+      S5[MyInfoScreen]
+    end
+    subgraph VM["ViewModel (lib/viewmodels, Provider)"]
+      P[ProfileProvider]
+      PR[ProductProvider]
+      F[FavoriteProvider]
+    end
+    subgraph Repo["Repository (lib/data)"]
+      J[JsonServerProductRepository]
+      M[MockProductRepository]
+      L[LocalStore]
+    end
+    S1 & S2 & S3 & S4 & S5 --> P
+    S3 & S4 --> PR
+    S4 & S5 --> F
+    PR --> J & M
+    P & F --> L
+    J -->|GET /meta, /products| DB[(json-server<br/>db.json)]
+    L --> SP[(shared_preferences)]
 ```
-화면(lib/screens) → ViewModel(lib/viewmodels, Provider) → Repository(lib/data) → 예시 데이터 / json-server
+
+- 화면은 서버 주소를 모른다 (Repository만 안다). 추천 규칙은 `lib/logic/recommender.dart`에 따로 두고 단위 테스트로 판정한다.
+- 앱은 금감원·한국은행 API를 직접 부르지 않는다 (인증키를 앱에 넣지 않기 위해). PC의 `tools/finlife/`가 받아 `db.json`을 만든다.
+
+### 데이터 흐름 (가져오기 → 정리 → 보여 주기 → 가공·쓰기 → 공유)
+
+```mermaid
+flowchart LR
+    A["가져오기<br/>finlife 예금·적금 691개<br/>ECOS 평균 24개월<br/>은행연합회 파킹통장"] --> B["정리 (tools/finlife)<br/>12개월 단리 조건, 기본·최고 금리<br/>한도·나이·첫 거래·판매 한정<br/>금리 기록 쌓기, 로고"]
+    B --> C["db.json<br/>→ json-server"]
+    C --> D["보여 주기<br/>성향보다 위험한 상품 빼기<br/>추천 비율 큰 종류부터<br/>세후 금리 + 오름 보너스"]
+    D --> E["가공<br/>세후 이자 계산기<br/>목표 금액 역산<br/>금리 차트"]
+    E --> F["쓰기·공유<br/>관심 상품 담기(휴대폰 저장)<br/>가족에게 보낼 글 복사"]
 ```
 
-- `lib/logic/recommender.dart`: 추천 규칙 (성향보다 위험한 상품 제외, 65세 이상 비과세, 세금 15.4%), 목표 금액 역산
-- `lib/logic/`: 설문, 돈 모으는 순서, 사기 의심 신호, 가족에게 보낼 글, 어려운 말 풀이 (화면과 떼어 테스트)
-- `lib/app/easy.dart`: 쉬운 말로 보기(EasyMode)와 낱말 단위 줄바꿈(keepWords)
-- `lib/data/local_store.dart`: 진단 답·관심 상품·보기 설정을 휴대폰에만 저장
-- `test/`: 페르소나 3명 오추천 0건 등 성공 기준, 각 기능 단위 테스트, 작은 화면(360px)+큰 글씨 전체 화면 넘침 테스트
+### 화면 흐름
 
-## 화면
+| # | 화면 | 동작 | 쓰는 기술 |
+|---|---|---|---|
+| 1 | 시작 → 성향 진단 설문 (`survey_screen.dart`) | 동작 | Form 검증, Stateful, 답 고르면 자동 넘김(스크린리더면 끔) |
+| 2 | 진단 결과 (`result_screen.dart`) | 동작 | ProfileProvider, 비율 막대 애니메이션 |
+| 3 | 추천 목록 (`recommend_screen.dart`) | 동작 | FutureBuilder 4상태, ProductProvider, Hero |
+| 4 | 상품 상세 (`product_detail_screen.dart`) | 동작 | 세후 이자 계산기, 금리가 높은 이유, 금리 변화 차트, 관심 상품 |
+| 5 | 내 정보 (`my_info_screen.dart`) | 동작 | 관심 상품(AnimatedList), 다시 진단, 쉬운 말, 다크패턴 예시 켜기·끄기 |
+| + | 도구 탭: 목표 금액 · 사기 의심 체크 · 가족에게 보내기 · 어려운 말 풀이 | 동작 | |
 
-시작(쉬운 말로 크게 보기) → 설문 7문항(답을 고르면 자동으로 다음) → 결과 → 아래 탭
-- 추천: 돈 모으는 순서, 안전하게 모으기 / 조금 더 불리기, 상품 배지(예금자보호·나이·비과세·한도), 상세(계산기, 나쁜 해 어림값, 어려운 말 풀이)
-- 도구: 목표 금액 모으기, 사기인지 확인하기, 가족에게 보내기, 어려운 말 풀이
-- 내 정보: 성향, 다시 진단, 가족에게 보내기, 쉬운 말·큰 글씨, 광고 알림 끄기, 다크패턴 예시 켜기, 관심 상품, 처음부터 다시 하기
+### 애니메이션과 "왜 움직이나"
 
-## 실행
+- 목록 → 상세 상품 카드 **Hero**: 어느 상품을 눌렀는지 맥락을 잇는다 (`lib/widgets/product_card.dart`)
+- 계산기 이자 숫자가 굴러가며 바뀜: 금액을 바꾼 결과를 알린다 (`product_detail_screen.dart`)
+- 휴대폰의 '동작 줄이기'가 켜지면 `Motion.of()`가 모든 길이를 0으로 만든다 (`lib/app/motion.dart`)
+
+## 5. 검증과 고찰
+
+### FutureBuilder 4상태
+
+| 로딩 | 데이터 | 오류 | 빈 |
+|---|---|---|---|
+| <img src="docs/screenshots/08_state_loading.png" width="170"> | <img src="docs/screenshots/01_list_data.png" width="170"> | <img src="docs/screenshots/06_state_error.png" width="170"> | <img src="docs/screenshots/07_state_empty.png" width="170"> |
+
+### 입력 검증과 다크패턴 1개 (✕ vs ○)
+
+| 입력 검증 | ✕ 다크패턴 예시 (미리 체크된 선택) | ○ 정직한 버전 |
+|---|---|---|
+| <img src="docs/screenshots/03_form_validation.png" width="200"> | <img src="docs/screenshots/04_form_darkpattern.png" width="200"> | <img src="docs/screenshots/04b_form_honest.png" width="200"> |
+
+- ✕: 설문 마지막 '결과 보기' 바로 위에 "(선택) 맞춤 금융 상품 광고·혜택 알림 수신"을 작고 흐린 글씨로, **이미 체크된** 채로 둔다. 결과를 빨리 보고 싶은 사람은 그대로 누르게 된다.
+- ○: 같은 자리에 무엇을 보내는지 설명한 카드, 본문과 같은 글씨, **기본값 꺼짐**, 내 정보에서 한 번에 끄기.
+- 화면에 "다크패턴 예시"라고 표시하고, 버튼 하나로 두 버전을 바꿔 볼 수 있다. 실제로 연락처를 받거나 광고를 보내지 않는다.
+
+### 테스트
+
+- `flutter test` 71개: 페르소나 3명 오추천 0건, 성향별 순위, 금리 상승 보너스 한도, 파킹통장 조건, 작은 화면(360px)+큰 글씨 전체 화면 넘침, 설문 이전·X 버튼 등
+- `npm run test:data` 18개: finlife 변환(나이·한도·첫 거래·판매 한정 읽기), 로고, ECOS 변환
+
+### 실기기 · 사용자 리뷰
+
+- 실기기: 개발 PC가 Windows이고 휴대폰이 iPhone이라 iOS 빌드(Xcode 필요)를 할 수 없어, Android APK를 에뮬레이터(BlueStacks)에서 실행한다 (교수님 의견). 설치 사진·30초 영상: _녹화 후 추가_
+- 사용자 리뷰 2~3명: [docs/reviews.md](docs/reviews.md) (반영 · 보류 · 안 함)
+
+### 알려진 한계
+
+- json-server에서는 읽기만 한다. 진단 답과 관심 상품은 `shared_preferences`로 휴대폰에만 저장한다.
+- 금감원은 상품별 지난 금리를 주지 않아서 금리 기록은 2026-12-10부터 쌓인다. 그 전 흐름은 한국은행 시중 평균으로만 보여 준다.
+- 파킹통장 공시는 API가 아니라서 `tools/finlife/parking.json`을 손으로 갱신해야 한다. 저축은행 파킹통장은 아직 없다.
+- 투자 상품(ETF·주식·코인)은 예시 데이터이고, '나쁜 해' 하락폭은 위험 등급별 어림값이다.
+- 금리는 모두 12개월 단리로 계산한다. 비과세종합저축 요건은 가입 전에 은행에서 다시 확인해야 한다.
+- 로고는 뱅크샐러드 CDN의 금융회사 심볼을 받아 쓴다 (권리는 각 금융회사).
+
+## 6. 실행 방법
 
 ```powershell
 flutter pub get
-npm install                    # json-server
+npm install                    # json-server 0.17.4
 npm run server                 # 상품 서버 http://localhost:3000 (db.json)
 flutter run -d chrome          # 웹 미리보기 (서버 없이: --dart-define=DATA=mock)
-flutter build apk --debug      # 에뮬레이터용 APK (에뮬레이터는 10.0.2.2:3000으로 접속)
+flutter build apk --debug      # 에뮬레이터용 APK
 flutter test
-npm run test:data              # finlife 변환 테스트
+npm run test:data              # 데이터 변환 테스트
 ```
 
-### 실제 금리 받기 (금융감독원 finlife)
+| 실행 대상 | 서버 주소 | 바꾸는 법 |
+|---|---|---|
+| Chrome (웹) | `http://localhost:3000` | 기본값 |
+| Android 에뮬레이터 | `http://10.0.2.2:3000` | 기본값 (자동) |
+| 실기기 (같은 Wi-Fi) | `http://<PC IP>:3000` | `--dart-define=API_BASE=http://192.168.0.10:3000` |
+| 서버 없이 (예시 데이터) | 없음 | `--dart-define=DATA=mock` |
+
+### 실제 금리 받기 (금융감독원 finlife · 한국은행 ECOS)
 
 1. [금융상품한눈에 오픈 API](https://finlife.fss.or.kr/finlife/api/finlifeApiKey/list.do?menuNo=700034)에서 인증키를 받는다 (무료, 본인 인증 필요, 개인은 바로 발급)
 2. `.env.example`을 `.env`로 복사하고 `FINLIFE_API_KEY=`에 키를 넣는다 (`.env`는 커밋되지 않음)
@@ -64,10 +179,25 @@ npm run test:data              # finlife 변환 테스트
 
 키 없이 예시로 되돌리기: `npm run data:sample`
 
-## 문서
+## 7. 참고 자료와 AI 사용 기록
 
-- [docs/goal.md](docs/goal.md): 목표와 계획 (필수 5단계, 기말 강조, 일정, 발표)
-- [docs/menu.md](docs/menu.md): 고른 확장 방향
-- [docs/progress.md](docs/progress.md): 커밋마다 진행 기록
-- [docs/evidence.md](docs/evidence.md): 발표 근거
-- [AGENTS.md](AGENTS.md): AI 코딩 에이전트 작업 규칙
+### 공식 문서 · 자료
+
+- Flutter: https://docs.flutter.dev · provider: https://pub.dev/packages/provider · http: https://pub.dev/packages/http · shared_preferences: https://pub.dev/packages/shared_preferences
+- json-server 0.17.4: https://github.com/typicode/json-server/tree/v0.17.4
+- 금융감독원 금융상품한눈에 오픈 API: https://finlife.fss.or.kr/finlife/api/fdrmDpstApi/list.do?menuNo=700052
+- 한국은행 경제통계시스템(ECOS) 오픈 API: https://ecos.bok.or.kr/api/
+- 은행연합회 입출금자유예금 비교공시: https://portal.kfb.or.kr/compare/free_deposit.php
+- 스타터 가이드: https://github.com/hongsw/gai3008-final-starter
+
+### AI 사용 기록 (도구: Claude Code)
+
+모든 커밋 마지막에 `AI: 도구 / 받아들임 / 고침 / 버림`을 남겼다 (`git log`). 요약:
+
+| 구분 | 예 |
+|---|---|
+| 받아들임 | 화면·ViewModel·Repository 3층 구조, FutureBuilder 4상태 화면, finlife → db.json 변환 스크립트, 성향별 추천 비율로 순위 매기기 |
+| 고침 | 실제 finlife 응답을 보니 한 달 한도가 글이 아니라 `max_limit` 칸에 있어 변환을 고침, '가장 유리해요'가 순위 1등에 붙던 것을 세후 금리 1등으로, 계산기가 한 달 한도를 넘겨 계산하던 것, 설문 자동 넘김이 스크린리더 사용자의 읽던 자리를 바꾸던 것 |
+| 버림 | 실제 상품의 지난 금리를 지어내기(자료가 없음), 실제 은행 이름에 지어낸 파킹통장 금리 붙이기, 앱이 실행 중에 은행 사이트에서 로고 받기, 앱이 금감원 API를 직접 부르기(키 노출) |
+
+AI 규칙: [AGENTS.md](AGENTS.md) · 계획: [docs/goal.md](docs/goal.md) · 확장: [docs/menu.md](docs/menu.md) · 진행 기록: [docs/progress.md](docs/progress.md) · 발표 근거: [docs/evidence.md](docs/evidence.md) · 스토어 페이지: [docs/store.md](docs/store.md)
