@@ -48,6 +48,11 @@ export function oneLine(text) {
   return String(text ?? '').replace(/\s+/g, ' ').trim();
 }
 
+/** '주식회사 카카오뱅크', '농협은행주식회사' → '카카오뱅크', '농협은행' */
+export function companyName(text) {
+  return oneLine(String(text ?? '').replace(/주식회사|\(주\)|㈜/g, ' '));
+}
+
 /** 긴 공시 문장을 화면 한 줄 크기로 줄인다. */
 export function shortLine(text, max = 60) {
   const line = String(text ?? '')
@@ -88,7 +93,9 @@ export function toProducts(result, kind) {
     products.push({
       id: `${kind === 'deposit' ? 'd' : 's'}-${b.fin_co_no}-${b.fin_prdt_cd}`,
       name: oneLine(b.fin_prdt_nm),
-      provider: oneLine(b.kor_co_nm),
+      provider: companyName(b.kor_co_nm),
+      // 금융회사 코드. 로고 파일 이름(assets/logos/<코드>.png)으로 쓴다.
+      providerCode: b.fin_co_no,
       kind,
       risk: 1,
       rate: bestRate,

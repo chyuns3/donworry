@@ -1,7 +1,7 @@
 // node --test tools/finlife
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { oneLine, parseAge, parseMonthlyLimit, pickOption, shortLine, toProducts, topByRate } from './convert.mjs';
+import { companyName, oneLine, parseAge, parseMonthlyLimit, pickOption, shortLine, toProducts, topByRate } from './convert.mjs';
 
 // 공식 가이드의 필드 이름을 따른 작은 예시 응답
 const deposit = {
@@ -52,6 +52,11 @@ test('가입 대상 글에서 나이를 읽는다', () => {
   assert.deepEqual(parseAge('만 17세 미만의 실명의 개인'), { minAge: null, maxAge: 16 });
   assert.deepEqual(parseAge('만 0세 이상 만 17세 미만의 실명의 내국인'), { minAge: 0, maxAge: 16 });
   assert.deepEqual(parseAge('만 19세 이상 ~ 만 39세 이하 개인'), { minAge: 19, maxAge: 39 });
+});
+
+test('회사 이름에서 주식회사를 뺀다', () => {
+  assert.equal(companyName('주식회사 카카오뱅크'), '카카오뱅크');
+  assert.equal(companyName('농협은행주식회사'), '농협은행');
 });
 
 test('이름의 줄바꿈은 한 칸으로', () => {

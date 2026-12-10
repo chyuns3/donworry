@@ -9,6 +9,7 @@ import '../models/profile.dart';
 import '../models/risk.dart';
 import 'buttons.dart';
 import 'common.dart';
+import 'provider_logo.dart';
 
 String heroTag(Product p) => 'product-${p.id}';
 
@@ -40,6 +41,8 @@ class ProductHeadline extends StatelessWidget {
         ],
         Row(
           children: [
+            ProviderLogo(product: product),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 '${product.provider} · ${easy ? product.kind.easyLabel : product.kind.label}',

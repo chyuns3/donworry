@@ -60,6 +60,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # 금융회사 로고 (npm run data가 받아 둔다. 권리는 각 금융회사에 있음)
+  assets:
+    - assets/logos/
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
