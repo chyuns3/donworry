@@ -53,6 +53,31 @@ export function companyName(text) {
   return oneLine(String(text ?? '').replace(/주식회사|\(주\)|㈜/g, ' '));
 }
 
+/**
+ * 기타 유의사항에서 판매 기간·수량 한정 문구를 뽑는다 (금리가 높은 이유로 보여 준다).
+ * 예) '판매기간: 26.10.23 ~ 27.02.16', '판매한도: 10,000좌'
+ */
+export function saleLimits(text = '') {
+  return String(text)
+    .split(/\r?\n/)
+    .map((s) => s.replace(/^[\s\-*·※○●▶0-9.)]+/, '').trim())
+    .filter((s) => /판매\s*기간|판매\s*한도|선착순|한정\s*판매|조기\s*(종료|마감)|소진/.test(s))
+    .map((s) => (s.length > 40 ? `${s.slice(0, 39)}…` : s))
+    .slice(0, 2);
+}
+
+const FIRST = /첫\s*거래|첫\s*가입|최초\s*(가입|거래|신규)|신규\s*고객|처음\s*(거래|가입)|장기\s*미거래|생애\s*첫/;
+
+/** 이 은행과 처음 거래하는(또는 오래 거래가 없던) 사람에 관한 조건인가 */
+export function mentionsFirstCustomer(text = '') {
+  return FIRST.test(String(text));
+}
+
+/** 1인 1계좌 상품인가 */
+export function onePerPerson(text = '') {
+  return /1\s*인\s*1\s*계좌/.test(String(text));
+}
+
 /** 긴 공시 문장을 화면 한 줄 크기로 줄인다. */
 export function shortLine(text, max = 60) {
   const line = String(text ?? '')
@@ -107,6 +132,11 @@ export function toProducts(result, kind) {
       maxAge: age.maxAge,
       // 비과세종합저축은 대부분의 예금·적금에 적용할 수 있다 (만 65세 이상, 조건은 바뀔 수 있음)
       taxFreeEligible: true,
+      saleLimits: saleLimits(b.etc_note),
+      // 가입 대상이 첫 거래 고객뿐인가 / 첫 거래면 우대금리를 주는가
+      firstCustomerOnly: mentionsFirstCustomer(b.join_member),
+      firstCustomerBonus: mentionsFirstCustomer(b.spcl_cnd),
+      onePerPerson: onePerPerson(`${b.etc_note ?? ''} ${b.join_member ?? ''}`),
       // 적금의 max_limit은 한 달 최대 금액이다 (예금은 총액이라 쓰지 않는다).
       maxMonthly:
         kind === 'savings'

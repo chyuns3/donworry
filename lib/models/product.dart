@@ -68,6 +68,10 @@ class Product {
     this.conditions = const [],
     this.rateHistory = const [],
     this.market,
+    this.saleLimits = const [],
+    this.onePerPerson = false,
+    this.firstCustomerOnly = false,
+    this.firstCustomerBonus = false,
   });
 
   final String id;
@@ -116,6 +120,18 @@ class Product {
   /// 비교할 시중 평균 금리 (없으면 null)
   final MarketRate? market;
 
+  /// 판매 기간·수량 한정 문구 (예: '판매기간: 26.10.23 ~ 27.02.16')
+  final List<String> saleLimits;
+
+  /// 한 사람에 한 계좌만
+  final bool onePerPerson;
+
+  /// 이 은행과 처음 거래하는(또는 오래 거래가 없던) 사람만 가입할 수 있다
+  final bool firstCustomerOnly;
+
+  /// 처음 거래하면 우대금리를 준다
+  final bool firstCustomerBonus;
+
   /// 예금자보호: 은행·저축은행 예금과 적금은 한 곳에 1억 원까지 (2025년 9월부터).
   /// 채권·ETF·주식·코인은 보호하지 않는다.
   bool get depositProtected => kind.isSaving;
@@ -143,6 +159,11 @@ class Product {
           for (final point in json['rateHistory'] as List<dynamic>? ?? const [])
             RatePoint.fromJson(point as Map<String, dynamic>),
         ],
+        saleLimits:
+            (json['saleLimits'] as List<dynamic>?)?.cast<String>() ?? const [],
+        onePerPerson: json['onePerPerson'] as bool? ?? false,
+        firstCustomerOnly: json['firstCustomerOnly'] as bool? ?? false,
+        firstCustomerBonus: json['firstCustomerBonus'] as bool? ?? false,
         market: json['market'] == null
             ? null
             : MarketRate.fromJson(json['market'] as Map<String, dynamic>),

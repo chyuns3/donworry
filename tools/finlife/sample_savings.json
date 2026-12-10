@@ -398,6 +398,7 @@
       "한 달에 50만 원까지 넣을 수 있어요",
       "이 은행과 처음 거래하면 1.0%p 더 줘요"
     ],
+    "firstCustomerBonus": true,
     "rateHistory": [
       {
         "date": "2026-07-09",

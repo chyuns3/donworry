@@ -30,8 +30,10 @@ class ProductDetailScreen extends StatefulWidget {
 }
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
-  late int _amount =
-      widget.product.kind == ProductKind.savings ? 500000 : 10000000;
+  // 적금은 한 달 한도가 있으면 그 안에서 (한도 30만 원인데 50만 원으로 계산하지 않게)
+  late int _amount = widget.product.kind == ProductKind.savings
+      ? (widget.product.maxMonthly ?? 500000).clamp(10000, 500000)
+      : 10000000;
 
   bool get _monthly => widget.product.kind == ProductKind.savings;
 
@@ -40,6 +42,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       context,
       initial: _amount,
       monthly: _monthly,
+      max: _monthly ? (widget.product.maxMonthly ?? 50000000) : 50000000,
     );
     if (value != null) setState(() => _amount = value);
   }
@@ -116,6 +119,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       ),
                     ),
                   ),
+                if (Recommender.highRateReasons(product, profile, easy: EasyMode.of(context))
+                    case final reasons when reasons.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 140),
+                    child: _ReasonsCard(
+                      title: Recommender.looksHigh(product)
+                          ? say(context, '금리가 높은 이유', '이자가 높은 까닭')
+                          : say(context, '이 금리를 받으려면', '이 이자를 받으려면'),
+                      reasons: reasons,
+                    ),
+                  ),
+                ],
                 if (product.kind.isSaving) ...[
                   const SizedBox(height: 12),
                   FadeSlideIn(
@@ -216,6 +232,56 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 }
 
 /// 얼마를 넣으면 얼마를 받는지. 금액을 바꾸면 결과 숫자가 굴러가듯 바뀐다.
+/// 금리가 높은 이유(한도·우대 조건·첫 거래·판매 한정 등). 높은 금리만 보고 고르지 않게.
+class _ReasonsCard extends StatelessWidget {
+  const _ReasonsCard({required this.title, required this.reasons});
+
+  final String title;
+  final List<String> reasons;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.info_outline, size: 20, color: AppColors.textSub),
+              const SizedBox(width: 8),
+              Expanded(child: Text(title, style: AppText.heading)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          for (final line in reasons)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 9, right: 10),
+                    child: SizedBox(
+                      width: 4,
+                      height: 4,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AppColors.textMuted,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(child: Text(keepWords(line), style: AppText.body)),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Calculator extends StatelessWidget {
   const _Calculator({
     required this.product,

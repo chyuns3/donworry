@@ -1,7 +1,7 @@
 // node --test tools/finlife
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addSnapshot, companyName, oneLine, parseAge, parseMonthlyLimit, pickOption, shortLine, toProducts, topByRate } from './convert.mjs';
+import { addSnapshot, companyName, mentionsFirstCustomer, onePerPerson, saleLimits, oneLine, parseAge, parseMonthlyLimit, pickOption, shortLine, toProducts, topByRate } from './convert.mjs';
 
 // 공식 가이드의 필드 이름을 따른 작은 예시 응답
 const deposit = {
@@ -114,4 +114,19 @@ test('금리 기록: 바뀐 날만 쌓고, 같은 날은 덮어쓴다', () => {
     { date: '2026-12-10', rate: 3 },
     { date: '2026-12-12', rate: 3.3 },
   ]);
+});
+
+test('판매 기간·수량 한정과 1인 1계좌를 읽는다 (실제 공시 문구)', () => {
+  const note = '* 흥국생명 배구단 핑크스파이더스의 경기 성과에 따라 우대금리를 제공\n* 1인 1계좌 제한\n* 판매기간: 26.10.23 ~ 27.02.16\n* 판매한도: 10,000좌';
+  assert.deepEqual(saleLimits(note), ['판매기간: 26.10.23 ~ 27.02.16', '판매한도: 10,000좌']);
+  assert.equal(onePerPerson(note), true);
+  assert.deepEqual(saleLimits('가입기간: 12개월'), []);
+  assert.equal(onePerPerson('실명의 개인'), false);
+});
+
+test('첫 거래 고객 조건을 읽는다', () => {
+  assert.equal(mentionsFirstCustomer('실명의 개인중 첫거래(주1) 또는 장기미거래(주2) 고객'), true);
+  assert.equal(mentionsFirstCustomer('② 최초거래 고객 우대 0.5%p'), true);
+  assert.equal(mentionsFirstCustomer('신규고객 우대금리'), true);
+  assert.equal(mentionsFirstCustomer('실명의 개인'), false);
 });

@@ -184,6 +184,39 @@ void main() {
       }
     });
 
+    test('금리가 높은 이유: 우대·첫 거래·한 달 한도·적금 이자·나이', () {
+      final s2 = mockProducts.firstWhere((p) => p.id == 's2');
+      expect(Recommender.looksHigh(s2), isTrue);
+      final reasons = Recommender.highRateReasons(s2, youngStable).join('\n');
+      expect(reasons, contains('우대 조건을 모두 채워야 최대 연 4.6%예요. 기본은 연 3.6%예요'));
+      expect(reasons, contains('처음 거래해야 받는 우대금리'));
+      expect(reasons, contains('한 달 50만 원까지만'));
+      expect(reasons, contains('예금보다 이자가 절반쯤'));
+      expect(reasons, contains('만 34세 이하만'));
+      expect(Recommender.highRateShort(s2),
+          '금리가 높은 이유: 우대 +1%p 포함 · 한 달 50만 원까지 · 첫 거래 · 12개월');
+      expect(Recommender.highRateShort(s2, easy: true), startsWith('이자가 높은 까닭: 조건 채워야 +1%'));
+    });
+
+    test('한 달 한도까지 넣은 이자를 알려 준다 (30만 원, 최대 15%)', () {
+      const p = Product(
+        id: 'pink',
+        name: '배구 적금',
+        provider: '가',
+        kind: ProductKind.savings,
+        risk: 1,
+        rate: 15,
+        baseRate: 4,
+        maxMonthly: 300000,
+        summary: '',
+        saleLimits: ['판매기간: 26.10.23 ~ 27.02.16'],
+      );
+      // 30만 원 × 12개월, 15% 단리: 세전 292,500원, 세후 247,455원
+      expect(Recommender.highRateReasons(p, youngStable).join(),
+          contains('12개월 이자는 세후 247,455원'));
+      expect(Recommender.highRateShort(p), contains('판매 한정'));
+    });
+
     test('최대·기본·우대 금리', () {
       final s2 = mockProducts.firstWhere((p) => p.id == 's2');
       expect(s2.bonusRate, 1.0);

@@ -21,6 +21,7 @@ Map<String, Object?> toJson(Product p) => {
       'taxFreeEligible': p.taxFreeEligible,
       'maxMonthly': p.maxMonthly,
       'conditions': p.conditions,
+      if (p.firstCustomerBonus) 'firstCustomerBonus': true,
       if (p.rateHistory.isNotEmpty)
         'rateHistory': [
           for (final r in p.rateHistory) {'date': r.date, 'rate': r.rate},

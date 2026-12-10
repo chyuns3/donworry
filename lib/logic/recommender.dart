@@ -334,6 +334,70 @@ class Recommender {
     return '${profile.type.label}이 감수할 수 있는 위험 안에 있어요. 다만 원금을 잃을 수도 있어요';
   }
 
+  /// 금리가 '높아 보이는' 상품인가: 우대금리가 크거나(1%p 이상), 한도·판매 한정이 있거나,
+  /// 시중 평균보다 1%p 넘게 높을 때. 이런 상품은 카드에 이유를 한 줄 붙인다.
+  static bool looksHigh(Product p) {
+    if (!p.kind.isSaving) return false;
+    final avg = p.market?.points.isNotEmpty == true ? p.market!.points.last.rate : null;
+    return p.bonusRate >= 1 ||
+        p.saleLimits.isNotEmpty ||
+        (avg != null && p.rate - avg >= 1);
+  }
+
+  /// 금리가 높은 이유 (제한·조건). 상세 화면에 모두, 카드에는 짧게.
+  static List<String> highRateReasons(Product p, Profile? profile, {bool easy = false}) {
+    if (!p.kind.isSaving) return const [];
+    final out = <String>[];
+    if (p.bonusRate > 0) {
+      out.add(easy
+          ? '조건을 다 채워야 1년에 최대 ${pct(p.rate)}%예요. 조건 없이는 ${pct(p.baseRate!)}%예요'
+          : '우대 조건을 모두 채워야 최대 연 ${pct(p.rate)}%예요. 기본은 연 ${pct(p.baseRate!)}%예요');
+    }
+    if (p.firstCustomerOnly) {
+      out.add(easy ? '이 은행을 처음 쓰는 사람만 들 수 있어요' : '이 은행과 처음 거래하는 고객만 가입할 수 있어요');
+    } else if (p.firstCustomerBonus) {
+      out.add(easy ? '이 은행을 처음 쓰면 이자를 더 줘요' : '이 은행과 처음 거래해야 받는 우대금리가 있어요');
+    }
+    if (p.kind == ProductKind.savings && p.maxMonthly != null) {
+      final most = savingsInterest(
+        monthly: p.maxMonthly!,
+        months: p.months,
+        rate: p.rate,
+        taxFree: isTaxFree(p, profile),
+      );
+      out.add(easy
+          ? '한 달에 ${manWon(p.maxMonthly!)}까지만 넣을 수 있어서, 다 채워도 ${p.months}달 이자는 ${won(most.net)}이에요'
+          : '한 달 ${manWon(p.maxMonthly!)}까지만 넣을 수 있어요. 최대로 넣고 우대를 다 받아도 ${p.months}개월 이자는 세후 ${won(most.net)}이에요');
+    }
+    if (p.kind == ProductKind.savings) {
+      out.add(easy
+          ? '적금은 늦게 넣은 돈일수록 이자가 짧게 붙어서, 받는 이자가 금리보다 적어 보여요'
+          : '적금은 매달 넣은 돈마다 남은 기간만큼만 이자가 붙어요. 모은 돈 전체를 1년 맡긴 예금보다 이자가 절반쯤이에요');
+    }
+    out.add(easy ? '${p.months}달 동안 넣어 둬야 이 이자를 받아요' : '${p.months}개월을 채워야 이 금리를 받아요. 중간에 찾으면 이자가 크게 줄어요');
+    if (p.maxAge != null) {
+      out.add(easy ? '만 ${p.maxAge}세까지만 들 수 있어요' : '만 ${p.maxAge}세 이하만 가입할 수 있어요');
+    }
+    if (p.onePerPerson) out.add(easy ? '한 사람에 하나만 만들 수 있어요' : '한 사람에 한 계좌만 만들 수 있어요');
+    for (final s in p.saleLimits) {
+      out.add(easy ? '정해진 때·수만 팔아요 ($s)' : '판매 기간·수량이 정해져 있어요 ($s)');
+    }
+    return out;
+  }
+
+  /// 카드에 붙이는 짧은 한 줄: '높은 이유: 한 달 30만 원 · 우대 +11%p · 판매 한정'
+  static String? highRateShort(Product p, {bool easy = false}) {
+    if (!looksHigh(p)) return null;
+    final parts = <String>[
+      if (p.bonusRate > 0) easy ? '조건 채워야 +${pct(p.bonusRate)}%' : '우대 +${pct(p.bonusRate)}%p 포함',
+      if (p.kind == ProductKind.savings && p.maxMonthly != null) '한 달 ${manWon(p.maxMonthly!)}까지',
+      if (p.firstCustomerOnly || p.firstCustomerBonus) easy ? '처음인 사람' : '첫 거래',
+      if (p.saleLimits.isNotEmpty) easy ? '정해진 때만' : '판매 한정',
+      '${p.months}${easy ? '달' : '개월'}',
+    ];
+    return '${easy ? '이자가 높은 까닭' : '금리가 높은 이유'}: ${parts.join(' · ')}';
+  }
+
   /// 금리가 올라 순위를 올렸으면 그 이유 한 문장 (앞에 마침표·띄어쓰기 포함)
   static String riseNote(Product p, {bool easy = false}) {
     final bonus = riseBonus(p);

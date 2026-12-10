@@ -150,6 +150,7 @@ const mockProducts = <Product>[
       RatePoint('2026-12-09', 4.6),
     ],
     market: _exampleSavingsMarket,
+    firstCustomerBonus: true,
   ),
   Product(
     id: 'b1',

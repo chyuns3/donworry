@@ -140,6 +140,25 @@ class _SavingRate extends StatelessWidget {
           keepWords(Recommender.taxText(p, profile, easy: easy)),
           style: AppText.caption,
         ),
+        if (Recommender.highRateShort(p, easy: easy) case final why?) ...[
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 1),
+                child: Icon(Icons.info_outline, size: 14, color: AppColors.textSub),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  keepWords(why),
+                  style: AppText.caption.copyWith(color: AppColors.textSub),
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -177,6 +196,17 @@ class ProductBadges extends StatelessWidget {
         _Badge(Icons.cake_outlined, '만 ${p.maxAge}세까지 가입', _BadgeTone.plain),
       if (p.minAge != null)
         _Badge(Icons.cake_outlined, '만 ${p.minAge}세부터 가입', _BadgeTone.plain),
+      if (p.firstCustomerOnly)
+        _Badge(Icons.person_add_alt_1_outlined,
+            easy ? '이 은행 처음인 사람만' : '첫 거래 고객만', _BadgeTone.plain)
+      else if (p.firstCustomerBonus)
+        _Badge(Icons.person_add_alt_1_outlined,
+            easy ? '처음이면 이자 더 줘요' : '첫 거래면 우대', _BadgeTone.plain),
+      if (p.onePerPerson)
+        _Badge(Icons.looks_one_outlined, easy ? '한 사람에 하나만' : '1인 1계좌', _BadgeTone.plain),
+      if (p.saleLimits.isNotEmpty)
+        _Badge(Icons.timer_outlined, easy ? '정해진 때·수만 팔아요' : '판매 기간·수량 한정',
+            _BadgeTone.plain),
       if (Recommender.isTaxFree(p, profile))
         _Badge(
           Icons.receipt_long_outlined,
@@ -272,6 +302,7 @@ class ProductCard extends StatelessWidget {
       '${p.provider} ${easy ? p.kind.easyLabel : p.kind.label}',
       Recommender.rateText(p, profile, easy: easy),
       if (p.kind.isSaving) Recommender.taxText(p, profile, easy: easy),
+      ?Recommender.highRateShort(p, easy: easy),
       riskLabel(p.risk, easy: easy),
       if (!p.depositProtected) easy ? '넣은 돈보다 줄어들 수 있어요' : '원금 손실 가능',
       if (p.depositProtected) '예금자보호 1억 원',
