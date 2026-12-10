@@ -3,12 +3,13 @@ import 'package:donworry/widgets/provider_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Product product({String provider = '주식회사 카카오뱅크', String? code, ProductKind kind = ProductKind.savings}) =>
+Product product({String provider = '주식회사 카카오뱅크', String? code, String? color, ProductKind kind = ProductKind.savings}) =>
     Product(
       id: 'x',
       name: '상품',
       provider: provider,
       providerCode: code,
+      providerColor: color,
       kind: kind,
       risk: kind.isSaving ? 1 : 3,
       rate: 3,
@@ -39,5 +40,24 @@ void main() {
     await show(tester, product(code: '0015130'));
     final image = tester.widget<Image>(find.byType(Image));
     expect((image.image as AssetImage).assetName, 'assets/logos/0015130.png');
+  });
+
+  testWidgets('로고가 없으면 회사 대표 색 바탕, 밝은 색이면 글자를 어둡게', (tester) async {
+    await show(tester, product(provider: '새은행', color: '#004097'));
+    var text = tester.widget<Text>(find.text('새'));
+    expect(text.style!.color, Colors.white);
+    final box = tester.widget<Container>(
+        find.ancestor(of: find.text('새'), matching: find.byType(Container)).first);
+    expect(box.color, const Color(0xFF004097));
+
+    await show(tester, product(provider: '노랑은행', color: '#FFE400'));
+    text = tester.widget<Text>(find.text('노'));
+    expect(text.style!.color, isNot(Colors.white));
+  });
+
+  test('대표 색 글자를 읽는다', () {
+    expect(ProviderLogo.parseColor('#0BA744'), const Color(0xFF0BA744));
+    expect(ProviderLogo.parseColor('green'), isNull);
+    expect(ProviderLogo.parseColor(null), isNull);
   });
 }

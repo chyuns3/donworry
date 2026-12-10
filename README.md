@@ -50,8 +50,10 @@ npm run test:data              # finlife 변환 테스트
 1. [금융상품한눈에 오픈 API](https://finlife.fss.or.kr/finlife/api/finlifeApiKey/list.do?menuNo=700034)에서 인증키를 받는다 (무료, 본인 인증 필요, 개인은 바로 발급)
 2. `.env.example`을 `.env`로 복사하고 `FINLIFE_API_KEY=`에 키를 넣는다 (`.env`는 커밋되지 않음)
 3. `npm run data` → db.json이 실제 예금·적금(은행·저축은행마다 예금·적금 8개씩, 12개월, 금리 높은 순)으로 바뀌고,
-   금융회사 로고를 `assets/logos/<금융회사 코드>.png`로 받는다 (finlife 금융회사 API의 홈페이지에서, 32px보다 작으면 받지 않고 앱이 글자 아이콘을 씀).
-   로고의 권리는 각 금융회사에 있고, 회사를 알아보기 쉽게 하려고만 쓴다. 로고만 다시: `npm run logos`
+   금융회사 원형 심볼 로고를 `assets/logos/<금융회사 코드>.png`로 받는다.
+   찾는 순서: 직접 넣은 로고(`tools/finlife/logo_overrides/`) → 원형 심볼(뱅크샐러드 CDN의 금융회사 심볼) → 홈페이지 아이콘.
+   못 찾으면 앱이 회사 대표 색(`tools/finlife/brand_colors.json`, 로고나 홈페이지 theme-color에서 뽑음) 바탕에 이름 첫 글자를 보여 준다.
+   로고의 권리는 각 금융회사에 있고, 회사를 알아보기 쉽게 하려고만 쓴다. 로고만 다시: `npm run logos -- --refresh`
 4. `npm run server`를 다시 켜면 앱에 "자료: 금융감독원 금융상품통합비교공시, ○○ 기준"이 나온다
 
 키 없이 예시로 되돌리기: `npm run data:sample`

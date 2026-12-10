@@ -23,6 +23,7 @@ class Product {
     required this.name,
     required this.provider,
     this.providerCode,
+    this.providerColor,
     required this.kind,
     required this.risk,
     required this.rate,
@@ -41,6 +42,9 @@ class Product {
 
   /// 금감원 금융회사 코드. 로고 그림(assets/logos/<코드>.png) 이름으로 쓴다. 예시 상품은 없음.
   final String? providerCode;
+
+  /// 금융회사 대표 색 '#RRGGBB' (로고에서 뽑음). 로고가 없을 때 글자 아이콘 바탕색.
+  final String? providerColor;
   final ProductKind kind;
 
   /// 위험 등급 1(매우 낮음) ~ 5(매우 높음)
@@ -70,6 +74,7 @@ class Product {
         name: json['name'] as String,
         provider: json['provider'] as String,
         providerCode: json['providerCode'] as String?,
+        providerColor: json['providerColor'] as String?,
         kind: ProductKind.values.byName(json['kind'] as String),
         risk: json['risk'] as int,
         rate: (json['rate'] as num).toDouble(),
