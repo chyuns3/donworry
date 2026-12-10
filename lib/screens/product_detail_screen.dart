@@ -10,6 +10,7 @@ import '../logic/recommender.dart';
 import '../models/product.dart';
 import '../models/profile.dart';
 import '../viewmodels/favorite_provider.dart';
+import '../viewmodels/product_provider.dart';
 import '../viewmodels/profile_provider.dart';
 import '../widgets/amount_sheet.dart';
 import '../widgets/buttons.dart';
@@ -178,8 +179,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  '예시 데이터예요. 정보 제공 목적이며 투자 권유가 아니에요.',
+                Text(
+                  context.read<ProductProvider>().isSample || !product.kind.isSaving
+                      ? '예시 데이터예요. 정보 제공 목적이며 투자 권유가 아니에요.'
+                      : '자료: 금융감독원 금융상품통합비교공시. 우대 조건을 모두 채웠을 때의 최고 금리예요. 정보 제공 목적이며 투자 권유가 아니에요.',
                   style: AppText.caption,
                 ),
               ],

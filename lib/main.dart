@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'app/easy.dart';
 import 'app/motion.dart';
 import 'app/theme.dart';
+import 'data/json_server_repository.dart';
 import 'data/local_store.dart';
 import 'data/product_repository.dart';
 import 'screens/home_shell.dart';
@@ -17,6 +18,12 @@ Future<void> main() async {
   final store = await LocalStore.open();
   runApp(DonWorryApp(store: store));
 }
+
+/// 기본은 json-server. 서버 없이 볼 때는 --dart-define=DATA=mock
+ProductRepository _defaultRepository() =>
+    const String.fromEnvironment('DATA') == 'mock'
+        ? MockProductRepository()
+        : JsonServerProductRepository();
 
 class DonWorryApp extends StatelessWidget {
   const DonWorryApp({super.key, this.repository, this.store});
@@ -35,8 +42,7 @@ class DonWorryApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => FavoriteProvider(store: store)),
         ChangeNotifierProvider(
           create: (context) {
-            final products =
-                ProductProvider(repository ?? MockProductRepository());
+            final products = ProductProvider(repository ?? _defaultRepository());
             // 상품을 불러오면 저장해 둔 관심 상품을 되살린다.
             final favorites = context.read<FavoriteProvider>();
             products.future.then(favorites.restore, onError: (_) {});

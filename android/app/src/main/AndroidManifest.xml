@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- json-server(이 컴퓨터, http://10.0.2.2:3000)에서 상품을 받는다 -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
+        android:usesCleartextTraffic="true"
         android:label="donworry"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

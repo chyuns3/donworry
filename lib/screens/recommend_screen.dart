@@ -42,9 +42,11 @@ class RecommendScreen extends StatelessWidget {
               key: const ValueKey('error'),
               icon: Icons.wifi_off_rounded,
               title: '상품을 불러오지 못했어요',
-              message: '인터넷 연결을 확인하고 다시 시도해 주세요',
+              message: '상품 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요',
               actionLabel: '다시 불러오기',
               onAction: products.reload,
+              secondaryLabel: products.usingSample ? null : '예시 데이터로 보기',
+              onSecondary: products.useSample,
             );
           } else {
             final list = Recommender.recommend(snapshot.data!, profile);
@@ -66,6 +68,7 @@ class RecommendScreen extends StatelessWidget {
                     profile: profile,
                     asOf: products.asOf,
                     isSample: products.isSample,
+                    source: products.source,
                   );
           }
           return AnimatedSwitcher(
@@ -85,12 +88,14 @@ class _ProductList extends StatelessWidget {
     required this.profile,
     required this.asOf,
     required this.isSample,
+    required this.source,
   });
 
   final List<Product> products;
   final Profile profile;
   final DateTime asOf;
   final bool isSample;
+  final String source;
 
   Future<void> _open(BuildContext context, Product product, bool best) async {
     if (product.risk >= 4) {
@@ -175,8 +180,12 @@ class _ProductList extends StatelessWidget {
           for (final p in invests) card(p),
         ],
         const SizedBox(height: 12),
-        const Text(
-          '예시 데이터예요. 금융감독원 자료를 연결하면 실제 금리로 바뀌어요.\n정보 제공 목적이며 투자 권유가 아니에요.',
+        Text(
+          isSample
+              ? '예시 데이터예요. 금융감독원 자료를 연결하면 실제 금리로 바뀌어요.\n정보 제공 목적이며 투자 권유가 아니에요.'
+              : '자료: ${source.isEmpty ? '금융감독원 금융상품통합비교공시' : source}, ${dotDate(asOf)} 기준.\n'
+                  '예금·적금 금리는 우대 조건을 모두 채웠을 때의 최고 금리예요. 투자 상품은 예시예요.\n'
+                  '정보 제공 목적이며 투자 권유가 아니에요.',
           style: AppText.caption,
         ),
       ],
@@ -267,6 +276,8 @@ class _MessageView extends StatelessWidget {
     required this.message,
     required this.actionLabel,
     required this.onAction,
+    this.secondaryLabel,
+    this.onSecondary,
   });
 
   final IconData icon;
@@ -274,6 +285,8 @@ class _MessageView extends StatelessWidget {
   final String message;
   final String actionLabel;
   final VoidCallback onAction;
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
 
   @override
   Widget build(BuildContext context) {
@@ -298,6 +311,10 @@ class _MessageView extends StatelessWidget {
                 onPressed: onAction,
               ),
             ),
+            if (secondaryLabel != null) ...[
+              const SizedBox(height: 4),
+              TextButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
+            ],
           ],
         ),
       ),
