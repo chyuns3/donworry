@@ -1,99 +1,634 @@
 {
   "meta": {
-    "asOf": "2026-12-09",
-    "sample": true,
-    "source": "예시 데이터"
+    "asOf": "2026-12-10",
+    "sample": false,
+    "source": "금융감독원 금융상품통합비교공시 (금융상품한눈에)"
   },
   "products": [
     {
-      "id": "d1",
-      "name": "든든 정기예금",
-      "provider": "한빛은행",
+      "id": "d-0010017-01030500560002",
+      "name": "더(The) 특판 정기예금",
+      "provider": "부산은행",
       "kind": "deposit",
       "risk": 1,
-      "rate": 3.3,
-      "summary": "12개월 동안 맡기면 만기에 이자를 한 번에 받아요",
+      "rate": 4.2,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
       "maxAge": null,
       "taxFreeEligible": true,
       "maxMonthly": null,
       "conditions": [
-        "100만 원부터 가입할 수 있어요",
-        "월급을 이 은행으로 받으면 0.3%p 더 줘요"
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.1%예요",
+        "가입 대상: 실명의 개인",
+        "우대 조건: 우대이율 (최대 2.10%p)",
+        "가입 방법: 인터넷,스마트폰"
       ]
     },
     {
-      "id": "d2",
-      "name": "새솔 회전예금",
-      "provider": "새솔저축은행",
+      "id": "d-0010022-10-01-20-024-0059-0000",
+      "name": "JB 123 정기예금 (만기일시지급식)",
+      "provider": "전북은행",
       "kind": "deposit",
       "risk": 1,
-      "rate": 3.6,
-      "summary": "저축은행이라 금리가 조금 더 높아요",
+      "rate": 4.2,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
       "maxAge": null,
       "taxFreeEligible": true,
       "maxMonthly": null,
       "conditions": [
-        "저축은행 예금도 1억 원까지 예금자 보호를 받아요",
-        "중간에 꺼내면 이자가 크게 줄어요"
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 3.6%예요",
+        "가입 대상: 실명의 개인 또는 개인사업자 (1인 다계좌 가입 가능함)",
+        "우대 조건: 자동재예치 우대이율",
+        "가입 방법: 인터넷,스마트폰"
       ]
     },
     {
-      "id": "d3",
-      "name": "시니어 우대예금",
-      "provider": "다온은행",
+      "id": "d-0010002-00320342",
+      "name": "e-그린세이브예금",
+      "provider": "한국스탠다드차타드은행",
       "kind": "deposit",
       "risk": 1,
-      "rate": 3.5,
-      "summary": "만 60세 이상이면 금리를 더 줘요",
+      "rate": 4.15,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
-      "minAge": 60,
+      "minAge": null,
       "maxAge": null,
       "taxFreeEligible": true,
       "maxMonthly": null,
       "conditions": [
-        "만 60세 이상만 가입할 수 있어요",
-        "연금 받는 통장을 연결하면 우대 금리를 줘요"
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 3.95%예요",
+        "가입 대상: 개인(개인사업자 포함)",
+        "우대 조건: SC제일은행 최초 거래 신규고객에 대하여 우대 이율을 제공함 (보너스이율0.2%)",
+        "가입 방법: 인터넷,스마트폰"
       ]
     },
     {
-      "id": "s1",
-      "name": "첫걸음 자유적금",
-      "provider": "다온은행",
+      "id": "d-0010017-01030500600002",
+      "name": "더(The) 레벨업 정기예금",
+      "provider": "부산은행",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.15,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": null,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.65%예요",
+        "가입 대상: 실명의 개인",
+        "우대 조건: 우대이율(최대 1.50%p)",
+        "가입 방법: 스마트폰"
+      ]
+    },
+    {
+      "id": "d-0014807-10120116100011",
+      "name": "Sh첫만남우대예금",
+      "provider": "수협은행",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.11,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": null,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 3.06%예요",
+        "가입 대상: 실명의 개인",
+        "우대 조건: 최대우대금리:1.05%",
+        "가입 방법: 인터넷,스마트폰"
+      ]
+    },
+    {
+      "id": "d-0010024-21001280",
+      "name": "The든든예금(시즌2)",
+      "provider": "경남은행",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.1,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": null,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.55%예요",
+        "가입 대상: 개인",
+        "우대 조건: ①마케팅동의 및 모바일메시지 수신동의 0.05%",
+        "가입 방법: 스마트폰"
+      ]
+    },
+    {
+      "id": "d-0010020-101272000057",
+      "name": "J정기예금 (만기지급식)",
+      "provider": "제주은행",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.05,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": null,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2%예요",
+        "가입 대상: 실명의",
+        "우대 조건: 아래의 우대요건 충족시 최고 0.5%p 추가 우대",
+        "가입 방법: 영업점,인터넷,스마트폰"
+      ]
+    },
+    {
+      "id": "d-0010022-10-01-20-024-0046-0000",
+      "name": "JB 다이렉트예금통장 (만기일시지급식)",
+      "provider": "전북은행",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.03,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": null,
+      "conditions": [
+        "가입 대상: 실명의 개인(임의단체 제외",
+        "가입 방법: 인터넷,스마트폰"
+      ]
+    },
+    {
+      "id": "d-0010527-240014",
+      "name": "정기예금(비대면,인터넷뱅킹,스마트폰뱅킹)",
+      "provider": "동양저축은행",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.35,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": null,
+      "conditions": [
+        "가입 대상: 제한없음",
+        "가입 방법: 인터넷,스마트폰"
+      ]
+    },
+    {
+      "id": "d-0010345-HK00012",
+      "name": "처음만난예금(모바일전용)",
+      "provider": "애큐온저축은행",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.3,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": null,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 3.9%예요",
+        "가입 대상: 당행 정기예금 가입 이력이 없는 개인",
+        "우대 조건: 최고우대금리 : 0.4%",
+        "가입 방법: 스마트폰"
+      ]
+    },
+    {
+      "id": "d-0010489-240010",
+      "name": "정기예금_본점",
+      "provider": "청주저축은행",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.3,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": null,
+      "conditions": [
+        "가입 대상: 제한없음",
+        "가입 방법: 영업점"
+      ]
+    },
+    {
+      "id": "d-0010489-240014",
+      "name": "E-정기예금",
+      "provider": "청주저축은행",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.3,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": null,
+      "conditions": [
+        "가입 대상: 제한없음",
+        "가입 방법: 인터넷,스마트폰"
+      ]
+    },
+    {
+      "id": "d-0010560-C614010",
+      "name": "e- 회전정기예금",
+      "provider": "참저축은행",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.3,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": null,
+      "conditions": [
+        "가입 대상: 제한없음",
+        "가입 방법: 인터넷,스마트폰"
+      ]
+    },
+    {
+      "id": "d-0010560-C614011",
+      "name": "비대면 회전정기예금",
+      "provider": "참저축은행",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.3,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": 19,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": null,
+      "conditions": [
+        "가입 대상: 만19세 이상 내국인(법인불가)",
+        "가입 방법: 스마트폰"
+      ]
+    },
+    {
+      "id": "d-0013351-240062",
+      "name": "OK정기예금",
+      "provider": "OK저축은행",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.3,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": null,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 4.2%예요",
+        "가입 대상: 제한없음",
+        "우대 조건: 당행 보통예금(활동계좌) 보유 시 +0.1%p",
+        "가입 방법: 영업점"
+      ]
+    },
+    {
+      "id": "d-0013351-240067",
+      "name": "OK e-정기예금",
+      "provider": "OK저축은행",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.3,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": null,
+      "conditions": [
+        "가입 대상: 제한없음",
+        "가입 방법: 인터넷,스마트폰"
+      ]
+    },
+    {
+      "id": "s-0010024-21001292",
+      "name": "오면우대! 하면우대! 정기적금",
+      "provider": "경남은행",
       "kind": "savings",
       "risk": 1,
-      "rate": 3.9,
-      "summary": "매달 원하는 만큼 자유롭게 넣어요",
+      "rate": 7,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": 500000,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 1.9%예요",
+        "가입 대상: 실명의 개인",
+        "우대 조건: 신규고객",
+        "가입 방법: 영업점,인터넷,스마트폰"
+      ]
+    },
+    {
+      "id": "s-0013175-10-047-1365-0001",
+      "name": "NH1934월복리적금",
+      "provider": "농협은행주식회사",
+      "kind": "savings",
+      "risk": 1,
+      "rate": 6.25,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
+      "months": 12,
+      "minAge": 19,
+      "maxAge": 34,
+      "taxFreeEligible": true,
+      "maxMonthly": 500000,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.75%예요",
+        "가입 대상: 만19세~만34세 개인 및 개인사업자",
+        "우대 조건: 급여실적 : 1.0%p (①/② 중복 적용 불가)",
+        "가입 방법: 영업점,인터넷,스마트폰"
+      ]
+    },
+    {
+      "id": "s-0015130-10-01-30-355-0009",
+      "name": "카카오뱅크 AI 목표적금",
+      "provider": "주식회사 카카오뱅크",
+      "kind": "savings",
+      "risk": 1,
+      "rate": 5,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
+      "months": 12,
+      "minAge": 14,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": 1000000,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 3%예요",
+        "가입 대상: 만 14세 이상의 실명의 내국인",
+        "우대 조건: 매월저축/목표금액 우대금리 제공 : 최고 연 2.00%p",
+        "가입 방법: 스마트폰"
+      ]
+    },
+    {
+      "id": "s-0010020-220002501",
+      "name": "MZ 플랜적금",
+      "provider": "제주은행",
+      "kind": "savings",
+      "risk": 1,
+      "rate": 4.95,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": 300000,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.95%예요",
+        "가입 대상: 개인 및 개인사업자",
+        "우대 조건: ①매월 1회이상 지속적 납입시:1년제: 0.50%",
+        "가입 방법: 영업점,인터넷,스마트폰"
+      ]
+    },
+    {
+      "id": "s-0010017-01020400660001",
+      "name": "부산이라 좋다 Big적금",
+      "provider": "부산은행",
+      "kind": "savings",
+      "risk": 1,
+      "rate": 4.8,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
+      "months": 12,
+      "minAge": 14,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": 1000000,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.6%예요",
+        "가입 대상: 만 14세이상 실명의 개인고객(1인 1계좌)",
+        "우대 조건: 우대이율 6개월 미만 최대2.00%, 6개월 이상 2.20%",
+        "가입 방법: 스마트폰"
+      ]
+    },
+    {
+      "id": "s-0010017-01020400700001",
+      "name": "Only One 주거래 우대적금",
+      "provider": "부산은행",
+      "kind": "savings",
+      "risk": 1,
+      "rate": 4.8,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
+      "months": 12,
+      "minAge": 14,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": 500000,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.3%예요",
+        "가입 대상: 만14세 이상 실명의 개인(1인 1계좌)",
+        "우대 조건: 우대이율 최대 2.5%",
+        "가입 방법: 영업점,스마트폰"
+      ]
+    },
+    {
+      "id": "s-0010024-21001199",
+      "name": "BNK 위더스자유적금",
+      "provider": "경남은행",
+      "kind": "savings",
+      "risk": 1,
+      "rate": 4.8,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": null,
       "maxAge": null,
       "taxFreeEligible": true,
       "maxMonthly": 1000000,
       "conditions": [
-        "한 달에 1만~100만 원까지 넣을 수 있어요",
-        "자동이체를 걸면 0.5%p 더 줘요"
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.3%예요",
+        "가입 대상: 실명의 개인 및 개인사업자",
+        "우대 조건: ①ESG 실천 우대금리 1.00%",
+        "가입 방법: 영업점,인터넷,스마트폰,기타"
       ]
     },
     {
-      "id": "s2",
-      "name": "청년 응원적금",
-      "provider": "한빛은행",
+      "id": "s-0010020-220002101",
+      "name": "jbank 저금통적금",
+      "provider": "제주은행",
       "kind": "savings",
       "risk": 1,
-      "rate": 4.6,
-      "summary": "사회 초년생을 위한 적금이에요",
+      "rate": 4.7,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": null,
-      "maxAge": 34,
-      "taxFreeEligible": false,
+      "maxAge": null,
+      "taxFreeEligible": true,
       "maxMonthly": 500000,
       "conditions": [
-        "만 19~34세만 가입할 수 있어요",
-        "한 달에 50만 원까지 넣을 수 있어요",
-        "이 은행과 처음 거래하면 1.0%p 더 줘요"
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.6%예요",
+        "가입 대상: 개인 및 개인사업자",
+        "우대 조건: 거래조건에 따라 최고 2.1%p 우대금리 적용",
+        "가입 방법: 인터넷,스마트폰"
+      ]
+    },
+    {
+      "id": "s-0011551-310024",
+      "name": "핑크스파이더스 V6 적금",
+      "provider": "예가람저축은행",
+      "kind": "savings",
+      "risk": 1,
+      "rate": 15,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": 300000,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 4%예요",
+        "가입 대상: 개인",
+        "우대 조건: 정규시즌 승수 누적 적용",
+        "가입 방법: 영업점,인터넷,스마트폰"
+      ]
+    },
+    {
+      "id": "s-0013350-1130313563",
+      "name": "웰뱅 라이킷(LIKIT) 적금",
+      "provider": "웰컴저축은행",
+      "kind": "savings",
+      "risk": 1,
+      "rate": 14,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": 300000,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2%예요",
+        "가입 대상: 제한없음",
+        "우대 조건: ① 롯데카드 결제계좌를 당행 입출금통장으로 지정 및 납부실적 3개월 이상 (연 2.0%p)",
+        "가입 방법: 스마트폰"
+      ]
+    },
+    {
+      "id": "s-0011551-310023",
+      "name": "아이돌(iDoL) 적금",
+      "provider": "예가람저축은행",
+      "kind": "savings",
+      "risk": 1,
+      "rate": 10,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
+      "months": 12,
+      "minAge": 19,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": 300000,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 3%예요",
+        "가입 대상: 만 19세 이상 내국인",
+        "우대 조건: 임신 또는 당해연도 출산(임신: 본인에 한하여 적용, 출산: 부모 기준 적용)",
+        "가입 방법: 영업점"
+      ]
+    },
+    {
+      "id": "s-0010345-HK00102",
+      "name": "애(愛)랑해적금",
+      "provider": "애큐온저축은행",
+      "kind": "savings",
+      "risk": 1,
+      "rate": 8,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
+      "months": 12,
+      "minAge": 19,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": 300000,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 3%예요",
+        "가입 대상: 만 19세 이상 개인",
+        "우대 조건: 최대 연5.0% 우대금리 적용",
+        "가입 방법: 스마트폰"
+      ]
+    },
+    {
+      "id": "s-0010345-HK00103",
+      "name": "처음만난적금",
+      "provider": "애큐온저축은행",
+      "kind": "savings",
+      "risk": 1,
+      "rate": 8,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": 200000,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 6.5%예요",
+        "가입 대상: 실명의 개인중 첫거래(주1) 또는 장기미거래(주2) 고객 (주1)당행 예.적금(입출금이 자유로운 예금 포함…",
+        "우대 조건: 최대 연5.0% 우대 금리 적용",
+        "가입 방법: 스마트폰"
+      ]
+    },
+    {
+      "id": "s-0010370-310037",
+      "name": "마이홈 정기적금",
+      "provider": "교보SBI저축은행",
+      "kind": "savings",
+      "risk": 1,
+      "rate": 8,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
+      "months": 12,
+      "minAge": 19,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": 500000,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 4%예요",
+        "가입 대상: 세 이상 주민등록증 혹은 운전면허증 보유한 무주택 개인 * 무주택이란, 가입일 현재 지방세세목별과세증명서 …",
+        "우대 조건: 세대주 우대금리 : 연0.1%",
+        "가입 방법: 스마트폰"
+      ]
+    },
+    {
+      "id": "s-0013350-1130313507",
+      "name": "웰뱅 워킹 적금",
+      "provider": "웰컴저축은행",
+      "kind": "savings",
+      "risk": 1,
+      "rate": 8,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": 200000,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 1%예요",
+        "가입 대상: 제한없음",
+        "우대 조건: ① 연간 걸음수 달성여부에 따른 우대금리 지급 -1백만보 이상 1.0%p -2백만보 이상 2.0%p -3백…",
+        "가입 방법: 스마트폰"
+      ]
+    },
+    {
+      "id": "s-0010349-310820",
+      "name": "DB행복씨앗적금",
+      "provider": "디비저축은행",
+      "kind": "savings",
+      "risk": 1,
+      "rate": 6,
+      "summary": "12개월 동안 매달 같은 금액을 넣어요",
+      "months": 12,
+      "minAge": 19,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "maxMonthly": 500000,
+      "conditions": [
+        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 4%예요",
+        "가입 대상: 만19세 이상 실명의 개인",
+        "우대 조건: 최고우대금리 : 2.0%",
+        "가입 방법: 영업점"
       ]
     },
     {

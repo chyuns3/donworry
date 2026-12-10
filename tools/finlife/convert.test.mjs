@@ -1,7 +1,7 @@
 // node --test tools/finlife
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseAge, parseMonthlyLimit, pickOption, shortLine, toProducts, topByRate } from './convert.mjs';
+import { oneLine, parseAge, parseMonthlyLimit, pickOption, shortLine, toProducts, topByRate } from './convert.mjs';
 
 // 공식 가이드의 필드 이름을 따른 작은 예시 응답
 const deposit = {
@@ -48,6 +48,14 @@ test('가입 대상 글에서 나이를 읽는다', () => {
   assert.deepEqual(parseAge('만 34세 이하 청년'), { minAge: null, maxAge: 34 });
   assert.deepEqual(parseAge('만 60세 이상'), { minAge: 60, maxAge: null });
   assert.deepEqual(parseAge('실명의 개인'), { minAge: null, maxAge: null });
+  // 실제 공시 문구
+  assert.deepEqual(parseAge('만 17세 미만의 실명의 개인'), { minAge: null, maxAge: 16 });
+  assert.deepEqual(parseAge('만 0세 이상 만 17세 미만의 실명의 내국인'), { minAge: 0, maxAge: 16 });
+  assert.deepEqual(parseAge('만 19세 이상 ~ 만 39세 이하 개인'), { minAge: 19, maxAge: 39 });
+});
+
+test('이름의 줄바꿈은 한 칸으로', () => {
+  assert.equal(oneLine('오면우대! 하면우대!\n정기적금 '), '오면우대! 하면우대! 정기적금');
 });
 
 test('한 달 한도를 원 단위로 읽는다', () => {
@@ -65,4 +73,29 @@ test('긴 문장은 첫 줄만, 60자로 줄인다', () => {
 test('금리 높은 순으로 n개만 남긴다', () => {
   const list = topByRate([{ rate: 1 }, { rate: 3 }, { rate: 2 }], 2);
   assert.deepEqual(list.map((p) => p.rate), [3, 2]);
+});
+
+test('아이 전용 상품은 빼고, 금융사마다 2개까지만', () => {
+  const list = topByRate(
+    [
+      { provider: 'A', rate: 9, maxAge: 16 },
+      { provider: 'A', rate: 5 },
+      { provider: 'A', rate: 4 },
+      { provider: 'A', rate: 3 },
+      { provider: 'B', rate: 2, maxAge: 39 },
+    ],
+    10,
+  );
+  assert.deepEqual(list.map((p) => `${p.provider}${p.rate}`), ['A5', 'A4', 'B2']);
+});
+
+test('적금 한 달 한도는 max_limit을 쓴다', () => {
+  const [p] = toProducts(
+    {
+      baseList: [{ fin_co_no: '1', fin_prdt_cd: 'x', kor_co_nm: '은행', fin_prdt_nm: '적금', max_limit: 300000 }],
+      optionList: [{ fin_co_no: '1', fin_prdt_cd: 'x', save_trm: '12', intr_rate_type: 'S', rsrv_type: 'S', intr_rate: 3, intr_rate2: 4 }],
+    },
+    'savings',
+  );
+  assert.equal(p.maxMonthly, 300000);
 });

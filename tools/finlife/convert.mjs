@@ -15,20 +15,20 @@ export function pickOption(options, months = 12) {
   })[0];
 }
 
-/** "만 34세 이하", "만19세~34세" 같은 글에서 나이 조건을 읽는다. 못 읽으면 null. */
+/** "만 34세 이하", "만19세~34세", "만 17세 미만" 같은 글에서 나이 조건을 읽는다. 못 읽으면 null. */
 export function parseAge(text = '') {
   const t = String(text).replace(/\s+/g, '');
   let minAge = null;
   let maxAge = null;
-  const range = t.match(/만?(\d{2})세?[~∼-]만?(\d{2})세/);
+  const range = t.match(/만?(\d{1,3})세?[~∼-]만?(\d{1,3})세(미만)?/);
   if (range) {
     minAge = Number(range[1]);
-    maxAge = Number(range[2]);
+    maxAge = Number(range[2]) - (range[3] ? 1 : 0);
   } else {
-    const max = t.match(/만?(\d{2})세(이하|까지)/);
-    const min = t.match(/만?(\d{2})세이상/);
-    if (max) maxAge = Number(max[1]);
-    if (min) minAge = Number(min[1]);
+    const max = t.match(/만?(\d{1,3})세(이하|까지|미만)/);
+    const min = t.match(/만?(\d{1,3})세(이상|초과)/);
+    if (max) maxAge = Number(max[1]) - (max[2] === '미만' ? 1 : 0);
+    if (min) minAge = Number(min[1]) + (min[2] === '초과' ? 1 : 0);
   }
   return { minAge, maxAge };
 }
@@ -41,6 +41,11 @@ export function parseMonthlyLimit(text = '') {
   const won = t.match(/월(?:최대)?(\d{4,})원/);
   if (won) return Number(won[1]);
   return null;
+}
+
+/** 공시 이름에 섞인 줄바꿈·겹친 공백을 한 칸으로. */
+export function oneLine(text) {
+  return String(text ?? '').replace(/\s+/g, ' ').trim();
 }
 
 /** 긴 공시 문장을 화면 한 줄 크기로 줄인다. */
@@ -82,8 +87,8 @@ export function toProducts(result, kind) {
 
     products.push({
       id: `${kind === 'deposit' ? 'd' : 's'}-${b.fin_co_no}-${b.fin_prdt_cd}`,
-      name: b.fin_prdt_nm.trim(),
-      provider: b.kor_co_nm.trim(),
+      name: oneLine(b.fin_prdt_nm),
+      provider: oneLine(b.kor_co_nm),
       kind,
       risk: 1,
       rate: bestRate,
@@ -96,9 +101,11 @@ export function toProducts(result, kind) {
       maxAge: age.maxAge,
       // 비과세종합저축은 대부분의 예금·적금에 적용할 수 있다 (만 65세 이상, 조건은 바뀔 수 있음)
       taxFreeEligible: true,
+      // 적금의 max_limit은 한 달 최대 금액이다 (예금은 총액이라 쓰지 않는다).
       maxMonthly:
         kind === 'savings'
-          ? parseMonthlyLimit(`${b.etc_note ?? ''} ${b.join_member ?? ''}`)
+          ? Number(b.max_limit) ||
+            parseMonthlyLimit(`${b.etc_note ?? ''} ${b.join_member ?? ''}`)
           : null,
       conditions,
     });
@@ -106,7 +113,21 @@ export function toProducts(result, kind) {
   return products;
 }
 
-/** 금리 높은 순으로 kind마다 최대 n개만 남긴다 (목록이 너무 길지 않게). */
-export function topByRate(products, n) {
-  return [...products].sort((a, b) => b.rate - a.rate).slice(0, n);
+/**
+ * 금리 높은 순으로 최대 n개만 남긴다 (목록이 너무 길지 않게).
+ * - 성인이 가입할 수 없는 상품(아이 전용 등)은 앱 사용자(사회 초년생·노인)와 맞지 않아 뺀다.
+ * - 한 금융사가 목록을 채우지 않게 금융사마다 perProvider개까지만.
+ */
+export function topByRate(products, n, perProvider = 2) {
+  const count = new Map();
+  const kept = [];
+  for (const p of [...products].sort((a, b) => b.rate - a.rate)) {
+    if (p.maxAge != null && p.maxAge < 19) continue;
+    const c = count.get(p.provider) ?? 0;
+    if (c >= perProvider) continue;
+    count.set(p.provider, c + 1);
+    kept.push(p);
+    if (kept.length === n) break;
+  }
+  return kept;
 }

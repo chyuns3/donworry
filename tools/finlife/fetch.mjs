@@ -17,12 +17,14 @@ const GROUPS = [
   ['020000', '은행'],
   ['030300', '저축은행'],
 ];
-const KEEP_PER_KIND = 15;
+// 은행·저축은행마다, 예금·적금마다 금리 높은 순으로 8개씩 (저축은행만 남지 않게).
+const KEEP_PER_GROUP = 8;
 
 function apiKey() {
   const envUrl = new URL('.env', ROOT);
   if (!existsSync(envUrl)) return null;
   const line = readFileSync(envUrl, 'utf8')
+    .replace(/^\uFEFF/, '') // 메모장 등이 붙이는 BOM
     .split(/\r?\n/)
     .find((l) => l.startsWith('FINLIFE_API_KEY='));
   const key = line?.slice('FINLIFE_API_KEY='.length).trim();
@@ -82,10 +84,10 @@ async function main() {
       const dp = toProducts(d, 'deposit');
       const sp = toProducts(s, 'savings');
       console.log(`${label}: 예금 ${dp.length}개, 적금 ${sp.length}개 (12개월 상품만)`);
-      deposits.push(...dp);
-      savings.push(...sp);
+      deposits.push(...topByRate(dp, KEEP_PER_GROUP));
+      savings.push(...topByRate(sp, KEEP_PER_GROUP));
     }
-    savingsProducts = [...topByRate(deposits, KEEP_PER_KIND), ...topByRate(savings, KEEP_PER_KIND)];
+    savingsProducts = [...deposits, ...savings];
     meta = {
       asOf: today(),
       sample: false,
