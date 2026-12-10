@@ -38,7 +38,8 @@ class _PressScaleState extends State<PressScale> {
   }
 }
 
-enum ButtonTone { primary, neutral }
+/// primary: 하려는 일(파랑), neutral: 다른 길(회색), danger: 거절·빼기·지우기(빨강)
+enum ButtonTone { primary, neutral, danger }
 
 /// 화면 아래에 크게 놓는 버튼. 비활성일 때는 회색으로 바뀐다.
 class AppButton extends StatelessWidget {
@@ -57,7 +58,11 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = tone == ButtonTone.primary;
+    final (background, foreground) = switch (tone) {
+      ButtonTone.primary => (AppColors.accent, Colors.white),
+      ButtonTone.neutral => (AppColors.fill, AppColors.text),
+      ButtonTone.danger => (AppColors.warnSoft, AppColors.warn),
+    };
     return PressScale(
       enabled: onPressed != null,
       child: SizedBox(
@@ -66,8 +71,8 @@ class AppButton extends StatelessWidget {
         child: FilledButton(
           onPressed: onPressed,
           style: FilledButton.styleFrom(
-            backgroundColor: primary ? AppColors.accent : AppColors.fill,
-            foregroundColor: primary ? Colors.white : AppColors.text,
+            backgroundColor: background,
+            foregroundColor: foreground,
             disabledBackgroundColor: AppColors.fill,
             disabledForegroundColor: AppColors.textMuted,
             shape: RoundedRectangleBorder(

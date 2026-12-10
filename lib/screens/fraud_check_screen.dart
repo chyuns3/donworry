@@ -148,7 +148,7 @@ class _ResultView extends StatelessWidget {
       FraudLevel.caution => (
           Icons.error_outline,
           AppColors.risk(3),
-          const Color(0xFFF7F0DF),
+          const Color(0xFFFBF3E0),
           '한 번 의심해 보세요',
           '사기에서 자주 나오는 말이 하나 있어요. 돈을 보내기 전에 꼭 확인하세요',
         ),

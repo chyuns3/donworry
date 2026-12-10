@@ -5,6 +5,7 @@ import 'buttons.dart';
 
 /// 위험이 큰 상품을 열기 전 한 번 확인한다.
 /// 다크패턴 점검: 두 버튼은 같은 크기·같은 무게. 어느 쪽도 작거나 흐리게 만들지 않는다.
+/// 거절('돌아가기')은 빨강 글씨로 구분만 한다 (크기·굵기는 같음).
 Future<bool> confirmHighRisk(BuildContext context) async {
   final result = await showModalBottomSheet<bool>(
     context: context,
@@ -29,7 +30,7 @@ Future<bool> confirmHighRisk(BuildContext context) async {
                 Expanded(
                   child: AppButton(
                     label: '돌아가기',
-                    tone: ButtonTone.neutral,
+                    tone: ButtonTone.danger,
                     onPressed: () => Navigator.of(context).pop(false),
                   ),
                 ),

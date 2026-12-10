@@ -143,7 +143,7 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
                   Expanded(
                     child: AppButton(
                       label: '지우고 다시 하기',
-                      tone: ButtonTone.neutral,
+                      tone: ButtonTone.danger,
                       onPressed: () => Navigator.of(context).pop(true),
                     ),
                   ),
@@ -223,7 +223,7 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.close, size: 20),
-                      color: AppColors.textMuted,
+                      color: AppColors.warn,
                       tooltip: '관심 상품에서 빼기',
                       onPressed: () => _remove(product),
                     ),
@@ -383,7 +383,7 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
             child: TextButton(
               onPressed: _confirmReset,
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.textSub,
+                foregroundColor: AppColors.warn,
                 padding: EdgeInsets.zero,
               ),
               child: const Text('처음부터 다시 하기'),

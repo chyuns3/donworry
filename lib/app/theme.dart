@@ -1,29 +1,33 @@
 import 'package:flutter/material.dart';
 
-/// 색은 회색 계열 하나와 강조색(초록) 하나만 쓴다.
+/// 색은 회색 계열 하나와 강조색(신뢰의 파랑) 하나를 쓴다.
+/// 빨강(warn)은 거절·빼기·지우기 버튼과 손실 경고에만 쓴다.
 /// 위험 등급 색은 의미가 있을 때(배지 점, 비율 막대)만 쓴다.
 class AppColors {
   AppColors._();
 
-  static const bg = Color(0xFFF3F4F2);
+  static const bg = Color(0xFFF2F4F7);
   static const surface = Color(0xFFFFFFFF);
-  static const text = Color(0xFF1B1D1F);
-  static const textSub = Color(0xFF51565C);
-  static const textMuted = Color(0xFF878C92);
-  static const line = Color(0x161B1D1F);
-  static const lineStrong = Color(0xFFCDD0CC);
-  static const fill = Color(0xFFECEDEA);
-  static const accent = Color(0xFF16785A);
-  static const accentSoft = Color(0xFFE4F1EA);
-  static const warn = Color(0xFFBF5A3F);
-  static const warnSoft = Color(0xFFF8EBE6);
+  static const text = Color(0xFF191F28);
+  static const textSub = Color(0xFF4E5968);
+  static const textMuted = Color(0xFF8B95A1);
+  static const line = Color(0x14191F28);
+  static const lineStrong = Color(0xFFCDD3DB);
+  static const fill = Color(0xFFE9EDF2);
+  static const accent = Color(0xFF1F5FD6);
+  static const accentSoft = Color(0xFFE6EFFD);
+  static const warn = Color(0xFFD63A3A);
+  static const warnSoft = Color(0xFFFDECEC);
+
+  /// 화면 바깥(웹·태블릿에서 휴대폰 너비 밖)
+  static const outside = Color(0xFFE2E7EE);
 
   static Color risk(int level) => switch (level) {
-        1 => const Color(0xFF16785A),
-        2 => const Color(0xFF3C7F8C),
-        3 => const Color(0xFFB08423),
-        4 => const Color(0xFFC46A2E),
-        _ => const Color(0xFFBF4A3F),
+        1 => const Color(0xFF1F5FD6),
+        2 => const Color(0xFF2E8FA8),
+        3 => const Color(0xFFC08A1E),
+        4 => const Color(0xFFE0702A),
+        _ => const Color(0xFFD63A3A),
       };
 }
 
@@ -119,7 +123,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.text,
         contentTextStyle: const TextStyle(color: Colors.white, fontSize: 15),
-        actionTextColor: const Color(0xFF8FD6B4),
+        actionTextColor: const Color(0xFF9CC2FF),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       bottomSheetTheme: const BottomSheetThemeData(

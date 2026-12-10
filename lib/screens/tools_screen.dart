@@ -35,7 +35,7 @@ class ToolsScreen extends StatelessWidget {
       ),
       _Tool(
         icon: Icons.family_restroom_outlined,
-        color: const Color(0xFF3C7F8C),
+        color: AppColors.risk(2),
         title: '가족에게 보내기',
         caption: say(context, '진단 결과와 관심 상품을 글로 정리해 복사해요',
             '내 결과를 글로 만들어 드려요. 복사해서 가족에게 보내세요'),

@@ -189,7 +189,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             children: [
               AppButton(
                 label: saved ? '관심 상품에서 빼기' : '관심 상품에 담기',
-                tone: saved ? ButtonTone.neutral : ButtonTone.primary,
+                tone: saved ? ButtonTone.danger : ButtonTone.primary,
                 onPressed: () => _toggleFavorite(favorites, saved),
               ),
             ],

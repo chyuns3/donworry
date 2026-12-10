@@ -63,7 +63,7 @@ class DonWorryApp extends StatelessWidget {
                     .copyWith(textScaler: TextScaler.linear(scale)),
                 // 웹·태블릿처럼 넓은 화면에서는 휴대폰 너비로 가운데에 보여 준다.
                 child: ColoredBox(
-                  color: const Color(0xFFE4E6E2),
+                  color: AppColors.outside,
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 480),
