@@ -113,8 +113,16 @@ async function main() {
     };
   }
 
-  const db = { meta, products: [...parking, ...savingsProducts, ...investments], favorites: [] };
-  writeFileSync(new URL('db.json', ROOT), `${JSON.stringify(db, null, 2)}\n`);
+  // 앱이 json-server에 쓴 진단 결과(/profiles)와 관심 상품(/favorites)은 그대로 둔다.
+  const dbUrl = new URL('db.json', ROOT);
+  const old = existsSync(dbUrl) ? JSON.parse(readFileSync(dbUrl, 'utf8')) : {};
+  const db = {
+    meta,
+    products: [...parking, ...savingsProducts, ...investments],
+    profiles: old.profiles ?? [],
+    favorites: old.favorites ?? [],
+  };
+  writeFileSync(dbUrl, `${JSON.stringify(db, null, 2)}\n`);
   console.log(
     `db.json: 예금·적금 ${savingsProducts.length}개 + 파킹통장 ${parking.length}개 + 투자 ${investments.length}개 (${meta.source}, ${meta.asOf} 기준)`,
   );

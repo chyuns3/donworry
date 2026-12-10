@@ -70,18 +70,18 @@
 - 범위 조정 기준: 12/16까지 화면 5개가 연결되지 않으면 확장은 시니어 모드 하나로 줄인다
 
 ## 6. 시스템 아키텍처 (12/10 채움 — 그림은 README 4장)
-- 그림: 화면 → ViewModel(ProfileProvider, ProductProvider, FavoriteProvider) → Repository(JsonServerProductRepository · MockProductRepository, LocalStore) → json-server(db.json: meta, products) / shared_preferences
+- 그림: 화면 → ViewModel(ProfileProvider, ProductProvider, FavoriteProvider) → Repository(JsonServerProductRepository · MockProductRepository, JsonServerUserDataRepository, LocalStore) → json-server(db.json: meta, products, profiles, favorites) / shared_preferences
 - 층마다 아는 것과 모르는 것
   - 화면: Provider만 안다. 서버 주소와 http를 모른다
   - ViewModel: Repository 인터페이스만 안다. json-server인지 예시 데이터인지 모른다 (서버가 끊기면 '예시 데이터로 보기'로 바꿔 끼움)
   - Repository: 주소와 JSON 모양만 안다. 추천 규칙을 모른다 (규칙은 lib/logic/recommender.dart, 단위 테스트로 판정)
-- 계획과 달라진 점: ProfileRepository · POST /profiles · POST /favorites 대신 진단 답과 관심 상품을 LocalStore(shared_preferences)로 휴대폰에 저장했다. json-server는 읽기(GET /meta, /products)만 한다 → 스타터 필수 요소 7번(json-server 쓰기)은 아직 못 채움, 결정 필요
+- 쓰기: JsonServerUserDataRepository가 진단 POST /profiles → 다시 진단 PATCH /profiles/:id, 관심 상품 POST /favorites · 빼기 DELETE /favorites/:id. 휴대폰(LocalStore)에 먼저 저장하고 서버는 뒤따른다 (서버가 꺼져도 앱은 동작, 실패만 알림)
 - 앱 밖(PC): tools/finlife가 금감원 finlife·한국은행 ECOS·은행연합회 공시를 받아 db.json을 만든다. 인증키는 .env에만 있고 앱에는 없다
 
 ## 7. 데이터 흐름 뷰 (12/10 채움)
 - 데이터 1 예금·적금 금리: finlife 응답(PC에서 npm run data) → 12개월 단리 조건·기본/최고 금리·한도·나이·첫 거래·판매 한정 정리, 금리 기록 쌓기, ECOS 시중 평균 붙이기 → db.json /products → JsonServerProductRepository → ProductProvider → Recommender(성향 필터, 추천 비율 순, 세후 금리 + 오름 보너스) → ③ 추천 목록 → ④ 상세(계산기, 금리가 높은 이유, 금리 변화 차트) → 관심 상품
-- 데이터 2 성향 프로필: ① 설문 Form → ProfileProvider.diagnose() → LocalStore(휴대폰) → ② 결과, ③ 목록 필터·순서, ④ 상세 이유, ⑤ 내 정보에서 함께 사용 (SSOT)
-- 데이터 3 관심 상품: ④ 상세 '관심 상품에 담기' → FavoriteProvider → LocalStore(휴대폰) → ⑤ 내 정보 목록 (AnimatedList)
+- 데이터 2 성향 프로필: ① 설문 Form → ProfileProvider.diagnose() → LocalStore(휴대폰) + POST /profiles(다시 진단은 PATCH) → ② 결과, ③ 목록 필터·순서, ④ 상세 이유, ⑤ 내 정보에서 함께 사용 (SSOT)
+- 데이터 3 관심 상품: ④ 상세 '관심 상품에 담기' → FavoriteProvider → LocalStore(휴대폰) + POST /favorites(빼면 DELETE) → ⑤ 내 정보 목록 (AnimatedList)
 - 데이터 4 파킹통장: 은행연합회 입출금자유예금 공시를 손으로 옮긴 tools/finlife/parking.json → db.json → 비상금이 석 달 치가 안 되는 사람에게만 맨 위에
 
 ## 8. 폰에서 · 사용자 리뷰 (완성 뒤)

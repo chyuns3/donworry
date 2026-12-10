@@ -49,13 +49,24 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   void _toggleFavorite(FavoriteProvider favorites, bool saved) {
-    favorites.toggle(widget.product);
+    final messenger = ScaffoldMessenger.of(context);
+    // 화면은 바로 바뀌고, json-server 쓰기(POST/DELETE /favorites)가 실패하면 알려 준다.
+    favorites.toggle(widget.product).then((ok) {
+      if (ok) return;
+      messenger.showSnackBar(SnackBar(
+        content: Text(saved
+            ? '서버에서는 빼지 못했어요. 휴대폰에서는 뺐어요'
+            : '서버에 저장하지 못했어요. 휴대폰에는 담았어요'),
+      ));
+    });
     HapticFeedback.mediumImpact();
-    ScaffoldMessenger.of(context)
+    messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text(saved ? '관심 상품에서 뺐어요' : '관심 상품에 담았어요'),
+          // 되돌리기 버튼이 있어도 몇 초 뒤 사라지게 (아래 버튼을 가리지 않도록)
+          persist: false,
           action: SnackBarAction(
             label: '되돌리기',
             onPressed: () => favorites.toggle(widget.product),

@@ -175,6 +175,8 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
       ..showSnackBar(
         SnackBar(
           content: const Text('관심 상품에서 뺐어요'),
+          // 되돌리기 버튼이 있어도 몇 초 뒤 사라지게 (아래 버튼을 가리지 않도록)
+          persist: false,
           action: SnackBarAction(
             label: '되돌리기',
             onPressed: () => _favorites.toggle(product),
@@ -389,8 +391,9 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
           ),
           const SizedBox(height: 8),
           const Text(
-            '진단 결과와 관심 상품은 이 휴대폰에만 저장해요.\n'
-            '돈워리는 정보 제공 목적이며 투자 권유가 아니에요.\n예시 데이터로 보여 드리고 있어요.',
+            '진단 결과(나이·설문 답)와 관심 상품은 이 휴대폰과 돈워리 상품 서버에 저장해요. '
+            '이름·연락처는 받지 않아요.\n'
+            '돈워리는 정보 제공 목적이며 투자 권유가 아니에요.',
             style: AppText.caption,
           ),
         ],

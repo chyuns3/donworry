@@ -36,11 +36,11 @@ GAI3008-01 응용모바일프로그래밍 기말 프로젝트 · 개인 과제
 | Form · 입력 검증 | `lib/screens/survey_screen.dart`, `lib/widgets/amount_sheet.dart` | 나이 19~120 숫자만, 답 없이 못 넘어감, 금액 1만 원~한도 |
 | FutureBuilder 4상태 | `lib/screens/recommend_screen.dart` | 로딩(회색 자리) · 오류(다시 불러오기 / 예시 데이터로 보기) · 빈 · 데이터 |
 | Provider (ChangeNotifier) | `lib/viewmodels/` `ProfileProvider` · `ProductProvider` · `FavoriteProvider` | 성향을 결과·추천·상세·내 정보가 함께 씀, 관심 상품을 상세와 내 정보가 함께 씀 |
-| json-server 0.17.4 | `db.json`, `package.json`(`npm run server`), `lib/data/json_server_repository.dart` | `GET /meta`, `GET /products` |
+| json-server 0.17.4 읽기·쓰기 | `db.json`, `package.json`(`npm run server`), `lib/data/json_server_repository.dart`, `lib/data/user_data_repository.dart` | 읽기 `GET /meta`·`/products` / 쓰기 진단 `POST /profiles`·다시 진단 `PATCH /profiles/:id`, 관심 상품 `POST`·`DELETE /favorites/:id` |
 | 애니메이션 + 동작 줄이기 | `lib/app/motion.dart`, `lib/widgets/product_card.dart`(Hero) | `MediaQuery.disableAnimations`가 켜지면 모든 움직임 0 |
 | 공공 데이터 (앱 밖에서) | `tools/finlife/` | 금감원 finlife(예금·적금·금융회사), 한국은행 ECOS(시중 평균 금리) → `db.json` |
 
-패키지: `provider`, `http`, `shared_preferences`(진단 답·관심 상품·보기 설정을 휴대폰에 저장)
+패키지: `provider`, `http`, `shared_preferences`(진단 답·관심 상품·보기 설정을 휴대폰에도 저장해 서버가 꺼져도 동작)
 
 ## 4. 설계와 구현
 
@@ -62,6 +62,7 @@ flowchart LR
     subgraph Repo["Repository (lib/data)"]
       J[JsonServerProductRepository]
       M[MockProductRepository]
+      U[JsonServerUserDataRepository]
       L[LocalStore]
     end
     S1 & S2 & S3 & S4 & S5 --> P
@@ -69,7 +70,9 @@ flowchart LR
     S4 & S5 --> F
     PR --> J & M
     P & F --> L
+    P & F --> U
     J -->|GET /meta, /products| DB[(json-server<br/>db.json)]
+    U -->|POST·PATCH /profiles<br/>POST·DELETE /favorites| DB
     L --> SP[(shared_preferences)]
 ```
 
@@ -84,7 +87,7 @@ flowchart LR
     B --> C["db.json<br/>→ json-server"]
     C --> D["보여 주기<br/>성향보다 위험한 상품 빼기<br/>추천 비율 큰 종류부터<br/>세후 금리 + 오름 보너스"]
     D --> E["가공<br/>세후 이자 계산기<br/>목표 금액 역산<br/>금리 차트"]
-    E --> F["쓰기·공유<br/>관심 상품 담기(휴대폰 저장)<br/>가족에게 보낼 글 복사"]
+    E --> F["쓰기·공유<br/>진단 POST·PATCH /profiles<br/>관심 상품 POST·DELETE /favorites<br/>가족에게 보낼 글 복사"]
 ```
 
 ### 화면 흐름
@@ -122,9 +125,20 @@ flowchart LR
 - ○: 같은 자리에 무엇을 보내는지 설명한 카드, 본문과 같은 글씨, **기본값 꺼짐**, 내 정보에서 한 번에 끄기.
 - 화면에 "다크패턴 예시"라고 표시하고, 버튼 하나로 두 버전을 바꿔 볼 수 있다. 실제로 연락처를 받거나 광고를 보내지 않는다.
 
+### json-server 쓰기 (POST · PATCH)
+
+| 관심 상품 담기 → `POST /favorites` | 다시 진단하기 → `PATCH /profiles/1` |
+|---|---|
+| <img src="docs/screenshots/05_server_post_favorites.png" width="320"> | <img src="docs/screenshots/05b_server_patch_profiles.png" width="320"> |
+
+- json-server 기록: `POST /profiles 201` → `POST /favorites 201` → `PATCH /profiles/1 200` (나이 25 → 26, 같은 id)
+- 휴대폰 저장이 먼저이고 서버 쓰기는 뒤따른다. 서버가 꺼져 있으면 앱은 그대로 쓰고 "서버에 저장하지 못했어요. 휴대폰에는 담았어요"라고 알린다.
+- 보내는 것: 나이·설문 점수·성향, 관심 상품 id·이름. 이름·연락처는 보내지 않는다.
+- `npm run data`로 db.json을 다시 만들어도 `/profiles`·`/favorites`는 지우지 않는다. 서버에서 지워진 프로필을 고치려 하면(404) 다시 POST한다.
+
 ### 테스트
 
-- `flutter test` 71개: 페르소나 3명 오추천 0건, 성향별 순위, 금리 상승 보너스 한도, 파킹통장 조건, 작은 화면(360px)+큰 글씨 전체 화면 넘침, 설문 이전·X 버튼 등
+- `flutter test` 81개: json-server 쓰기(POST→PATCH→DELETE, 404면 다시 POST, 서버가 꺼져도 휴대폰 저장, 빠르게 담았다 빼도 서버에 찌꺼기 없음), 페르소나 3명 오추천 0건, 성향별 순위, 금리 상승 보너스 한도, 파킹통장 조건, 작은 화면(360px)+큰 글씨 전체 화면 넘침, 설문 이전·X 버튼 등
 - `npm run test:data` 18개: finlife 변환(나이·한도·첫 거래·판매 한정 읽기), 로고, ECOS 변환
 
 ### 실기기 · 사용자 리뷰
@@ -134,7 +148,7 @@ flowchart LR
 
 ### 알려진 한계
 
-- json-server에서는 읽기만 한다. 진단 답과 관심 상품은 `shared_preferences`로 휴대폰에만 저장한다.
+- 서버 쓰기가 실패한 것은 다시 보내지 않는다 (다음 진단·담기 때부터 다시 맞춰짐). 여러 기기 사이 동기화는 하지 않는다.
 - 금감원은 상품별 지난 금리를 주지 않아서 금리 기록은 2026-12-10부터 쌓인다. 그 전 흐름은 한국은행 시중 평균으로만 보여 준다.
 - 파킹통장 공시는 API가 아니라서 `tools/finlife/parking.json`을 손으로 갱신해야 한다. 저축은행 파킹통장은 아직 없다.
 - 투자 상품(ETF·주식·코인)은 예시 데이터이고, '나쁜 해' 하락폭은 위험 등급별 어림값이다.

@@ -120,10 +120,18 @@ class _SurveyScreenState extends State<SurveyScreen> {
 
   void _finish() {
     final provider = context.read<ProfileProvider>();
+    final messenger = ScaffoldMessenger.of(context);
     provider.diagnose(
       age: int.parse(_ageController.text),
       scores: Map.of(_scores),
     );
+    // json-server 쓰기(POST/PATCH /profiles)가 실패하면 알려 준다. 휴대폰에는 이미 저장됨.
+    provider.serverSave?.then((ok) {
+      if (ok) return;
+      messenger.showSnackBar(const SnackBar(
+        content: Text('진단 결과를 서버에 저장하지 못했어요. 휴대폰에는 저장했어요'),
+      ));
+    });
     provider.setMarketingConsent(_consent);
     Navigator.of(context).pushReplacement(fadeRoute<void>(const ResultScreen()));
   }

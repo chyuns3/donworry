@@ -7,6 +7,7 @@ import 'app/theme.dart';
 import 'data/json_server_repository.dart';
 import 'data/local_store.dart';
 import 'data/product_repository.dart';
+import 'data/user_data_repository.dart';
 import 'screens/home_shell.dart';
 import 'screens/start_screen.dart';
 import 'viewmodels/favorite_provider.dart';
@@ -25,8 +26,14 @@ ProductRepository _defaultRepository() =>
         ? MockProductRepository()
         : JsonServerProductRepository();
 
+/// 진단 결과·관심 상품을 json-server에도 쓴다. 예시 데이터 모드면 보내지 않는다.
+UserDataRepository _defaultUserData() =>
+    const String.fromEnvironment('DATA') == 'mock'
+        ? const NoUserDataRepository()
+        : JsonServerUserDataRepository();
+
 class DonWorryApp extends StatelessWidget {
-  const DonWorryApp({super.key, this.repository, this.store});
+  const DonWorryApp({super.key, this.repository, this.store, this.userData});
 
   /// 테스트나 json-server 연결 때 바꿔 끼운다.
   final ProductRepository? repository;
@@ -34,12 +41,20 @@ class DonWorryApp extends StatelessWidget {
   /// 휴대폰 저장소. 테스트에서는 null이라 아무것도 저장하지 않는다.
   final LocalStore? store;
 
+  /// json-server 쓰기. 비워 두면 휴대폰 저장소가 있을 때만(실제 실행) 서버에 쓴다 (테스트는 안 씀).
+  final UserDataRepository? userData;
+
+  UserDataRepository get _userData =>
+      userData ?? (store == null ? const NoUserDataRepository() : _defaultUserData());
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => ProfileProvider(store: store)),
-        ChangeNotifierProvider(create: (_) => FavoriteProvider(store: store)),
+        ChangeNotifierProvider(
+            create: (_) => ProfileProvider(store: store, remote: _userData)),
+        ChangeNotifierProvider(
+            create: (_) => FavoriteProvider(store: store, remote: _userData)),
         ChangeNotifierProvider(
           create: (context) {
             final products = ProductProvider(repository ?? _defaultRepository());

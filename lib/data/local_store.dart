@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 휴대폰 안에만 저장한다 (서버로 보내지 않음).
-/// 앱을 껐다 켜도 진단 결과·관심 상품·보기 설정이 남게 한다.
+/// 휴대폰에 저장한다. 앱을 껐다 켜도 진단 결과·관심 상품·보기 설정이 남게 한다.
+/// 진단 결과와 관심 상품은 json-server에도 따라 쓰고(UserDataRepository), 서버가 준 id만 여기 기억한다.
 class LocalStore {
   LocalStore(this._prefs);
 
@@ -15,6 +15,8 @@ class LocalStore {
   static const _profile = 'profile';
   static const _settings = 'settings';
   static const _favorites = 'favorites';
+  static const _profileServerId = 'profileServerId';
+  static const _favoriteServerIds = 'favoriteServerIds';
 
   /// 진단에 쓴 나이와 설문 점수. 성향은 이 값으로 다시 계산한다 (규칙이 바뀌어도 맞게).
   ({int age, Map<String, int> scores})? readProfile() {
@@ -52,10 +54,33 @@ class LocalStore {
   Future<void> writeFavoriteIds(List<String> ids) =>
       _prefs.setStringList(_favorites, ids);
 
+  /// json-server /profiles에서 받은 id (처음 진단 전에는 null)
+  int? readProfileServerId() => _prefs.getInt(_profileServerId);
+
+  Future<void> writeProfileServerId(int? id) => id == null
+      ? _prefs.remove(_profileServerId)
+      : _prefs.setInt(_profileServerId, id);
+
+  /// 상품 id → json-server /favorites id
+  Map<String, int> readFavoriteServerIds() {
+    final raw = _prefs.getString(_favoriteServerIds);
+    if (raw == null) return {};
+    try {
+      return (jsonDecode(raw) as Map<String, dynamic>).cast<String, int>();
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> writeFavoriteServerIds(Map<String, int> ids) =>
+      _prefs.setString(_favoriteServerIds, jsonEncode(ids));
+
   /// 내 정보의 '처음부터 다시 하기'
   Future<void> clear() async {
     await _prefs.remove(_profile);
     await _prefs.remove(_settings);
     await _prefs.remove(_favorites);
+    await _prefs.remove(_profileServerId);
+    await _prefs.remove(_favoriteServerIds);
   }
 }
