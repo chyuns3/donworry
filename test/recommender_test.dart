@@ -236,6 +236,29 @@ void main() {
       expect(Recommender.reason(a.first, noEmergency), contains('파킹통장을 먼저 권해요'));
     });
 
+    test('파킹통장은 기본 금리 순으로 3개까지만', () {
+      final noEmergency = diagnose(25, {
+        'purpose': 1, 'period': 1, 'loss': 1, 'experience': 1, 'emergency': 0, 'share': 1,
+      });
+      Product pk(String id, double base, double max) => Product(
+            id: id,
+            name: id,
+            provider: '가',
+            kind: ProductKind.parking,
+            risk: 1,
+            rate: max,
+            baseRate: base,
+            summary: '',
+          );
+      final list = Recommender.recommend([
+        pk('a', 1.0, 7.0), // 최고 금리는 높지만 기본은 낮음
+        pk('b', 2.5, 2.5),
+        pk('c', 1.8, 2.7),
+        pk('d', 1.5, 3.0),
+      ], noEmergency);
+      expect(list.map((p) => p.id), ['b', 'c', 'd']);
+    });
+
     test('파킹통장 금리가 높은 이유: 한도까지만, 금리 수시 변경', () {
       final p1 = mockProducts.firstWhere((p) => p.id == 'p1');
       expect(Recommender.highRateShort(p1), '금리가 높은 이유: 500만 원까지만 · 금리 수시 변경');

@@ -49,7 +49,7 @@ void main() {
   final invest = mockProducts.where((p) => !p.kind.isSaving).map(toJson).toList();
   File('tools/finlife/sample_savings.json').writeAsStringSync('${encoder.convert(saving)}\n');
   File('tools/finlife/investments.json').writeAsStringSync('${encoder.convert(invest)}\n');
-  // 파킹통장은 금감원 API가 없어 예시 (npm run data가 실제 예금·적금과 함께 db.json에 넣는다)
-  File('tools/finlife/parking.json').writeAsStringSync('${encoder.convert(parking)}\n');
+  // 파킹통장은 tools/finlife/parking.json(은행연합회 공시를 옮긴 실제 자료)을 쓰므로 내보내지 않는다.
+  stdout.writeln('파킹통장 예시 ${parking.length}개는 앱 안의 예시 데이터에만 있어요');
   stdout.writeln('예금·적금 ${saving.length}개, 투자 상품 ${invest.length}개를 내보냈어요');
 }

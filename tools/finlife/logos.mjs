@@ -46,6 +46,10 @@ export const SYMBOLS = {
   '0013350': 'welcome', // 웰컴저축은행
   '0010370': 'kyobo-sbi', // 교보SBI저축은행 → SBI저축은행 심볼
   '0010349': 'db', // DB저축은행
+  '0010019': 'knj', // 광주은행 (JB금융)
+  '0010030': 'kdb', // 한국산업은행
+  '0014674': 'kbank', // 케이뱅크
+  '0017801': 'toss', // 토스뱅크
 };
 // finlife homp_url이 인터넷뱅킹 주소라 아이콘이 없는 곳은 대표 홈페이지로
 const HOMEPAGE_OVERRIDES = { '0013175': 'https://www.nonghyup.com' };

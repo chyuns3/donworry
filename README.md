@@ -58,6 +58,8 @@ npm run test:data              # finlife 변환 테스트
 4. 시중 평균 금리(차트의 회색 점선): [한국은행 ECOS 오픈 API](https://ecos.bok.or.kr/api/) 인증키(무료)를 `.env`의 `ECOS_API_KEY=`에 넣으면
    `npm run data`가 최근 24개월 평균(은행 정기예금 1~2년, 은행 정기적금, 저축은행 정기예금 1년)을 `tools/finlife/market.json`에 받아 붙인다.
    키가 없으면 저장해 둔 market.json을 쓴다. 평균만 다시: `npm run market`
+   파킹통장(입출금통장)은 금감원 API가 없어서, [은행연합회 입출금자유예금 비교공시](https://portal.kfb.or.kr/compare/free_deposit.php)를
+   옮겨 적은 `tools/finlife/parking.json`(기준일은 파일 안)을 쓴다. 갱신은 손으로 한다.
 5. `npm run server`를 다시 켜면 앱에 "자료: 금융감독원 금융상품통합비교공시, ○○ 기준"이 나온다
 
 키 없이 예시로 되돌리기: `npm run data:sample`

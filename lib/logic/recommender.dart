@@ -167,7 +167,8 @@ class Recommender {
     list.sort((a, b) {
       final aParking = a.kind == ProductKind.parking;
       if (aParking != (b.kind == ProductKind.parking)) return aParking ? -1 : 1;
-      if (aParking) return afterTaxRate(b, profile).compareTo(afterTaxRate(a, profile));
+      // 비상금은 확실히 받는 금리가 중요해서 기본 금리 순
+      if (aParking) return (b.baseRate ?? b.rate).compareTo(a.baseRate ?? a.rate);
       final byShare = share(b, profile.type).compareTo(share(a, profile.type));
       if (byShare != 0) return byShare;
       if (a.kind.isSaving != b.kind.isSaving) return a.kind.isSaving ? -1 : 1;
@@ -177,8 +178,13 @@ class Recommender {
       final byRisk = a.risk.compareTo(b.risk);
       return byRisk != 0 ? byRisk : b.rate.compareTo(a.rate);
     });
+    // 파킹통장은 3개까지만 (비상금 통장은 하나면 충분해서 목록을 길게 하지 않는다)
+    var parking = 0;
+    list.removeWhere((p) => p.kind == ProductKind.parking && ++parking > maxParking);
     return list;
   }
+
+  static const maxParking = 3;
 
   /// 단리 기준. 적금은 매달 같은 금액을 넣는다고 본다.
   static Interest interest(Product p, int amount, Profile? profile) {
@@ -352,7 +358,7 @@ class Recommender {
   /// 시중 평균보다 1%p 넘게 높을 때. 이런 상품은 카드에 이유를 한 줄 붙인다.
   static bool looksHigh(Product p) {
     if (!p.kind.isSaving) return false;
-    if (p.kind == ProductKind.parking) return p.rateUpTo != null;
+    if (p.kind == ProductKind.parking) return p.rateUpTo != null || p.bonusRate >= 1;
     final avg = p.market?.points.isNotEmpty == true ? p.market!.points.last.rate : null;
     return p.bonusRate >= 1 ||
         p.saleLimits.isNotEmpty ||
@@ -364,6 +370,10 @@ class Recommender {
     if (!p.kind.isSaving) return const [];
     if (p.kind == ProductKind.parking) {
       return [
+        if (p.bonusRate > 0)
+          easy
+              ? '조건을 다 채워야 1년에 최대 ${pct(p.rate)}%예요. 조건 없이는 ${pct(p.baseRate!)}%예요'
+              : '우대 조건을 모두 채워야 최대 연 ${pct(p.rate)}%예요. 기본은 연 ${pct(p.baseRate!)}%예요',
         if (p.rateUpTo != null)
           easy
               ? '${manWon(p.rateUpTo!)}까지만 1년에 ${pct(p.rate)}%예요. 넘는 돈은 이자가 적어요'
@@ -416,7 +426,12 @@ class Recommender {
   static String? highRateShort(Product p, {bool easy = false}) {
     if (!looksHigh(p)) return null;
     if (p.kind == ProductKind.parking) {
-      return '${easy ? '이자가 높은 까닭' : '금리가 높은 이유'}: ${manWon(p.rateUpTo!)}까지만 · ${easy ? '이자는 바뀔 수 있어요' : '금리 수시 변경'}';
+      final parts = [
+        if (p.bonusRate > 0) easy ? '조건 채워야 +${pct(p.bonusRate)}%' : '우대 +${pct(p.bonusRate)}%p 포함',
+        if (p.rateUpTo != null) '${manWon(p.rateUpTo!)}까지만',
+        easy ? '이자는 바뀔 수 있어요' : '금리 수시 변경',
+      ];
+      return '${easy ? '이자가 높은 까닭' : '금리가 높은 이유'}: ${parts.join(' · ')}';
     }
     final parts = <String>[
       if (p.bonusRate > 0) easy ? '조건 채워야 +${pct(p.bonusRate)}%' : '우대 +${pct(p.bonusRate)}%p 포함',

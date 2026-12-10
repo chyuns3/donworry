@@ -214,7 +214,8 @@ class _ProductList extends StatelessWidget {
           isSample
               ? '예시 데이터예요. 금융감독원 자료를 연결하면 실제 금리로 바뀌어요.\n정보 제공 목적이며 투자 권유가 아니에요.'
               : '자료: ${source.isEmpty ? '금융감독원 금융상품통합비교공시' : source}, ${dotDate(asOf)} 기준.\n'
-                  '예금·적금 금리는 우대 조건을 모두 채웠을 때의 최고 금리예요. ${parking.isEmpty ? '' : '파킹통장과 '}투자 상품은 예시예요.\n'
+                  '예금·적금 금리는 우대 조건을 모두 채웠을 때의 최고 금리예요. ${parking.any((p) => p.isExample) ? '파킹통장과 ' : ''}투자 상품은 예시예요.\n'
+                  '${parking.isNotEmpty && !parking.any((p) => p.isExample) ? '파킹통장: 은행연합회 입출금자유예금 비교공시.\n' : ''}'
                   '정보 제공 목적이며 투자 권유가 아니에요.',
           style: AppText.caption,
         ),
