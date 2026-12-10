@@ -126,6 +126,29 @@ class _ProductList extends StatelessWidget {
       );
     }
 
+    final savingsFirst = products.isEmpty || products.first.kind.isSaving;
+
+    List<Widget> savingsSection() => [
+          if (savings.isNotEmpty) ...[
+            _SectionTitle(
+              title: '안전하게 모으기',
+              caption: say(context, '원금이 보장돼요', '넣은 돈이 줄지 않아요'),
+            ),
+            for (var i = 0; i < savings.length; i++)
+              card(savings[i], best: i == 0),
+          ],
+        ];
+
+    List<Widget> investSection() => [
+          if (invests.isNotEmpty) ...[
+            _SectionTitle(
+              title: say(context, '조금 더 불리기', '조금 더 늘려 보기'),
+              caption: say(context, '원금을 잃을 수 있어요', '넣은 돈보다 줄 수 있어요'),
+            ),
+            for (final p in invests) card(p),
+          ],
+        ];
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
       children: [
@@ -152,7 +175,8 @@ class _ProductList extends StatelessWidget {
             const SizedBox(width: 4),
             Flexible(
               child: Text(
-                '${dotDate(asOf)} 기준${isSample ? ' · 예시 금리' : ''}',
+                '${dotDate(asOf)} 기준${isSample ? ' · 예시 금리' : ''}'
+                ' · ${say(context, '추천 비율이 큰 것부터', '나에게 맞는 것부터')}',
                 style: AppText.caption,
               ),
             ),
@@ -161,20 +185,15 @@ class _ProductList extends StatelessWidget {
         const SizedBox(height: 20),
         FadeSlideIn(child: MoneyStepsCard(profile: profile)),
         const SizedBox(height: 28),
-        if (savings.isNotEmpty) ...[
-          _SectionTitle(
-            title: '안전하게 모으기',
-            caption: say(context, '원금이 보장돼요', '넣은 돈이 줄지 않아요'),
-          ),
-          for (var i = 0; i < savings.length; i++) card(savings[i], best: i == 0),
-        ],
-        if (invests.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          _SectionTitle(
-            title: say(context, '조금 더 불리기', '조금 더 늘려 보기'),
-            caption: say(context, '원금을 잃을 수 있어요', '넣은 돈보다 줄 수 있어요'),
-          ),
-          for (final p in invests) card(p),
+        // 성향의 추천 비율이 큰 쪽 묶음을 먼저 (Recommender.recommend 순서를 따른다)
+        if (savingsFirst) ...[
+          ...savingsSection(),
+          if (invests.isNotEmpty) const SizedBox(height: 16),
+          ...investSection(),
+        ] else ...[
+          ...investSection(),
+          if (savings.isNotEmpty) const SizedBox(height: 16),
+          ...savingsSection(),
         ],
         const SizedBox(height: 12),
         Text(

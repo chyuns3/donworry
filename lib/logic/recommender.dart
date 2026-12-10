@@ -99,13 +99,27 @@ class Recommender {
     return isTaxFree(p, profile) ? p.rate : p.rate * (1 - taxRate);
   }
 
+  /// 성향의 추천 비율에서 이 상품의 위험 등급(= 상품 종류)이 차지하는 몫(%). 없으면 0.
+  /// 예) 적극투자형: 지수 ETF 40, 예금·적금 30, 주식 20, 채권형 10
+  static int share(Product p, RiskType type) {
+    for (final (_, percent, risk) in type.allocation) {
+      if (risk == p.risk) return percent;
+    }
+    return 0;
+  }
+
   /// 성향보다 위험한 상품과 가입할 수 없는 상품을 빼고,
-  /// 예금·적금(세후 금리 높은 순) → 투자 상품(위험 낮은 순) 순서로 정렬한다.
+  /// 성향의 추천 비율이 큰 종류부터 보여 준다. 그래서 성향마다 순위가 달라진다.
+  /// - 안정형·안정추구형·위험중립형: 예금·적금이 먼저
+  /// - 적극투자형·공격투자형: 지수 ETF가 예금·적금보다 먼저
+  /// 같은 종류 안에서는 예금·적금은 세후 금리 높은 순, 투자 상품은 위험 낮은 순.
   static List<Product> recommend(List<Product> all, Profile profile) {
     final list = all
         .where((p) => p.risk <= profile.type.level && canJoin(p, profile.age))
         .toList();
     list.sort((a, b) {
+      final byShare = share(b, profile.type).compareTo(share(a, profile.type));
+      if (byShare != 0) return byShare;
       if (a.kind.isSaving != b.kind.isSaving) return a.kind.isSaving ? -1 : 1;
       if (a.kind.isSaving) {
         return afterTaxRate(b, profile).compareTo(afterTaxRate(a, profile));

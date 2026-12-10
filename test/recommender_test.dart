@@ -84,6 +84,30 @@ void main() {
       expect(senior.any((p) => p.maxAge != null && p.maxAge! < 70), isFalse);
     });
 
+    test('성향마다 순위가 다르다: 추천 비율이 큰 종류부터', () {
+      final neutral = Profile(age: 30, type: RiskType.neutral);
+      final active = Profile(age: 30, type: RiskType.active);
+      final aggressive = Profile(age: 30, type: RiskType.aggressive);
+      final n = Recommender.recommend(mockProducts, neutral);
+      final a = Recommender.recommend(mockProducts, active);
+      final g = Recommender.recommend(mockProducts, aggressive);
+
+      // 위험중립형(예금·적금 50%)은 예금·적금이 1위, 적극(ETF 40%)·공격(ETF 40%)은 ETF가 1위
+      expect(n.first.kind.isSaving, isTrue);
+      expect(a.first.kind, ProductKind.etf);
+      expect(g.first.kind, ProductKind.etf);
+      expect(n.map((p) => p.id), isNot(orderedEquals(a.map((p) => p.id))));
+
+      // 위험중립형: ETF(30%)가 채권형(20%)보다 먼저
+      int at(List<Product> l, ProductKind k) => l.indexWhere((p) => p.kind == k);
+      expect(at(n, ProductKind.etf), lessThan(at(n, ProductKind.bond)));
+      // 적극투자형: 주식(20%)이 채권형(10%)보다 먼저
+      expect(at(a, ProductKind.stock), lessThan(at(a, ProductKind.bond)));
+      // 공격투자형: 예금·적금(20%)이 코인(10%)보다 먼저
+      expect(g.indexWhere((p) => p.kind.isSaving),
+          lessThan(at(g, ProductKind.crypto)));
+    });
+
     test('예금·적금은 세후 금리가 높은 순서다', () {
       final list = Recommender.recommend(mockProducts, youngStable);
       for (var i = 1; i < list.length; i++) {
