@@ -2,6 +2,7 @@ import '../app/format.dart';
 import '../models/product.dart';
 import '../models/profile.dart';
 import '../models/risk.dart';
+import 'money_steps.dart';
 
 class Diagnosis {
   const Diagnosis(this.type, this.notes);
@@ -132,7 +133,7 @@ class Recommender {
   /// '가장 유리해요'는 순위가 아니라 세후 금리가 가장 높은 상품에만 붙인다.
   static Product? bestSaving(List<Product> list, Profile? profile) {
     Product? best;
-    for (final p in list.where((p) => p.kind.isSaving)) {
+    for (final p in list.where((p) => p.kind.isSaving && p.kind != ProductKind.parking)) {
       if (best == null || afterTaxRate(p, profile) > afterTaxRate(best, profile)) {
         best = p;
       }
@@ -155,11 +156,18 @@ class Recommender {
   /// - 적극투자형·공격투자형: 지수 ETF가 예금·적금보다 먼저
   /// 같은 종류 안에서는 예금·적금은 세후 금리 높은 순(최근 금리가 오르면 최대 0.3%p만큼 앞으로),
   /// 투자 상품은 위험 낮은 순.
+  /// 파킹통장은 비상금이 석 달 치가 안 되는 사람(돈 모으는 순서 1단계)에게만, 맨 앞에 보여 준다.
   static List<Product> recommend(List<Product> all, Profile profile) {
+    // 비상금 답이 없으면(진단 전 등) 권하지 않는다
+    final needsEmergency = profile.emergency != null && MoneySteps.current(profile) == 0;
     final list = all
         .where((p) => p.risk <= profile.type.level && canJoin(p, profile.age))
+        .where((p) => p.kind != ProductKind.parking || needsEmergency)
         .toList();
     list.sort((a, b) {
+      final aParking = a.kind == ProductKind.parking;
+      if (aParking != (b.kind == ProductKind.parking)) return aParking ? -1 : 1;
+      if (aParking) return afterTaxRate(b, profile).compareTo(afterTaxRate(a, profile));
       final byShare = share(b, profile.type).compareTo(share(a, profile.type));
       if (byShare != 0) return byShare;
       if (a.kind.isSaving != b.kind.isSaving) return a.kind.isSaving ? -1 : 1;
@@ -318,6 +326,12 @@ class Recommender {
 
   static String reason(Product p, Profile profile,
       {bool best = false, bool easy = false}) {
+    if (p.kind == ProductKind.parking) {
+      final rate = pct(afterTaxRate(p, profile));
+      return easy
+          ? '비상금은 급할 때 바로 꺼낼 수 있어야 해요. 이 통장은 언제든 넣고 빼고, 하루만 넣어 둬도 이자가 붙어요. 세금 떼면 1년에 $rate%예요.'
+          : '비상금이 아직 석 달 치가 안 돼요. 비상금은 언제든 꺼낼 수 있어야 해서, 하루만 맡겨도 이자가 붙는 파킹통장을 먼저 권해요. 세후 연 $rate%예요';
+    }
     final rise = riseNote(p, easy: easy);
     if (easy) return '${_easyReason(p, profile, best: best)}$rise';
     final bestText = best ? '. 비교한 상품 중 가장 유리해요' : '';
@@ -338,6 +352,7 @@ class Recommender {
   /// 시중 평균보다 1%p 넘게 높을 때. 이런 상품은 카드에 이유를 한 줄 붙인다.
   static bool looksHigh(Product p) {
     if (!p.kind.isSaving) return false;
+    if (p.kind == ProductKind.parking) return p.rateUpTo != null;
     final avg = p.market?.points.isNotEmpty == true ? p.market!.points.last.rate : null;
     return p.bonusRate >= 1 ||
         p.saleLimits.isNotEmpty ||
@@ -347,6 +362,18 @@ class Recommender {
   /// 금리가 높은 이유 (제한·조건). 상세 화면에 모두, 카드에는 짧게.
   static List<String> highRateReasons(Product p, Profile? profile, {bool easy = false}) {
     if (!p.kind.isSaving) return const [];
+    if (p.kind == ProductKind.parking) {
+      return [
+        if (p.rateUpTo != null)
+          easy
+              ? '${manWon(p.rateUpTo!)}까지만 1년에 ${pct(p.rate)}%예요. 넘는 돈은 이자가 적어요'
+              : '${manWon(p.rateUpTo!)}까지만 연 ${pct(p.rate)}%예요. 넘는 돈은 금리가 낮아요',
+        easy
+            ? '이자는 은행이 언제든 바꿀 수 있어요'
+            : '금리는 은행이 언제든 바꿀 수 있어요 (정해진 기간이 없어서)',
+        easy ? '예금보다 이자가 적은 대신 언제든 꺼낼 수 있어요' : '예금보다 금리가 낮은 대신 언제든 꺼낼 수 있어요',
+      ];
+    }
     final out = <String>[];
     if (p.bonusRate > 0) {
       out.add(easy
@@ -388,6 +415,9 @@ class Recommender {
   /// 카드에 붙이는 짧은 한 줄: '높은 이유: 한 달 30만 원 · 우대 +11%p · 판매 한정'
   static String? highRateShort(Product p, {bool easy = false}) {
     if (!looksHigh(p)) return null;
+    if (p.kind == ProductKind.parking) {
+      return '${easy ? '이자가 높은 까닭' : '금리가 높은 이유'}: ${manWon(p.rateUpTo!)}까지만 · ${easy ? '이자는 바뀔 수 있어요' : '금리 수시 변경'}';
+    }
     final parts = <String>[
       if (p.bonusRate > 0) easy ? '조건 채워야 +${pct(p.bonusRate)}%' : '우대 +${pct(p.bonusRate)}%p 포함',
       if (p.kind == ProductKind.savings && p.maxMonthly != null) '한 달 ${manWon(p.maxMonthly!)}까지',

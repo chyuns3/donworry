@@ -6,6 +6,45 @@
   },
   "products": [
     {
+      "id": "p1",
+      "name": "언제나 파킹통장",
+      "provider": "새솔저축은행",
+      "kind": "parking",
+      "risk": 1,
+      "rate": 3,
+      "summary": "언제든 넣고 빼고, 하루만 맡겨도 이자가 붙어요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": false,
+      "maxMonthly": null,
+      "conditions": [
+        "500만 원을 넘는 돈은 연 1.0%예요",
+        "금리는 은행이 언제든 바꿀 수 있어요"
+      ],
+      "rateUpTo": 5000000,
+      "example": true
+    },
+    {
+      "id": "p2",
+      "name": "하루 이자 통장",
+      "provider": "한빛은행",
+      "kind": "parking",
+      "risk": 1,
+      "rate": 2,
+      "summary": "금액 한도 없이 하루만 맡겨도 이자가 붙어요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": false,
+      "maxMonthly": null,
+      "conditions": [
+        "월급 통장과 따로 두면 비상금이 섞이지 않아요",
+        "금리는 은행이 언제든 바꿀 수 있어요"
+      ],
+      "example": true
+    },
+    {
       "id": "d-0010017-01030500560002",
       "name": "더(The) 특판 정기예금",
       "provider": "부산은행",

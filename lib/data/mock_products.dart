@@ -44,6 +44,29 @@ const _exampleSavingsMarket = MarketRate(
 
 const mockProducts = <Product>[
   Product(
+    id: 'p1',
+    name: '언제나 파킹통장',
+    provider: '새솔저축은행',
+    kind: ProductKind.parking,
+    risk: 1,
+    rate: 3.0,
+    rateUpTo: 5000000,
+    isExample: true,
+    summary: '언제든 넣고 빼고, 하루만 맡겨도 이자가 붙어요',
+    conditions: ['500만 원을 넘는 돈은 연 1.0%예요', '금리는 은행이 언제든 바꿀 수 있어요'],
+  ),
+  Product(
+    id: 'p2',
+    name: '하루 이자 통장',
+    provider: '한빛은행',
+    kind: ProductKind.parking,
+    risk: 1,
+    rate: 2.0,
+    isExample: true,
+    summary: '금액 한도 없이 하루만 맡겨도 이자가 붙어요',
+    conditions: ['월급 통장과 따로 두면 비상금이 섞이지 않아요', '금리는 은행이 언제든 바꿀 수 있어요'],
+  ),
+  Product(
     id: 'd1',
     name: '든든 정기예금',
     provider: '한빛은행',

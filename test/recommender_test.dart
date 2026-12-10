@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// docs/goal.md 성공 기준: 페르소나 3명에게 성향보다 위험한 상품이 추천되는 경우 0건
 Profile diagnose(int age, Map<String, int> scores) {
   final d = Recommender.diagnose(age: age, scores: scores);
-  return Profile(age: age, type: d.type, notes: d.notes);
+  return Profile(age: age, type: d.type, notes: d.notes, scores: scores);
 }
 
 void main() {
@@ -109,7 +109,9 @@ void main() {
     });
 
     test('예금·적금은 세후 금리 + 금리 상승 보너스가 높은 순서다', () {
-      final list = Recommender.recommend(mockProducts, youngStable);
+      final list = Recommender.recommend(mockProducts, youngStable)
+          .where((p) => p.kind != ProductKind.parking)
+          .toList();
       for (var i = 1; i < list.length; i++) {
         expect(
           Recommender.rankScore(list[i - 1], youngStable) >=
@@ -215,6 +217,30 @@ void main() {
       expect(Recommender.highRateReasons(p, youngStable).join(),
           contains('12개월 이자는 세후 247,455원'));
       expect(Recommender.highRateShort(p), contains('판매 한정'));
+    });
+
+    test('비상금이 석 달 치가 안 되면 파킹통장을 맨 앞에, 있으면 빼고', () {
+      final noEmergency = diagnose(25, {
+        'purpose': 1, 'period': 1, 'loss': 1, 'experience': 1, 'emergency': 0, 'share': 1,
+      });
+      final hasEmergency = diagnose(25, {
+        'purpose': 1, 'period': 1, 'loss': 1, 'experience': 1, 'emergency': 2, 'share': 1,
+      });
+      final a = Recommender.recommend(mockProducts, noEmergency);
+      final b = Recommender.recommend(mockProducts, hasEmergency);
+      expect(a.first.kind, ProductKind.parking);
+      expect(a.take(2).every((p) => p.kind == ProductKind.parking), isTrue);
+      expect(b.any((p) => p.kind == ProductKind.parking), isFalse);
+      // '가장 유리해요'는 파킹통장이 아닌 예금·적금 중에서
+      expect(Recommender.bestSaving(a, noEmergency)!.kind, isNot(ProductKind.parking));
+      expect(Recommender.reason(a.first, noEmergency), contains('파킹통장을 먼저 권해요'));
+    });
+
+    test('파킹통장 금리가 높은 이유: 한도까지만, 금리 수시 변경', () {
+      final p1 = mockProducts.firstWhere((p) => p.id == 'p1');
+      expect(Recommender.highRateShort(p1), '금리가 높은 이유: 500만 원까지만 · 금리 수시 변경');
+      expect(Recommender.highRateReasons(p1, youngStable).first,
+          '500만 원까지만 연 3%예요. 넘는 돈은 금리가 낮아요');
     });
 
     test('최대·기본·우대 금리', () {

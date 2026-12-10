@@ -1,5 +1,6 @@
 enum ProductKind {
   deposit('예금', '예금 · 한 번에 맡기기'),
+  parking('파킹통장', '파킹통장 · 언제든 넣고 빼기'),
   savings('적금', '적금 · 매달 모으기'),
   bond('채권형', '나라에 빌려주는 투자'),
   etf('ETF', '여러 회사에 나눠 투자'),
@@ -13,8 +14,8 @@ enum ProductKind {
   /// 쉬운 말로 보기에서 쓰는 이름
   final String easyLabel;
 
-  /// 원금이 보장되는 예금·적금인가
-  bool get isSaving => this == deposit || this == savings;
+  /// 원금이 보장되는 예금·적금·파킹통장인가 (예금자보호, 이자에 세금)
+  bool get isSaving => this == deposit || this == savings || this == parking;
 }
 
 /// 어느 날의 금리 기록 (연 %, 세전 최고 금리). 날짜는 'YYYY-MM-DD'.
@@ -72,6 +73,8 @@ class Product {
     this.onePerPerson = false,
     this.firstCustomerOnly = false,
     this.firstCustomerBonus = false,
+    this.rateUpTo,
+    this.isExample = false,
   });
 
   final String id;
@@ -132,6 +135,12 @@ class Product {
   /// 처음 거래하면 우대금리를 준다
   final bool firstCustomerBonus;
 
+  /// 파킹통장: 이 금액까지만 이 금리 (넘는 돈은 금리가 낮다). 없으면 한도 없음
+  final int? rateUpTo;
+
+  /// 실제 자료가 아닌 예시 상품 (파킹통장·투자 상품은 금감원 API가 없어 예시)
+  final bool isExample;
+
   /// 예금자보호: 은행·저축은행 예금과 적금은 한 곳에 1억 원까지 (2025년 9월부터).
   /// 채권·ETF·주식·코인은 보호하지 않는다.
   bool get depositProtected => kind.isSaving;
@@ -164,6 +173,8 @@ class Product {
         onePerPerson: json['onePerPerson'] as bool? ?? false,
         firstCustomerOnly: json['firstCustomerOnly'] as bool? ?? false,
         firstCustomerBonus: json['firstCustomerBonus'] as bool? ?? false,
+        rateUpTo: json['rateUpTo'] as int?,
+        isExample: json['example'] as bool? ?? false,
         market: json['market'] == null
             ? null
             : MarketRate.fromJson(json['market'] as Map<String, dynamic>),

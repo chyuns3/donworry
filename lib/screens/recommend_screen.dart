@@ -106,7 +106,10 @@ class _ProductList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final savings = products.where((p) => p.kind.isSaving).toList();
+    final parking = products.where((p) => p.kind == ProductKind.parking).toList();
+    final savings = products
+        .where((p) => p.kind.isSaving && p.kind != ProductKind.parking)
+        .toList();
     final invests = products.where((p) => !p.kind.isSaving).toList();
     var order = 0;
 
@@ -128,7 +131,8 @@ class _ProductList extends StatelessWidget {
 
     // 순위(금리 상승 보너스 포함)와 상관없이 세후 금리가 가장 높은 상품에만 '가장 유리해요'
     final best = Recommender.bestSaving(products, profile);
-    final savingsFirst = products.isEmpty || products.first.kind.isSaving;
+    final rest = products.where((p) => p.kind != ProductKind.parking);
+    final savingsFirst = rest.isEmpty || rest.first.kind.isSaving;
 
     List<Widget> savingsSection() => [
           if (savings.isNotEmpty) ...[
@@ -186,6 +190,15 @@ class _ProductList extends StatelessWidget {
         const SizedBox(height: 20),
         FadeSlideIn(child: MoneyStepsCard(profile: profile)),
         const SizedBox(height: 28),
+        // 비상금이 아직 없으면 파킹통장을 맨 위에 (돈 모으는 순서 1단계)
+        if (parking.isNotEmpty) ...[
+          _SectionTitle(
+            title: say(context, '비상금은 파킹통장에', '급할 때 쓸 돈은 여기에'),
+            caption: say(context, '언제든 꺼낼 수 있어요', '언제든 바로 꺼내요'),
+          ),
+          for (final p in parking) card(p),
+          const SizedBox(height: 16),
+        ],
         // 성향의 추천 비율이 큰 쪽 묶음을 먼저 (Recommender.recommend 순서를 따른다)
         if (savingsFirst) ...[
           ...savingsSection(),
@@ -201,7 +214,7 @@ class _ProductList extends StatelessWidget {
           isSample
               ? '예시 데이터예요. 금융감독원 자료를 연결하면 실제 금리로 바뀌어요.\n정보 제공 목적이며 투자 권유가 아니에요.'
               : '자료: ${source.isEmpty ? '금융감독원 금융상품통합비교공시' : source}, ${dotDate(asOf)} 기준.\n'
-                  '예금·적금 금리는 우대 조건을 모두 채웠을 때의 최고 금리예요. 투자 상품은 예시예요.\n'
+                  '예금·적금 금리는 우대 조건을 모두 채웠을 때의 최고 금리예요. ${parking.isEmpty ? '' : '파킹통장과 '}투자 상품은 예시예요.\n'
                   '정보 제공 목적이며 투자 권유가 아니에요.',
           style: AppText.caption,
         ),

@@ -213,6 +213,11 @@ class ProductBadges extends StatelessWidget {
           easy ? '이자에 세금 안 내요' : '비과세',
           _BadgeTone.good,
         ),
+      if (p.rateUpTo != null)
+        _Badge(Icons.account_balance_wallet_outlined, '${manWon(p.rateUpTo!)}까지 이 금리',
+            _BadgeTone.plain),
+      if (p.isExample)
+        _Badge(Icons.edit_note, easy ? '연습용 예시예요' : '예시 상품', _BadgeTone.warn),
       if (p.maxMonthly != null)
         _Badge(
           Icons.calendar_month_outlined,

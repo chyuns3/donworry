@@ -64,6 +64,8 @@ function today() {
 async function main() {
   const sample = process.argv.includes('--sample');
   const investments = read('tools/finlife/investments.json');
+  // 파킹통장(입출금통장)은 금감원 API가 없어 예시 상품 (example: true)
+  const parking = read('tools/finlife/parking.json');
   let savingsProducts;
   let meta;
 
@@ -110,10 +112,10 @@ async function main() {
     };
   }
 
-  const db = { meta, products: [...savingsProducts, ...investments], favorites: [] };
+  const db = { meta, products: [...parking, ...savingsProducts, ...investments], favorites: [] };
   writeFileSync(new URL('db.json', ROOT), `${JSON.stringify(db, null, 2)}\n`);
   console.log(
-    `db.json: 예금·적금 ${savingsProducts.length}개 + 투자 ${investments.length}개 (${meta.source}, ${meta.asOf} 기준)`,
+    `db.json: 예금·적금 ${savingsProducts.length}개 + 파킹통장 예시 ${parking.length}개 + 투자 ${investments.length}개 (${meta.source}, ${meta.asOf} 기준)`,
   );
 }
 

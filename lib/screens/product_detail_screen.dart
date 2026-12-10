@@ -132,7 +132,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                   ),
                 ],
-                if (product.kind.isSaving) ...[
+                if (product.kind == ProductKind.deposit ||
+                    product.kind == ProductKind.savings) ...[
                   const SizedBox(height: 12),
                   FadeSlideIn(
                     delay: const Duration(milliseconds: 150),
@@ -208,7 +209,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  context.read<ProductProvider>().isSample || !product.kind.isSaving
+                  context.read<ProductProvider>().isSample ||
+                          !product.kind.isSaving ||
+                          product.isExample
                       ? '예시 데이터예요. 정보 제공 목적이며 투자 권유가 아니에요.'
                       : '자료: 금융감독원 금융상품통합비교공시. 우대 조건을 모두 채웠을 때의 최고 금리예요. 정보 제공 목적이며 투자 권유가 아니에요.',
                   style: AppText.caption,
@@ -348,8 +351,11 @@ class _Calculator extends StatelessWidget {
           ),
           if (saving) ...[
             Text(
-              say(context, '${product.months}개월 뒤 받는 이자',
-                  '${product.months}달 뒤 더 받는 돈 (세금 떼면)'),
+              product.kind == ProductKind.parking
+                  ? say(context, '1년 동안 두면 받는 이자 (금리가 그대로일 때)',
+                      '1년 넣어 두면 더 받는 돈 (세금 떼면)')
+                  : say(context, '${product.months}개월 뒤 받는 이자',
+                      '${product.months}달 뒤 더 받는 돈 (세금 떼면)'),
               style: AppText.caption,
             ),
             const SizedBox(height: 4),
