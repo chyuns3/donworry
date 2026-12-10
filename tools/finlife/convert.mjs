@@ -82,9 +82,6 @@ export function toProducts(result, kind) {
     const baseRate = Number(option.intr_rate ?? bestRate);
     const age = parseAge(`${b.join_member ?? ''} ${b.etc_note ?? ''}`);
     const conditions = [
-      bestRate > baseRate
-        ? `우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 ${baseRate}%예요`
-        : null,
       b.join_member ? `가입 대상: ${shortLine(b.join_member)}` : null,
       b.spcl_cnd && !/없음|해당없음/.test(b.spcl_cnd) ? `우대 조건: ${shortLine(b.spcl_cnd)}` : null,
       b.join_way ? `가입 방법: ${b.join_way}` : null,
@@ -99,6 +96,8 @@ export function toProducts(result, kind) {
       kind,
       risk: 1,
       rate: bestRate,
+      // 우대 조건 없이 받는 기본 금리 (rate - baseRate = 우대금리)
+      baseRate,
       summary:
         kind === 'deposit'
           ? '12개월 동안 맡기면 만기에 이자를 받아요'
@@ -137,4 +136,21 @@ export function topByRate(products, n, perProvider = 2) {
     if (kept.length === n) break;
   }
   return kept;
+}
+
+/**
+ * 금리 기록에 오늘 금리를 더한다. finlife는 지난 금리를 주지 않아서 받을 때마다 쌓는다.
+ * history: { [상품 id]: [{ date, rate }] }. 마지막 기록과 금리가 같으면 더하지 않는다
+ * (같은 날 다시 받으면 그날 값을 바꾼다).
+ */
+export function addSnapshot(history, products, date) {
+  const next = { ...history };
+  for (const p of products) {
+    const points = [...(next[p.id] ?? [])];
+    const last = points.at(-1);
+    if (last?.date === date) points.pop();
+    if (points.at(-1)?.rate !== p.rate) points.push({ date, rate: p.rate });
+    next[p.id] = points;
+  }
+  return next;
 }

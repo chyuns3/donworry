@@ -13,6 +13,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.2,
+      "baseRate": 2.1,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
@@ -20,10 +21,15 @@
       "taxFreeEligible": true,
       "maxMonthly": null,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.1%예요",
         "가입 대상: 실명의 개인",
         "우대 조건: 우대이율 (최대 2.10%p)",
         "가입 방법: 인터넷,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.2
+        }
       ],
       "providerColor": "#D7191F"
     },
@@ -35,6 +41,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.2,
+      "baseRate": 3.6,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
@@ -42,10 +49,15 @@
       "taxFreeEligible": true,
       "maxMonthly": null,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 3.6%예요",
         "가입 대상: 실명의 개인 또는 개인사업자 (1인 다계좌 가입 가능함)",
         "우대 조건: 자동재예치 우대이율",
         "가입 방법: 인터넷,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.2
+        }
       ],
       "providerColor": "#004097"
     },
@@ -57,6 +69,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.15,
+      "baseRate": 3.95,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
@@ -64,10 +77,15 @@
       "taxFreeEligible": true,
       "maxMonthly": null,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 3.95%예요",
         "가입 대상: 개인(개인사업자 포함)",
         "우대 조건: SC제일은행 최초 거래 신규고객에 대하여 우대 이율을 제공함 (보너스이율0.2%)",
         "가입 방법: 인터넷,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.15
+        }
       ],
       "providerColor": "#0473EA"
     },
@@ -79,6 +97,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.15,
+      "baseRate": 2.65,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
@@ -86,10 +105,15 @@
       "taxFreeEligible": true,
       "maxMonthly": null,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.65%예요",
         "가입 대상: 실명의 개인",
         "우대 조건: 우대이율(최대 1.50%p)",
         "가입 방법: 스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.15
+        }
       ],
       "providerColor": "#D7191F"
     },
@@ -101,6 +125,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.11,
+      "baseRate": 3.06,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
@@ -108,10 +133,15 @@
       "taxFreeEligible": true,
       "maxMonthly": null,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 3.06%예요",
         "가입 대상: 실명의 개인",
         "우대 조건: 최대우대금리:1.05%",
         "가입 방법: 인터넷,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.11
+        }
       ],
       "providerColor": "#2C69A9"
     },
@@ -123,6 +153,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.1,
+      "baseRate": 2.55,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
@@ -130,10 +161,15 @@
       "taxFreeEligible": true,
       "maxMonthly": null,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.55%예요",
         "가입 대상: 개인",
         "우대 조건: ①마케팅동의 및 모바일메시지 수신동의 0.05%",
         "가입 방법: 스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.1
+        }
       ],
       "providerColor": "#D7191F"
     },
@@ -145,6 +181,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.05,
+      "baseRate": 2,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
@@ -152,10 +189,15 @@
       "taxFreeEligible": true,
       "maxMonthly": null,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2%예요",
         "가입 대상: 실명의",
         "우대 조건: 아래의 우대요건 충족시 최고 0.5%p 추가 우대",
         "가입 방법: 영업점,인터넷,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.05
+        }
       ],
       "providerColor": "#0046FF"
     },
@@ -167,6 +209,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.03,
+      "baseRate": 4.03,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
@@ -176,6 +219,12 @@
       "conditions": [
         "가입 대상: 실명의 개인(임의단체 제외",
         "가입 방법: 인터넷,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.03
+        }
       ],
       "providerColor": "#004097"
     },
@@ -187,6 +236,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.35,
+      "baseRate": 4.35,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
@@ -196,6 +246,12 @@
       "conditions": [
         "가입 대상: 제한없음",
         "가입 방법: 인터넷,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.35
+        }
       ],
       "providerColor": "#005AAB"
     },
@@ -207,6 +263,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.3,
+      "baseRate": 3.9,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
@@ -214,10 +271,15 @@
       "taxFreeEligible": true,
       "maxMonthly": null,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 3.9%예요",
         "가입 대상: 당행 정기예금 가입 이력이 없는 개인",
         "우대 조건: 최고우대금리 : 0.4%",
         "가입 방법: 스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.3
+        }
       ],
       "providerColor": "#6FC155"
     },
@@ -229,6 +291,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.3,
+      "baseRate": 4.3,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
@@ -238,6 +301,12 @@
       "conditions": [
         "가입 대상: 제한없음",
         "가입 방법: 영업점"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.3
+        }
       ],
       "providerColor": "#CB0020"
     },
@@ -249,6 +318,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.3,
+      "baseRate": 4.3,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
@@ -258,6 +328,12 @@
       "conditions": [
         "가입 대상: 제한없음",
         "가입 방법: 인터넷,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.3
+        }
       ],
       "providerColor": "#CB0020"
     },
@@ -269,6 +345,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.3,
+      "baseRate": 4.3,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
@@ -278,6 +355,12 @@
       "conditions": [
         "가입 대상: 제한없음",
         "가입 방법: 인터넷,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.3
+        }
       ],
       "providerColor": "#F20028"
     },
@@ -289,6 +372,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.3,
+      "baseRate": 4.3,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": 19,
@@ -298,6 +382,12 @@
       "conditions": [
         "가입 대상: 만19세 이상 내국인(법인불가)",
         "가입 방법: 스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.3
+        }
       ],
       "providerColor": "#F20028"
     },
@@ -309,6 +399,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.3,
+      "baseRate": 4.2,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
@@ -316,10 +407,15 @@
       "taxFreeEligible": true,
       "maxMonthly": null,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 4.2%예요",
         "가입 대상: 제한없음",
         "우대 조건: 당행 보통예금(활동계좌) 보유 시 +0.1%p",
         "가입 방법: 영업점"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.3
+        }
       ],
       "providerColor": "#EC5E2A"
     },
@@ -331,6 +427,7 @@
       "kind": "deposit",
       "risk": 1,
       "rate": 4.3,
+      "baseRate": 4.3,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
       "minAge": null,
@@ -340,6 +437,12 @@
       "conditions": [
         "가입 대상: 제한없음",
         "가입 방법: 인터넷,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.3
+        }
       ],
       "providerColor": "#EC5E2A"
     },
@@ -351,6 +454,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 7,
+      "baseRate": 1.9,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": null,
@@ -358,10 +462,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 500000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 1.9%예요",
         "가입 대상: 실명의 개인",
         "우대 조건: 신규고객",
         "가입 방법: 영업점,인터넷,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 7
+        }
       ],
       "providerColor": "#D7191F"
     },
@@ -373,6 +482,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 6.25,
+      "baseRate": 2.75,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": 19,
@@ -380,10 +490,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 500000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.75%예요",
         "가입 대상: 만19세~만34세 개인 및 개인사업자",
         "우대 조건: 급여실적 : 1.0%p (①/② 중복 적용 불가)",
         "가입 방법: 영업점,인터넷,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 6.25
+        }
       ],
       "providerColor": "#0BA744"
     },
@@ -395,6 +510,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 5,
+      "baseRate": 3,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": 14,
@@ -402,10 +518,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 1000000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 3%예요",
         "가입 대상: 만 14세 이상의 실명의 내국인",
         "우대 조건: 매월저축/목표금액 우대금리 제공 : 최고 연 2.00%p",
         "가입 방법: 스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 5
+        }
       ],
       "providerColor": "#FFE400"
     },
@@ -417,6 +538,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 4.95,
+      "baseRate": 2.95,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": null,
@@ -424,10 +546,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 300000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.95%예요",
         "가입 대상: 개인 및 개인사업자",
         "우대 조건: ①매월 1회이상 지속적 납입시:1년제: 0.50%",
         "가입 방법: 영업점,인터넷,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.95
+        }
       ],
       "providerColor": "#0046FF"
     },
@@ -439,6 +566,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 4.8,
+      "baseRate": 2.6,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": 14,
@@ -446,10 +574,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 1000000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.6%예요",
         "가입 대상: 만 14세이상 실명의 개인고객(1인 1계좌)",
         "우대 조건: 우대이율 6개월 미만 최대2.00%, 6개월 이상 2.20%",
         "가입 방법: 스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.8
+        }
       ],
       "providerColor": "#D7191F"
     },
@@ -461,6 +594,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 4.8,
+      "baseRate": 2.3,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": 14,
@@ -468,10 +602,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 500000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.3%예요",
         "가입 대상: 만14세 이상 실명의 개인(1인 1계좌)",
         "우대 조건: 우대이율 최대 2.5%",
         "가입 방법: 영업점,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.8
+        }
       ],
       "providerColor": "#D7191F"
     },
@@ -483,6 +622,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 4.8,
+      "baseRate": 2.3,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": null,
@@ -490,10 +630,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 1000000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.3%예요",
         "가입 대상: 실명의 개인 및 개인사업자",
         "우대 조건: ①ESG 실천 우대금리 1.00%",
         "가입 방법: 영업점,인터넷,스마트폰,기타"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.8
+        }
       ],
       "providerColor": "#D7191F"
     },
@@ -505,6 +650,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 4.7,
+      "baseRate": 2.6,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": null,
@@ -512,10 +658,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 500000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2.6%예요",
         "가입 대상: 개인 및 개인사업자",
         "우대 조건: 거래조건에 따라 최고 2.1%p 우대금리 적용",
         "가입 방법: 인터넷,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.7
+        }
       ],
       "providerColor": "#0046FF"
     },
@@ -527,6 +678,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 15,
+      "baseRate": 4,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": null,
@@ -534,10 +686,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 300000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 4%예요",
         "가입 대상: 개인",
         "우대 조건: 정규시즌 승수 누적 적용",
         "가입 방법: 영업점,인터넷,스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 15
+        }
       ],
       "providerColor": "#EC008C"
     },
@@ -549,6 +706,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 14,
+      "baseRate": 2,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": null,
@@ -556,10 +714,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 300000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 2%예요",
         "가입 대상: 제한없음",
         "우대 조건: ① 롯데카드 결제계좌를 당행 입출금통장으로 지정 및 납부실적 3개월 이상 (연 2.0%p)",
         "가입 방법: 스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 14
+        }
       ],
       "providerColor": "#E10719"
     },
@@ -571,6 +734,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 10,
+      "baseRate": 3,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": 19,
@@ -578,10 +742,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 300000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 3%예요",
         "가입 대상: 만 19세 이상 내국인",
         "우대 조건: 임신 또는 당해연도 출산(임신: 본인에 한하여 적용, 출산: 부모 기준 적용)",
         "가입 방법: 영업점"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 10
+        }
       ],
       "providerColor": "#EC008C"
     },
@@ -593,6 +762,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 8,
+      "baseRate": 3,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": 19,
@@ -600,10 +770,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 300000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 3%예요",
         "가입 대상: 만 19세 이상 개인",
         "우대 조건: 최대 연5.0% 우대금리 적용",
         "가입 방법: 스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 8
+        }
       ],
       "providerColor": "#6FC155"
     },
@@ -615,6 +790,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 8,
+      "baseRate": 6.5,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": null,
@@ -622,10 +798,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 200000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 6.5%예요",
         "가입 대상: 실명의 개인중 첫거래(주1) 또는 장기미거래(주2) 고객 (주1)당행 예.적금(입출금이 자유로운 예금 포함…",
         "우대 조건: 최대 연5.0% 우대 금리 적용",
         "가입 방법: 스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 8
+        }
       ],
       "providerColor": "#6FC155"
     },
@@ -637,6 +818,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 8,
+      "baseRate": 4,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": 19,
@@ -644,10 +826,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 500000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 4%예요",
         "가입 대상: 세 이상 주민등록증 혹은 운전면허증 보유한 무주택 개인 * 무주택이란, 가입일 현재 지방세세목별과세증명서 …",
         "우대 조건: 세대주 우대금리 : 연0.1%",
         "가입 방법: 스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 8
+        }
       ],
       "providerColor": "#28B432"
     },
@@ -659,6 +846,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 8,
+      "baseRate": 1,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": null,
@@ -666,10 +854,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 200000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 1%예요",
         "가입 대상: 제한없음",
         "우대 조건: ① 연간 걸음수 달성여부에 따른 우대금리 지급 -1백만보 이상 1.0%p -2백만보 이상 2.0%p -3백…",
         "가입 방법: 스마트폰"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 8
+        }
       ],
       "providerColor": "#E10719"
     },
@@ -681,6 +874,7 @@
       "kind": "savings",
       "risk": 1,
       "rate": 6,
+      "baseRate": 4,
       "summary": "12개월 동안 매달 같은 금액을 넣어요",
       "months": 12,
       "minAge": 19,
@@ -688,10 +882,15 @@
       "taxFreeEligible": true,
       "maxMonthly": 500000,
       "conditions": [
-        "우대 조건을 모두 채웠을 때 금리예요. 기본 금리는 연 4%예요",
         "가입 대상: 만19세 이상 실명의 개인",
         "우대 조건: 최고우대금리 : 2.0%",
         "가입 방법: 영업점"
+      ],
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 6
+        }
       ],
       "providerColor": "#186028"
     },

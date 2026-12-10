@@ -63,13 +63,13 @@ class ProductHeadline extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        Text(
-          rateText,
-          style: AppText.figureSmall.copyWith(
-            fontSize: 20,
-            color: saving ? AppColors.accent : AppColors.text,
+        if (saving)
+          _SavingRate(product: product, profile: profile)
+        else
+          Text(
+            rateText,
+            style: AppText.figureSmall.copyWith(fontSize: 20, color: AppColors.text),
           ),
-        ),
         if (!saving) ...[
           const SizedBox(height: 4),
           Text(
@@ -79,6 +79,67 @@ class ProductHeadline extends StatelessWidget {
         ],
         const SizedBox(height: 12),
         ProductBadges(product: product, profile: profile),
+      ],
+    );
+  }
+}
+
+/// 예금·적금 금리: 큰 글씨로 최대 금리, 그 아래 '기본 n%' '우대 +n%p', 세금 뗀 금리.
+/// 우대 조건을 다 채우기 어려운 상품이 많아서 기본 금리를 함께 보여 준다.
+class _SavingRate extends StatelessWidget {
+  const _SavingRate({required this.product, required this.profile});
+
+  final Product product;
+  final Profile? profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final easy = EasyMode.of(context);
+    final p = product;
+    final hasBonus = p.bonusRate > 0;
+    final head = hasBonus
+        ? (easy ? '많으면 1년에 ${pct(p.rate)}%' : '최대 연 ${pct(p.rate)}%')
+        : (easy ? '1년에 ${pct(p.rate)}%' : '연 ${pct(p.rate)}%');
+    Widget chip(String text, {bool strong = false}) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: strong ? AppColors.accentSoft : AppColors.fill,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            text,
+            style: AppText.caption.copyWith(
+              color: strong ? AppColors.accent : AppColors.textSub,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          head,
+          style: AppText.figureSmall.copyWith(fontSize: 20, color: AppColors.accent),
+        ),
+        if (hasBonus) ...[
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              chip(easy ? '조건 없이 ${pct(p.baseRate!)}%' : '기본 ${pct(p.baseRate!)}%'),
+              chip(
+                easy ? '조건 채우면 +${pct(p.bonusRate)}%' : '우대 +${pct(p.bonusRate)}%p',
+                strong: true,
+              ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 6),
+        Text(
+          keepWords(Recommender.taxText(p, profile, easy: easy)),
+          style: AppText.caption,
+        ),
       ],
     );
   }
@@ -210,6 +271,7 @@ class ProductCard extends StatelessWidget {
       p.name,
       '${p.provider} ${easy ? p.kind.easyLabel : p.kind.label}',
       Recommender.rateText(p, profile, easy: easy),
+      if (p.kind.isSaving) Recommender.taxText(p, profile, easy: easy),
       riskLabel(p.risk, easy: easy),
       if (!p.depositProtected) easy ? '넣은 돈보다 줄어들 수 있어요' : '원금 손실 가능',
       if (p.depositProtected) '예금자보호 1억 원',

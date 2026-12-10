@@ -108,15 +108,87 @@ void main() {
           lessThan(at(g, ProductKind.crypto)));
     });
 
-    test('예금·적금은 세후 금리가 높은 순서다', () {
+    test('예금·적금은 세후 금리 + 금리 상승 보너스가 높은 순서다', () {
       final list = Recommender.recommend(mockProducts, youngStable);
       for (var i = 1; i < list.length; i++) {
         expect(
-          Recommender.afterTaxRate(list[i - 1], youngStable) >=
-              Recommender.afterTaxRate(list[i], youngStable),
+          Recommender.rankScore(list[i - 1], youngStable) >=
+              Recommender.rankScore(list[i], youngStable),
           isTrue,
         );
       }
+    });
+
+    test('최근 금리가 오른 상품은 조금 낮아도 앞으로 (예시 기록: d1 3.0→3.3%)', () {
+      final d1 = mockProducts.firstWhere((p) => p.id == 'd1');
+      final d2 = mockProducts.firstWhere((p) => p.id == 'd2');
+      expect(Recommender.recentRise(d1), closeTo(0.3, 1e-9));
+      expect(Recommender.recentRise(d2), 0);
+      expect(Recommender.afterTaxRate(d1, youngStable),
+          lessThan(Recommender.afterTaxRate(d2, youngStable)));
+      final list = Recommender.recommend(mockProducts, youngStable);
+      expect(list.indexOf(d1), lessThan(list.indexOf(d2)));
+      expect(Recommender.reason(d1, youngStable), contains('0.3%p 올라 순위를 올렸어요'));
+    });
+
+    test('금리가 많이 올라도 보너스는 0.3%p까지라 훨씬 좋은 상품은 못 앞지른다', () {
+      const jumpy = Product(
+        id: 'j',
+        name: '급등 예금',
+        provider: '가',
+        kind: ProductKind.deposit,
+        risk: 1,
+        rate: 3.0,
+        summary: '',
+        rateHistory: [RatePoint('2026-10-01', 1.0), RatePoint('2026-12-01', 3.0)],
+      );
+      const steady = Product(
+        id: 'k',
+        name: '높은 예금',
+        provider: '나',
+        kind: ProductKind.deposit,
+        risk: 1,
+        rate: 4.0,
+        summary: '',
+      );
+      expect(Recommender.riseBonus(jumpy), Recommender.maxRiseBonus);
+      final list = Recommender.recommend([jumpy, steady], youngStable);
+      expect(list.first.id, 'k');
+    });
+
+    test('내린 상품은 깎지 않고, 6개월보다 오래된 기록은 보지 않는다', () {
+      const p = Product(
+        id: 'o',
+        name: '옛 예금',
+        provider: '가',
+        kind: ProductKind.deposit,
+        risk: 1,
+        rate: 3.0,
+        summary: '',
+        rateHistory: [
+          RatePoint('2025-01-01', 1.0),
+          RatePoint('2026-09-01', 3.2),
+          RatePoint('2026-12-01', 3.0),
+        ],
+      );
+      expect(Recommender.recentRise(p), closeTo(-0.2, 1e-9));
+      expect(Recommender.riseBonus(p), 0);
+    });
+
+    test("'가장 유리해요'는 순위가 아니라 세후 금리 1등", () {
+      final list = Recommender.recommend(mockProducts, youngStable);
+      final best = Recommender.bestSaving(list, youngStable)!;
+      for (final p in list.where((p) => p.kind.isSaving)) {
+        expect(Recommender.afterTaxRate(best, youngStable),
+            greaterThanOrEqualTo(Recommender.afterTaxRate(p, youngStable)));
+      }
+    });
+
+    test('최대·기본·우대 금리', () {
+      final s2 = mockProducts.firstWhere((p) => p.id == 's2');
+      expect(s2.bonusRate, 1.0);
+      expect(Recommender.rateText(s2, youngStable), '최대 연 4.6% (기본 3.6%)');
+      expect(Recommender.taxText(s2, youngStable), startsWith('세금 떼면 최대 연 '));
     });
   });
 

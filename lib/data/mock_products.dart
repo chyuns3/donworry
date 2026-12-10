@@ -2,6 +2,7 @@ import '../models/product.dart';
 
 /// API 연결 전 예시 데이터. 은행·운용사 이름과 금리는 지어낸 값이다.
 /// finlife 연결 후 json-server(db.json)의 실제 자료로 바꾼다.
+/// 예금·적금의 rateHistory도 지어낸 '예시 기록'이다 (차트와 '금리가 올라 순위를 올림'을 보여 주려고).
 /// 예시 금리를 정한 날
 final mockProductsAsOf = DateTime(2026, 12, 9);
 
@@ -13,9 +14,18 @@ const mockProducts = <Product>[
     kind: ProductKind.deposit,
     risk: 1,
     rate: 3.3,
+    baseRate: 3.0,
     taxFreeEligible: true,
     summary: '12개월 동안 맡기면 만기에 이자를 한 번에 받아요',
     conditions: ['100만 원부터 가입할 수 있어요', '월급을 이 은행으로 받으면 0.3%p 더 줘요'],
+    rateHistory: [
+      RatePoint('2026-07-09', 3.0),
+      RatePoint('2026-08-09', 3.05),
+      RatePoint('2026-09-09', 3.1),
+      RatePoint('2026-10-09', 3.2),
+      RatePoint('2026-11-09', 3.25),
+      RatePoint('2026-12-09', 3.3),
+    ],
   ),
   Product(
     id: 'd2',
@@ -24,9 +34,18 @@ const mockProducts = <Product>[
     kind: ProductKind.deposit,
     risk: 1,
     rate: 3.6,
+    baseRate: 3.6,
     taxFreeEligible: true,
     summary: '저축은행이라 금리가 조금 더 높아요',
     conditions: ['저축은행 예금도 1억 원까지 예금자 보호를 받아요', '중간에 꺼내면 이자가 크게 줄어요'],
+    rateHistory: [
+      RatePoint('2026-07-09', 3.6),
+      RatePoint('2026-08-09', 3.6),
+      RatePoint('2026-09-09', 3.65),
+      RatePoint('2026-10-09', 3.6),
+      RatePoint('2026-11-09', 3.6),
+      RatePoint('2026-12-09', 3.6),
+    ],
   ),
   Product(
     id: 'd3',
@@ -35,10 +54,19 @@ const mockProducts = <Product>[
     kind: ProductKind.deposit,
     risk: 1,
     rate: 3.5,
+    baseRate: 3.2,
     minAge: 60,
     taxFreeEligible: true,
     summary: '만 60세 이상이면 금리를 더 줘요',
     conditions: ['만 60세 이상만 가입할 수 있어요', '연금 받는 통장을 연결하면 우대 금리를 줘요'],
+    rateHistory: [
+      RatePoint('2026-07-09', 3.5),
+      RatePoint('2026-08-09', 3.5),
+      RatePoint('2026-09-09', 3.5),
+      RatePoint('2026-10-09', 3.45),
+      RatePoint('2026-11-09', 3.5),
+      RatePoint('2026-12-09', 3.5),
+    ],
   ),
   Product(
     id: 's1',
@@ -47,10 +75,19 @@ const mockProducts = <Product>[
     kind: ProductKind.savings,
     risk: 1,
     rate: 3.9,
+    baseRate: 3.4,
     taxFreeEligible: true,
     maxMonthly: 1000000,
     summary: '매달 원하는 만큼 자유롭게 넣어요',
     conditions: ['한 달에 1만~100만 원까지 넣을 수 있어요', '자동이체를 걸면 0.5%p 더 줘요'],
+    rateHistory: [
+      RatePoint('2026-07-09', 3.5),
+      RatePoint('2026-08-09', 3.6),
+      RatePoint('2026-09-09', 3.65),
+      RatePoint('2026-10-09', 3.75),
+      RatePoint('2026-11-09', 3.85),
+      RatePoint('2026-12-09', 3.9),
+    ],
   ),
   Product(
     id: 's2',
@@ -59,10 +96,19 @@ const mockProducts = <Product>[
     kind: ProductKind.savings,
     risk: 1,
     rate: 4.6,
+    baseRate: 3.6,
     maxAge: 34,
     maxMonthly: 500000,
     summary: '사회 초년생을 위한 적금이에요',
     conditions: ['만 19~34세만 가입할 수 있어요', '한 달에 50만 원까지 넣을 수 있어요', '이 은행과 처음 거래하면 1.0%p 더 줘요'],
+    rateHistory: [
+      RatePoint('2026-07-09', 4.9),
+      RatePoint('2026-08-09', 4.9),
+      RatePoint('2026-09-09', 4.8),
+      RatePoint('2026-10-09', 4.7),
+      RatePoint('2026-11-09', 4.7),
+      RatePoint('2026-12-09', 4.6),
+    ],
   ),
   Product(
     id: 'b1',

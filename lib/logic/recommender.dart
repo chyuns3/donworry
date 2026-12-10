@@ -94,9 +94,50 @@ class Recommender {
       p.kind.isSaving && p.taxFreeEligible && (profile?.isSenior ?? false);
 
   /// 예금·적금은 세후 금리, 투자 상품은 기대 수익률 그대로
-  static double afterTaxRate(Product p, Profile? profile) {
-    if (!p.kind.isSaving) return p.rate;
-    return isTaxFree(p, profile) ? p.rate : p.rate * (1 - taxRate);
+  static double afterTaxRate(Product p, Profile? profile) =>
+      afterTaxOf(p.rate, p, profile);
+
+  /// 아무 금리(기록된 지난 금리 등)를 이 사람 기준 세후로
+  static double afterTaxOf(double rate, Product p, Profile? profile) {
+    if (!p.kind.isSaving) return rate;
+    return isTaxFree(p, profile) ? rate : rate * (1 - taxRate);
+  }
+
+  /// 금리 변화를 보는 기간 (마지막 기록에서 거꾸로)
+  static const trendWindow = Duration(days: 183);
+
+  /// 순위를 올려 주는 폭의 한도 (%p). 조금 낮은 상품은 앞지를 수 있어도 훨씬 좋은 상품은 못 앞지르게.
+  static const maxRiseBonus = 0.3;
+
+  /// 최근(약 6개월) 금리가 얼마나 바뀌었는지 (%p, 세전 최고 금리). 기록이 2개보다 적으면 0.
+  static double recentRise(Product p) {
+    final points = p.rateHistory;
+    if (points.length < 2) return 0;
+    final last = points.last;
+    final from = last.day.subtract(trendWindow);
+    final first = points.firstWhere((r) => !r.day.isBefore(from));
+    return double.parse((last.rate - first.rate).toStringAsFixed(2));
+  }
+
+  /// 금리가 오르는 예금·적금에 주는 순위 보너스 (%p). 내리는 상품은 깎지 않는다.
+  static double riseBonus(Product p) {
+    if (!p.kind.isSaving) return 0;
+    return recentRise(p).clamp(0, maxRiseBonus).toDouble();
+  }
+
+  /// 순위를 매길 때 쓰는 값: 세후 금리 + 금리 상승 보너스
+  static double rankScore(Product p, Profile profile) =>
+      afterTaxRate(p, profile) + riseBonus(p);
+
+  /// '가장 유리해요'는 순위가 아니라 세후 금리가 가장 높은 상품에만 붙인다.
+  static Product? bestSaving(List<Product> list, Profile? profile) {
+    Product? best;
+    for (final p in list.where((p) => p.kind.isSaving)) {
+      if (best == null || afterTaxRate(p, profile) > afterTaxRate(best, profile)) {
+        best = p;
+      }
+    }
+    return best;
   }
 
   /// 성향의 추천 비율에서 이 상품의 위험 등급(= 상품 종류)이 차지하는 몫(%). 없으면 0.
@@ -112,7 +153,8 @@ class Recommender {
   /// 성향의 추천 비율이 큰 종류부터 보여 준다. 그래서 성향마다 순위가 달라진다.
   /// - 안정형·안정추구형·위험중립형: 예금·적금이 먼저
   /// - 적극투자형·공격투자형: 지수 ETF가 예금·적금보다 먼저
-  /// 같은 종류 안에서는 예금·적금은 세후 금리 높은 순, 투자 상품은 위험 낮은 순.
+  /// 같은 종류 안에서는 예금·적금은 세후 금리 높은 순(최근 금리가 오르면 최대 0.3%p만큼 앞으로),
+  /// 투자 상품은 위험 낮은 순.
   static List<Product> recommend(List<Product> all, Profile profile) {
     final list = all
         .where((p) => p.risk <= profile.type.level && canJoin(p, profile.age))
@@ -122,7 +164,7 @@ class Recommender {
       if (byShare != 0) return byShare;
       if (a.kind.isSaving != b.kind.isSaving) return a.kind.isSaving ? -1 : 1;
       if (a.kind.isSaving) {
-        return afterTaxRate(b, profile).compareTo(afterTaxRate(a, profile));
+        return rankScore(b, profile).compareTo(rankScore(a, profile));
       }
       final byRisk = a.risk.compareTo(b.risk);
       return byRisk != 0 ? byRisk : b.rate.compareTo(a.rate);
@@ -246,13 +288,15 @@ class Recommender {
     return plan(best, overLimit: true);
   }
 
+  /// 목록·공유·목표 화면의 금리 한 줄. 예금·적금은 최대 금리와 기본 금리 (세전).
   static String rateText(Product p, Profile? profile, {bool easy = false}) {
     if (p.kind.isSaving) {
-      final rate = pct(afterTaxRate(p, profile));
-      if (isTaxFree(p, profile)) {
-        return easy ? '세금 없이 1년에 $rate%' : '비과세 연 $rate%';
+      final max = pct(p.rate);
+      if (p.bonusRate > 0) {
+        final base = pct(p.baseRate!);
+        return easy ? '조건 다 채우면 1년에 $max% (기본 $base%)' : '최대 연 $max% (기본 $base%)';
       }
-      return easy ? '세금 떼고 1년에 $rate%' : '세후 연 $rate%';
+      return easy ? '1년에 $max%' : '연 $max%';
     }
     if (p.rate <= 0) {
       return easy ? '얼마나 늘지 알 수 없어요' : '수익을 예측하기 어려워요';
@@ -262,21 +306,42 @@ class Recommender {
         : '기대 수익 연 ${pct(p.rate)}%';
   }
 
+  /// 큰 숫자 아래 세금 한 줄: '세금 떼면 최대 연 3.89%' / 비과세
+  static String taxText(Product p, Profile? profile, {bool easy = false}) {
+    final rate = pct(afterTaxRate(p, profile));
+    final most = p.bonusRate > 0 ? (easy ? '많으면 ' : '최대 ') : '';
+    if (isTaxFree(p, profile)) {
+      return easy ? '세금을 안 내서 $most$rate% 그대로 받아요' : '비과세라 세금 없이 $most연 $rate%';
+    }
+    return easy ? '세금을 떼면 $most$rate%예요' : '세금 떼면 $most연 $rate%';
+  }
+
   static String reason(Product p, Profile profile,
       {bool best = false, bool easy = false}) {
-    if (easy) return _easyReason(p, profile, best: best);
+    final rise = riseNote(p, easy: easy);
+    if (easy) return '${_easyReason(p, profile, best: best)}$rise';
     final bestText = best ? '. 비교한 상품 중 가장 유리해요' : '';
     if (p.kind.isSaving) {
       final rate = pct(afterTaxRate(p, profile));
       if (isTaxFree(p, profile)) {
-        return '만 65세 이상이라 비과세로 가입할 수 있어요. 세금 없이 연 $rate%를 받아요$bestText';
+        return '만 65세 이상이라 비과세로 가입할 수 있어요. 세금 없이 최대 연 $rate%를 받아요$bestText$rise';
       }
       if (p.maxAge != null) {
-        return '만 ${p.maxAge}세 이하만 가입할 수 있어서 금리가 높아요. 세금을 빼고 연 $rate%예요$bestText';
+        return '만 ${p.maxAge}세 이하만 가입할 수 있어서 금리가 높아요. 세금을 빼고 최대 연 $rate%예요$bestText$rise';
       }
-      return '원금이 보장되고, 세금을 빼고 연 $rate%를 받아요$bestText';
+      return '원금이 보장되고, 세금을 빼고 최대 연 $rate%를 받아요$bestText$rise';
     }
     return '${profile.type.label}이 감수할 수 있는 위험 안에 있어요. 다만 원금을 잃을 수도 있어요';
+  }
+
+  /// 금리가 올라 순위를 올렸으면 그 이유 한 문장 (앞에 마침표·띄어쓰기 포함)
+  static String riseNote(Product p, {bool easy = false}) {
+    final bonus = riseBonus(p);
+    if (bonus <= 0) return '';
+    final rise = pct(recentRise(p));
+    return easy
+        ? ' 요즘 이자가 $rise% 올라서 앞에 보여 드려요.'
+        : '. 최근 금리가 $rise%p 올라 순위를 올렸어요';
   }
 
   static String _easyReason(Product p, Profile profile, {bool best = false}) {

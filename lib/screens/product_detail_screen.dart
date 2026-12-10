@@ -16,6 +16,7 @@ import '../widgets/amount_sheet.dart';
 import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 import '../widgets/product_card.dart';
+import '../widgets/rate_history_card.dart';
 import 'glossary_screen.dart';
 
 class ProductDetailScreen extends StatefulWidget {
@@ -115,6 +116,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       ),
                     ),
                   ),
+                if (product.kind.isSaving) ...[
+                  const SizedBox(height: 12),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 150),
+                    child: RateHistoryCard(
+                      product: product,
+                      profile: profile,
+                      isSample: context.read<ProductProvider>().isSample,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 FadeSlideIn(
                   delay: const Duration(milliseconds: 180),

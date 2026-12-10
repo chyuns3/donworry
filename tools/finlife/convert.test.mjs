@@ -1,7 +1,7 @@
 // node --test tools/finlife
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { companyName, oneLine, parseAge, parseMonthlyLimit, pickOption, shortLine, toProducts, topByRate } from './convert.mjs';
+import { addSnapshot, companyName, oneLine, parseAge, parseMonthlyLimit, pickOption, shortLine, toProducts, topByRate } from './convert.mjs';
 
 // 공식 가이드의 필드 이름을 따른 작은 예시 응답
 const deposit = {
@@ -32,7 +32,7 @@ test('12개월 단리 옵션을 고르고, 12개월이 없는 상품은 뺀다',
   assert.equal(p.rate, 3.4); // 단리(S) 12개월의 최고 우대 금리
   assert.equal(p.kind, 'deposit');
   assert.equal(p.risk, 1);
-  assert.match(p.conditions[0], /기본 금리는 연 2.9%/);
+  assert.equal(p.baseRate, 2.9); // 우대 없이 받는 기본 금리
 });
 
 test('적금은 정액적립식을 먼저 고른다', () => {
@@ -103,4 +103,15 @@ test('적금 한 달 한도는 max_limit을 쓴다', () => {
     'savings',
   );
   assert.equal(p.maxMonthly, 300000);
+});
+
+test('금리 기록: 바뀐 날만 쌓고, 같은 날은 덮어쓴다', () => {
+  let h = addSnapshot({}, [{ id: 'a', rate: 3 }], '2026-12-10');
+  h = addSnapshot(h, [{ id: 'a', rate: 3 }], '2026-12-11'); // 같은 금리 → 그대로
+  h = addSnapshot(h, [{ id: 'a', rate: 3.2 }], '2026-12-12');
+  h = addSnapshot(h, [{ id: 'a', rate: 3.3 }], '2026-12-12'); // 같은 날 다시 받음
+  assert.deepEqual(h.a, [
+    { date: '2026-12-10', rate: 3 },
+    { date: '2026-12-12', rate: 3.3 },
+  ]);
 });

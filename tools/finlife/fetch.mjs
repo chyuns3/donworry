@@ -6,7 +6,7 @@
 // 앱은 finlife를 직접 부르지 않는다 (키를 앱에 넣지 않기 위해). 이 스크립트가 만든 db.json을
 // json-server가 읽고, 앱은 json-server에서 상품을 받는다.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { toProducts, topByRate } from './convert.mjs';
+import { addSnapshot, toProducts, topByRate } from './convert.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const read = (path) => JSON.parse(readFileSync(new URL(path, ROOT), 'utf8'));
@@ -78,16 +78,30 @@ async function main() {
     }
     const deposits = [];
     const savings = [];
+    const all = []; // 12개월 상품 전부 (지금 목록에 없어도 나중에 들어올 때 기록이 있게)
     for (const [group, label] of GROUPS) {
       const d = await fetchAll('depositProductsSearch', key, group);
       const s = await fetchAll('savingProductsSearch', key, group);
       const dp = toProducts(d, 'deposit');
       const sp = toProducts(s, 'savings');
       console.log(`${label}: 예금 ${dp.length}개, 적금 ${sp.length}개 (12개월 상품만)`);
+      all.push(...dp, ...sp);
       deposits.push(...topByRate(dp, KEEP_PER_GROUP));
       savings.push(...topByRate(sp, KEEP_PER_GROUP));
     }
     savingsProducts = [...deposits, ...savings];
+
+    // 금리 기록 (tools/finlife/rate_history.json, 커밋해서 쌓아 간다)
+    const historyUrl = new URL('tools/finlife/rate_history.json', ROOT);
+    const history = addSnapshot(
+      existsSync(historyUrl) ? JSON.parse(readFileSync(historyUrl, 'utf8')) : {},
+      all,
+      today(),
+    );
+    writeFileSync(historyUrl, `${JSON.stringify(history)}\n`);
+    for (const p of savingsProducts) p.rateHistory = history[p.id] ?? [];
+    const days = new Set(Object.values(history).flat().map((h) => h.date));
+    console.log(`금리 기록: 상품 ${Object.keys(history).length}개, ${days.size}일치`);
     meta = {
       asOf: today(),
       sample: false,

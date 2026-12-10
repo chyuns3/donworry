@@ -17,6 +17,19 @@ enum ProductKind {
   bool get isSaving => this == deposit || this == savings;
 }
 
+/// 어느 날의 금리 기록 (연 %, 세전 최고 금리). 날짜는 'YYYY-MM-DD'.
+class RatePoint {
+  const RatePoint(this.date, this.rate);
+
+  final String date;
+  final double rate;
+
+  DateTime get day => DateTime.parse(date);
+
+  factory RatePoint.fromJson(Map<String, dynamic> json) =>
+      RatePoint(json['date'] as String, (json['rate'] as num).toDouble());
+}
+
 class Product {
   const Product({
     required this.id,
@@ -27,6 +40,7 @@ class Product {
     required this.kind,
     required this.risk,
     required this.rate,
+    this.baseRate,
     required this.summary,
     this.months = 12,
     this.minAge,
@@ -34,6 +48,7 @@ class Product {
     this.taxFreeEligible = false,
     this.maxMonthly,
     this.conditions = const [],
+    this.rateHistory = const [],
   });
 
   final String id;
@@ -52,6 +67,17 @@ class Product {
 
   /// 예금·적금: 최고 금리(연 %, 세전) / 투자 상품: 과거 평균 기대 수익률(연 %), 0이면 예측 불가
   final double rate;
+
+  /// 예금·적금: 우대 조건 없이 받는 기본 금리(연 %, 세전). 없으면 rate와 같다고 본다.
+  final double? baseRate;
+
+  /// 우대 조건을 모두 채우면 더 받는 금리 (%p). 없으면 0.
+  double get bonusRate {
+    final base = baseRate;
+    if (base == null || base >= rate) return 0;
+    return double.parse((rate - base).toStringAsFixed(2));
+  }
+
   final String summary;
   final int months;
   final int? minAge;
@@ -63,6 +89,10 @@ class Product {
   /// 적금에 한 달에 넣을 수 있는 최대 금액 (없으면 제한 없음)
   final int? maxMonthly;
   final List<String> conditions;
+
+  /// 지금까지 기록한 금리 (오래된 것부터). finlife는 지난 금리를 주지 않아서
+  /// npm run data를 실행할 때마다 쌓는다 (tools/finlife/rate_history.json).
+  final List<RatePoint> rateHistory;
 
   /// 예금자보호: 은행·저축은행 예금과 적금은 한 곳에 1억 원까지 (2025년 9월부터).
   /// 채권·ETF·주식·코인은 보호하지 않는다.
@@ -78,6 +108,7 @@ class Product {
         kind: ProductKind.values.byName(json['kind'] as String),
         risk: json['risk'] as int,
         rate: (json['rate'] as num).toDouble(),
+        baseRate: (json['baseRate'] as num?)?.toDouble(),
         summary: json['summary'] as String? ?? '',
         months: json['months'] as int? ?? 12,
         minAge: json['minAge'] as int?,
@@ -86,6 +117,10 @@ class Product {
         maxMonthly: json['maxMonthly'] as int?,
         conditions:
             (json['conditions'] as List<dynamic>?)?.cast<String>() ?? const [],
+        rateHistory: [
+          for (final point in json['rateHistory'] as List<dynamic>? ?? const [])
+            RatePoint.fromJson(point as Map<String, dynamic>),
+        ],
       );
 
   @override

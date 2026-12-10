@@ -13,6 +13,7 @@ Map<String, Object?> toJson(Product p) => {
       'kind': p.kind.name,
       'risk': p.risk,
       'rate': p.rate,
+      if (p.baseRate != null) 'baseRate': p.baseRate,
       'summary': p.summary,
       'months': p.months,
       'minAge': p.minAge,
@@ -20,6 +21,10 @@ Map<String, Object?> toJson(Product p) => {
       'taxFreeEligible': p.taxFreeEligible,
       'maxMonthly': p.maxMonthly,
       'conditions': p.conditions,
+      if (p.rateHistory.isNotEmpty)
+        'rateHistory': [
+          for (final r in p.rateHistory) {'date': r.date, 'rate': r.rate},
+        ],
     };
 
 void main() {

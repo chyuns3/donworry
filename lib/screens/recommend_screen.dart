@@ -126,6 +126,8 @@ class _ProductList extends StatelessWidget {
       );
     }
 
+    // 순위(금리 상승 보너스 포함)와 상관없이 세후 금리가 가장 높은 상품에만 '가장 유리해요'
+    final best = Recommender.bestSaving(products, profile);
     final savingsFirst = products.isEmpty || products.first.kind.isSaving;
 
     List<Widget> savingsSection() => [
@@ -134,8 +136,7 @@ class _ProductList extends StatelessWidget {
               title: '안전하게 모으기',
               caption: say(context, '원금이 보장돼요', '넣은 돈이 줄지 않아요'),
             ),
-            for (var i = 0; i < savings.length; i++)
-              card(savings[i], best: i == 0),
+            for (final p in savings) card(p, best: identical(p, best)),
           ],
         ];
 
