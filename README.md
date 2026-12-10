@@ -37,10 +37,22 @@ GAI3008-01 응용모바일프로그래밍 기말 프로젝트 · 개인 과제 �
 
 ```powershell
 flutter pub get
-flutter run -d chrome          # 웹 미리보기
-flutter build apk --debug      # 에뮬레이터용 APK
+npm install                    # json-server
+npm run server                 # 상품 서버 http://localhost:3000 (db.json)
+flutter run -d chrome          # 웹 미리보기 (서버 없이: --dart-define=DATA=mock)
+flutter build apk --debug      # 에뮬레이터용 APK (에뮬레이터는 10.0.2.2:3000으로 접속)
 flutter test
+npm run test:data              # finlife 변환 테스트
 ```
+
+### 실제 금리 받기 (금융감독원 finlife)
+
+1. [금융상품한눈에 오픈 API](https://finlife.fss.or.kr/finlife/api/finlifeApiKey/list.do?menuNo=700034)에서 인증키를 받는다 (무료, 본인 인증 필요, 개인은 바로 발급)
+2. `.env.example`을 `.env`로 복사하고 `FINLIFE_API_KEY=`에 키를 넣는다 (`.env`는 커밋되지 않음)
+3. `npm run data` → db.json이 실제 예금·적금(은행·저축은행, 12개월, 금리 높은 순 15개씩)으로 바뀐다
+4. `npm run server`를 다시 켜면 앱에 "자료: 금융감독원 금융상품통합비교공시, ○○ 기준"이 나온다
+
+키 없이 예시로 되돌리기: `npm run data:sample`
 
 ## 문서
 
