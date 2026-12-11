@@ -17,6 +17,7 @@ import '../widgets/buttons.dart';
 import '../widgets/common.dart';
 import '../widgets/product_card.dart';
 import '../widgets/rate_history_card.dart';
+import 'compare_screen.dart';
 import 'glossary_screen.dart';
 
 /// Stateful: 계산기에 넣은 금액이 이 화면 안에서만 바뀌어서 (관심 상품은 FavoriteProvider)
@@ -83,7 +84,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final saved = favorites.contains(product);
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        actions: [
+          TextButton.icon(
+            onPressed: () => startCompare(context, product),
+            icon: const Icon(Icons.compare_arrows, size: 20),
+            label: Text(say(context, '비교', '견줘 보기')),
+            style: TextButton.styleFrom(foregroundColor: AppColors.text),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: Column(
         children: [
           Expanded(

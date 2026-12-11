@@ -13,6 +13,7 @@ import 'screens/start_screen.dart';
 import 'viewmodels/favorite_provider.dart';
 import 'viewmodels/product_provider.dart';
 import 'viewmodels/profile_provider.dart';
+import 'viewmodels/browse_provider.dart';
 import 'viewmodels/search_provider.dart';
 
 Future<void> main() async {
@@ -57,6 +58,7 @@ class DonWorryApp extends StatelessWidget {
         ChangeNotifierProvider(
             create: (_) => FavoriteProvider(store: store, remote: _userData)),
         ChangeNotifierProvider(create: (_) => SearchProvider(store: store)),
+        ChangeNotifierProvider(create: (_) => BrowseProvider(store: store)),
         ChangeNotifierProvider(
           create: (context) {
             final products = ProductProvider(repository ?? _defaultRepository());

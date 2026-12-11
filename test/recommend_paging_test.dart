@@ -6,6 +6,7 @@ import 'package:donworry/screens/search_screen.dart';
 import 'package:donworry/viewmodels/favorite_provider.dart';
 import 'package:donworry/viewmodels/product_provider.dart';
 import 'package:donworry/viewmodels/profile_provider.dart';
+import 'package:donworry/viewmodels/browse_provider.dart';
 import 'package:donworry/viewmodels/search_provider.dart';
 import 'package:donworry/widgets/product_card.dart';
 import 'package:flutter/material.dart';
@@ -69,6 +70,7 @@ Future<void> pumpList(WidgetTester tester) async {
       ChangeNotifierProvider.value(value: profile),
       ChangeNotifierProvider(create: (_) => FavoriteProvider()),
       ChangeNotifierProvider(create: (_) => SearchProvider()),
+      ChangeNotifierProvider(create: (_) => BrowseProvider()),
       ChangeNotifierProvider(create: (_) => ProductProvider(FakeRepository(products))),
     ],
     child: const MaterialApp(home: Scaffold(body: RecommendScreen())),

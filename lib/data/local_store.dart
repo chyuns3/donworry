@@ -18,6 +18,7 @@ class LocalStore {
   static const _profileServerId = 'profileServerId';
   static const _favoriteServerIds = 'favoriteServerIds';
   static const _recentSearches = 'recentSearches';
+  static const _browse = 'browse';
 
   /// 진단에 쓴 나이와 설문 점수. 성향은 이 값으로 다시 계산한다 (규칙이 바뀌어도 맞게).
   ({int age, Map<String, int> scores})? readProfile() {
@@ -83,6 +84,20 @@ class LocalStore {
   Future<void> writeRecentSearches(List<String> words) =>
       _prefs.setStringList(_recentSearches, words);
 
+  /// 추천 목록에서 고른 분류와 순서 ({for, filters, sort})
+  Map<String, dynamic>? readBrowse() {
+    final raw = _prefs.getString(_browse);
+    if (raw == null) return null;
+    try {
+      return jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> writeBrowse(Map<String, dynamic> value) =>
+      _prefs.setString(_browse, jsonEncode(value));
+
   /// 내 정보의 '처음부터 다시 하기'
   Future<void> clear() async {
     await _prefs.remove(_profile);
@@ -91,5 +106,6 @@ class LocalStore {
     await _prefs.remove(_profileServerId);
     await _prefs.remove(_favoriteServerIds);
     await _prefs.remove(_recentSearches);
+    await _prefs.remove(_browse);
   }
 }

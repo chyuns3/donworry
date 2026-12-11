@@ -8,6 +8,7 @@ import '../app/theme.dart';
 import '../logic/recommender.dart';
 import '../models/product.dart';
 import '../models/profile.dart';
+import '../viewmodels/browse_provider.dart';
 import '../viewmodels/product_provider.dart';
 import '../viewmodels/profile_provider.dart';
 import '../widgets/buttons.dart';
@@ -85,7 +86,8 @@ class RecommendScreen extends StatelessWidget {
 /// 분류 버튼 + 나눠 보여 주기.
 /// 처음 6개 → 끝에 닿으면 '불러오는 중'을 잠깐 보이고 6개씩 더 → 18개를 넘으면 '더 많은 상품 보기'.
 /// (상품은 이미 다 받아 와 있다. 한 번에 길게 늘어놓지 않으려고 나눠 보여 준다.)
-/// Stateful: 고른 분류와 지금까지 보여 준 개수가 이 화면 안에서만 바뀌어서
+/// 고른 분류와 순서는 BrowseProvider가 휴대폰에 기억한다 (다시 열어도 그대로).
+/// Stateful: 전체보기와 지금까지 보여 준 개수는 이 화면 안에서만 바뀌어서
 class _ProductList extends StatefulWidget {
   const _ProductList({
     super.key,
@@ -113,7 +115,6 @@ class _ProductListState extends State<_ProductList> {
   /// 끝에 닿아 저절로 더 불러오는 것은 여기까지 (그 뒤는 '더 많은 상품 보기')
   static const maxAutoPages = 3;
 
-  late Set<ProductFilter> _filters = Browse.defaults(widget.profile);
   bool _showAll = false;
   int _shown = pageSize;
   bool _loadingMore = false;
@@ -121,10 +122,9 @@ class _ProductListState extends State<_ProductList> {
   @override
   void didUpdateWidget(_ProductList old) {
     super.didUpdateWidget(old);
-    // 다시 진단하면 처음 선택도 새 설문으로
+    // 다시 진단하면 처음 선택도 새 설문으로 (분류는 BrowseProvider.syncTo가 맞춘다)
     if (old.profile.type != widget.profile.type ||
         old.profile.emergency != widget.profile.emergency) {
-      _filters = Browse.defaults(widget.profile);
       _showAll = false;
       _shown = pageSize;
     }
@@ -135,16 +135,19 @@ class _ProductListState extends State<_ProductList> {
     _loadingMore = false;
   }
 
+  BrowseProvider get _browse => context.read<BrowseProvider>();
+
   void _toggle(ProductFilter f) {
+    final filters = _browse.filters;
     setState(() {
       if (_showAll) {
         // 전체보기에서 하나를 누르면 그것만 본다
         _showAll = false;
-        _filters = {f};
-      } else if (_filters.contains(f)) {
-        _filters = {..._filters}..remove(f);
+        _browse.setFilters({f});
+      } else if (filters.contains(f)) {
+        _browse.setFilters({...filters}..remove(f));
       } else {
-        _filters = {..._filters, f};
+        _browse.setFilters({...filters, f});
       }
       _resetPaging();
     });
@@ -153,7 +156,16 @@ class _ProductListState extends State<_ProductList> {
   void _toggleAll() {
     setState(() {
       _showAll = !_showAll;
-      if (!_showAll) _filters = Browse.defaults(widget.profile);
+      if (!_showAll) _browse.reset(widget.profile);
+      _resetPaging();
+    });
+  }
+
+  Future<void> _pickSort() async {
+    final picked = await showSortSheet(context, _browse.sort);
+    if (picked == null || !mounted) return;
+    setState(() {
+      _browse.setSort(picked);
       _resetPaging();
     });
   }
@@ -174,7 +186,7 @@ class _ProductListState extends State<_ProductList> {
     final easy = EasyMode.of(context);
     return [
       for (final f in ProductFilter.values)
-        if (_filters.contains(f)) easy ? f.easyLabel : f.label,
+        if (context.read<BrowseProvider>().filters.contains(f)) easy ? f.easyLabel : f.label,
     ].join(' · ');
   }
 
@@ -182,7 +194,10 @@ class _ProductListState extends State<_ProductList> {
   Widget build(BuildContext context) {
     final profile = widget.profile;
     final easy = EasyMode.of(context);
-    final list = Browse.list(widget.all, profile, _filters, showAll: _showAll);
+    final browse = context.watch<BrowseProvider>()..syncTo(profile);
+    final filters = browse.filters;
+    final list =
+        Browse.list(widget.all, profile, filters, showAll: _showAll, sort: browse.sort);
     final visible = list.take(_shown).toList();
     final pagesShown = (_shown / pageSize).ceil();
     // 순위(금리 상승 보너스 포함)와 상관없이 세후 금리가 가장 높은 상품에만 '가장 유리해요'
@@ -309,8 +324,7 @@ class _ProductListState extends State<_ProductList> {
             const SizedBox(width: 4),
             Flexible(
               child: Text(
-                '${dotDate(widget.asOf)} 기준${widget.isSample ? ' · 예시 금리' : ''}'
-                ' · ${say(context, '추천 비율이 큰 것부터', '나에게 맞는 것부터')}',
+                '${dotDate(widget.asOf)} 기준${widget.isSample ? ' · 예시 금리' : ''}',
                 style: AppText.caption,
               ),
             ),
@@ -327,7 +341,7 @@ class _ProductListState extends State<_ProductList> {
             for (final f in ProductFilter.values)
               _FilterChip(
                 label: easy ? f.easyLabel : f.label,
-                selected: _showAll || _filters.contains(f),
+                selected: _showAll || filters.contains(f),
                 onTap: () => _toggle(f),
               ),
             _FilterChip(
@@ -345,7 +359,20 @@ class _ProductListState extends State<_ProductList> {
             style: AppText.caption.copyWith(color: AppColors.warn),
           ),
         ],
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
+        // 몇 개인지와 순서 바꾸기를 한 줄에
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                say(context, '상품 ${list.length}개', '${list.length}곳'),
+                style: AppText.caption,
+              ),
+            ),
+            _SortButton(sort: browse.sort, onTap: _pickSort),
+          ],
+        ),
+        const SizedBox(height: 8),
         ...items,
         end,
         const SizedBox(height: 12),
@@ -408,6 +435,85 @@ class _FilterChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// '추천순 ▾' 처럼 지금 순서를 보여 주고, 누르면 순서를 고르는 창을 연다.
+class _SortButton extends StatelessWidget {
+  const _SortButton({required this.sort, required this.onTap});
+
+  final ProductSort sort;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final easy = EasyMode.of(context);
+    return Semantics(
+      button: true,
+      label: '순서: ${sort.label}, 바꾸기',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.swap_vert, size: 16, color: AppColors.textSub),
+              const SizedBox(width: 4),
+              Text(
+                easy ? sort.easyLabel : sort.label,
+                style: AppText.caption.copyWith(
+                  color: AppColors.text,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 순서 고르기 창. 고른 순서를 돌려준다 (닫으면 null).
+Future<ProductSort?> showSortSheet(BuildContext context, ProductSort current) {
+  return showModalBottomSheet<ProductSort>(
+    context: context,
+    builder: (context) {
+      final easy = EasyMode.of(context);
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Text(say(context, '순서', '어떤 순서로 볼까요'), style: AppText.heading),
+              ),
+              for (final s in ProductSort.values)
+                ListTile(
+                  title: Text(
+                    easy ? s.easyLabel : s.label,
+                    style: AppText.label.copyWith(
+                      color: s == current ? AppColors.accent : AppColors.text,
+                      fontWeight: s == current ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                  trailing: s == current
+                      ? const Icon(Icons.check, color: AppColors.accent)
+                      : null,
+                  selected: s == current,
+                  onTap: () => Navigator.of(context).pop(s),
+                ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// 목록 끝의 '불러오는 중'. 이 줄이 그려지면(끝에 닿으면) onShown으로 더 불러온다.

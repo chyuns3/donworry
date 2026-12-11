@@ -23,6 +23,33 @@ enum ProductFilter {
       };
 }
 
+/// 목록 순서. 추천순은 성향·금리 상승을 함께 본 순서, 나머지는 금리만 본다.
+/// 우대 조건을 다 채우기 어려운 사람에게는 기본 금리순이 더 쓸모 있다.
+enum ProductSort {
+  recommend('추천순', '나에게 맞는 순'),
+  maxRate('최대 금리순', '이자 많이 주는 순'),
+  baseRate('기본 금리순', '조건 없이 주는 이자 순');
+
+  const ProductSort(this.label, this.easyLabel);
+
+  final String label;
+  final String easyLabel;
+
+  /// 기본 금리: 우대 금리를 뺀 금리 (기본 금리가 따로 없는 상품은 금리 그대로)
+  static double baseOf(Product p) => p.baseRate ?? p.rate;
+
+  int compare(Product a, Product b, Profile profile) => switch (this) {
+        recommend => Recommender.compare(a, b, profile),
+        maxRate => _desc(a.rate, b.rate, a, b),
+        baseRate => _desc(baseOf(a), baseOf(b), a, b),
+      };
+
+  static int _desc(double x, double y, Product a, Product b) {
+    final c = y.compareTo(x);
+    return c != 0 ? c : a.name.compareTo(b.name);
+  }
+}
+
 /// 분류별 보기와 검색. 화면과 떼어 단위 테스트로 판정한다.
 class Browse {
   Browse._();
@@ -48,6 +75,7 @@ class Browse {
     Profile profile,
     Set<ProductFilter> filters, {
     bool showAll = false,
+    ProductSort sort = ProductSort.recommend,
   }) {
     final kinds = showAll ? ProductFilter.values.toSet() : filters;
     final picked = all
@@ -55,10 +83,11 @@ class Browse {
         .where((p) => kinds.contains(ProductFilter.of(p)))
         .toList();
     final fits = picked.where((p) => !Recommender.aboveProfile(p, profile)).toList()
-      ..sort((a, b) => Recommender.compare(a, b, profile));
+      ..sort((a, b) => sort.compare(a, b, profile));
     final above = showAll
         ? (picked.where((p) => Recommender.aboveProfile(p, profile)).toList()
           ..sort((a, b) {
+            if (sort != ProductSort.recommend) return sort.compare(a, b, profile);
             final byRisk = a.risk.compareTo(b.risk);
             return byRisk != 0 ? byRisk : b.rate.compareTo(a.rate);
           }))
@@ -75,7 +104,9 @@ class Browse {
     final savings = fits.where((p) => p.kind.isSaving && p.kind != ProductKind.parking);
     final invests = fits.where((p) => !p.kind.isSaving);
     final rest = fits.where((p) => p.kind != ProductKind.parking);
-    final savingsFirst = rest.isEmpty || rest.first.kind.isSaving;
+    // 금리순에서는 예금·적금을 먼저 (투자 상품의 기대 수익률은 약속된 금리가 아니어서)
+    final savingsFirst =
+        sort != ProductSort.recommend || rest.isEmpty || rest.first.kind.isSaving;
     return [
       ...parking,
       if (savingsFirst) ...[...savings, ...invests] else ...[...invests, ...savings],
