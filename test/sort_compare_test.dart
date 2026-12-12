@@ -84,22 +84,6 @@ void main() {
     });
   });
 
-  test('쉬운 말 한 줄: 받는 돈으로, 투자 상품은 없음', () {
-    final s = saving('s', 12, 2, maxMonthly: 50000);
-    expect(Recommender.easyGain(s, neutral), startsWith('한 달 5만 원씩 1년 넣으면 세금 떼고 이자 '));
-    const d = Product(
-        id: 'd', name: '예금', provider: '가', kind: ProductKind.deposit, risk: 1, rate: 3, summary: '');
-    // 100만 원 × 3% = 30,000원, 세금 15.4% 떼면 25,380원
-    expect(Recommender.easyGain(d, neutral), '100만 원 넣으면 1년 뒤 세금 떼고 이자 25,380원');
-    // 이 금리를 주는 한도가 50만 원이면 50만 원으로 계산
-    const capped = Product(
-        id: 'p', name: '통장', provider: '가', kind: ProductKind.parking, risk: 1, rate: 7,
-        rateUpTo: 500000, summary: '');
-    expect(Recommender.easyGain(capped, neutral), startsWith('50만 원 넣으면 1년 뒤'));
-    final etf = mockProducts.firstWhere((p) => !p.kind.isSaving);
-    expect(Recommender.easyGain(etf, neutral), isNull);
-  });
-
   test('비교 후보: 같은 분류, 자기 자신은 빼고', () {
     final s = mockProducts.firstWhere((p) => p.kind == ProductKind.savings);
     final c = compareCandidates(mockProducts, s, neutral);

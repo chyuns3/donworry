@@ -201,11 +201,6 @@ class _CompactHeadline extends StatelessWidget {
               ),
           ],
         ),
-        // 쉬운 말 모드: 퍼센트보다 와닿게 받는 돈으로 한 줄
-        if ((easy ? Recommender.easyGain(p, profile) : null) case final gain?) ...[
-          const SizedBox(height: 4),
-          Text(keepWords(gain), style: AppText.caption.copyWith(color: AppColors.textSub)),
-        ],
         if (tags.isNotEmpty) ...[
           const SizedBox(height: 10),
           Wrap(
@@ -442,7 +437,6 @@ class ProductCard extends StatelessWidget {
       p.name,
       '${p.provider} ${easy ? p.kind.easyLabel : p.kind.label}',
       Recommender.rateText(p, profile, easy: easy),
-      if (easy) ?Recommender.easyGain(p, profile),
       riskLabel(p.risk, easy: easy),
       if (!p.depositProtected) easy ? '넣은 돈보다 줄어들 수 있어요' : '원금 손실 가능',
       if (p.minAge != null) '만 ${p.minAge}세부터',

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import '../app/format.dart';
 import '../models/product.dart';
 import '../models/profile.dart';
@@ -215,23 +213,6 @@ class Recommender {
       gross: gross.round(),
       tax: noTax ? 0 : (gross * taxRate).round(),
     );
-  }
-
-  /// 쉬운 말 모드 카드의 한 줄: 퍼센트 대신 받는 돈으로.
-  /// 예금·파킹통장은 100만 원(이 금리 한도가 더 작으면 한도만큼)을 맡겼을 때, 적금은 한 달 10만 원씩(한도가 더 작으면 한도만큼) 넣었을 때,
-  /// 최대 금리로 세금을 뗀 이자. 투자 상품은 약속된 이자가 없어서 null.
-  static String? easyGain(Product p, Profile? profile) {
-    if (!p.kind.isSaving) return null;
-    final when = p.months == 12 ? '1년' : '${p.months}개월';
-    if (p.kind == ProductKind.savings) {
-      final monthly = math.min(p.maxMonthly ?? 100000, 100000);
-      final net = interest(p, monthly, profile).net;
-      return '한 달 ${manWon(monthly)}씩 $when 넣으면 세금 떼고 이자 ${won(net)}';
-    }
-    // 이 금리를 주는 금액에 한도가 있으면 그 한도만큼만 (부풀려 보이지 않게)
-    final amount = math.min(p.rateUpTo ?? 1000000, 1000000);
-    final net = interest(p, amount, profile).net;
-    return '${manWon(amount)} 넣으면 $when 뒤 세금 떼고 이자 ${won(net)}';
   }
 
   /// 나쁜 해에 줄어들 수 있는 정도 (위험 등급별 어림값, 과거 큰 하락을 단순하게 묶은 값)
