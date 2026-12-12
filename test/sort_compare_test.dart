@@ -128,5 +128,8 @@ void main() {
     expect(findTextContaining('한 달 10만 원씩'), findsOneWidget);
     expect(findText('30만 원'), findsOneWidget);
     expect(findText('없음'), findsOneWidget);
+    // 맨 위 요약: 이자가 더 많은 쪽, 그리고 기본 금리는 반대쪽이 높으니 그 이야기도
+    expect(findTextContaining('적금 a 쪽이 이자를'), findsOneWidget);
+    expect(findTextContaining('우대 조건을 못 채우면 적금 b 쪽이 더 나아요'), findsOneWidget);
   });
 }

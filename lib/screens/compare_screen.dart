@@ -167,6 +167,28 @@ class CompareScreen extends StatelessWidget {
       _Row(say(context, '가입 조건', '누가 들 수 있나'), joinRule(left), joinRule(right)),
     ];
 
+    // 가장 중요한 차이를 맨 위에 한두 문장으로
+    String short(Product p) => p.name.length > 12 ? '${p.name.substring(0, 12)}…' : p.name;
+    final summary = <String>[];
+    if (saving) {
+      final diff = net(left) - net(right);
+      if (diff != 0) {
+        final win = diff > 0 ? left : right;
+        summary.add(say(context, '같은 돈이면 ${short(win)} 쪽이 이자를 ${won(diff.abs())} 더 줘요',
+            '같은 돈이면 ${short(win)} 쪽이 이자를 ${won(diff.abs())} 더 줘요'));
+      }
+      final baseDiff = ProductSort.baseOf(left).compareTo(ProductSort.baseOf(right));
+      final rateDiff = left.rate.compareTo(right.rate);
+      if (baseDiff != 0 && rateDiff != 0 && baseDiff != rateDiff) {
+        final safe = baseDiff > 0 ? left : right;
+        summary.add(say(context, '우대 조건을 못 채우면 ${short(safe)} 쪽이 더 나아요',
+            '조건을 못 채우면 ${short(safe)} 쪽이 더 나아요'));
+      }
+    } else if (left.risk != right.risk) {
+      final calm = left.risk < right.risk ? left : right;
+      summary.add(say(context, '${short(calm)} 쪽이 덜 위험해요', '${short(calm)} 쪽이 덜 위험해요'));
+    }
+
     return Scaffold(
       appBar: AppBar(title: Text(say(context, '상품 비교', '견줘 보기'))),
       body: ListView(
@@ -182,12 +204,46 @@ class CompareScreen extends StatelessWidget {
               ],
             ),
           ),
+          if (summary.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            AppCard(
+              color: AppColors.accentSoft,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final line in summary)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 2),
+                            child: Icon(Icons.lightbulb_outline, size: 18, color: AppColors.accent),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              keepWords(line),
+                              style: AppText.body.copyWith(
+                                color: AppColors.text,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           AppCard(
             child: Column(
               children: [
                 for (var i = 0; i < rows.length; i++) ...[
-                  if (i > 0) const Divider(height: 24, color: AppColors.line),
+                  if (i > 0) const Divider(height: 20, color: AppColors.line),
                   _RowView(row: rows[i]),
                 ],
               ],
@@ -251,27 +307,51 @@ class _RowView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget value(String text, bool good) => Text(
-          keepWords(text),
-          style: AppText.label.copyWith(
-            fontSize: 16,
-            fontWeight: good ? FontWeight.w700 : FontWeight.w500,
-            color: good ? AppColors.accent : AppColors.text,
-          ),
-        );
+    // 더 나은 쪽은 파란 바탕 + 체크, 못한 쪽은 흐리게. 차이가 없으면 둘 다 보통 글씨.
+    final decided = row.better != 0;
+    Widget value(String text, bool good) {
+      final label = Text(
+        keepWords(text),
+        style: AppText.label.copyWith(
+          fontSize: 16,
+          fontWeight: good ? FontWeight.w700 : FontWeight.w500,
+          color: good
+              ? AppColors.accent
+              : (decided ? AppColors.textMuted : AppColors.text),
+        ),
+      );
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: good ? AppColors.accentSoft : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: good
+            ? Row(
+                children: [
+                  const Icon(Icons.check_circle, size: 16, color: AppColors.accent),
+                  const SizedBox(width: 4),
+                  Flexible(child: label),
+                ],
+              )
+            : label,
+      );
+    }
     return Semantics(
-      label: '${row.label}: 왼쪽 ${row.left}, 오른쪽 ${row.right}',
+      label: '${row.label}: 왼쪽 ${row.left}, 오른쪽 ${row.right}'
+          '${row.better > 0 ? ', 왼쪽이 나아요' : row.better < 0 ? ', 오른쪽이 나아요' : ''}',
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(keepWords(row.label), style: AppText.caption),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: value(row.left, row.better > 0)),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
               Expanded(child: value(row.right, row.better < 0)),
             ],
           ),
