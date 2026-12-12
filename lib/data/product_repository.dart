@@ -1,3 +1,4 @@
+import '../models/market_stats.dart';
 import '../models/product.dart';
 import 'mock_products.dart';
 
@@ -13,6 +14,9 @@ abstract class ProductRepository {
 
   /// 자료 출처 (예시 데이터면 빈 글)
   String get source => '';
+
+  /// 돈워리 자체 통계. 없으면 null (예시 데이터에는 없다).
+  Future<MarketStats?> fetchStats();
 }
 
 /// API 연결 전 임시 구현. 로딩 상태가 보이도록 조금 기다렸다가 돌려준다.
@@ -34,5 +38,12 @@ class MockProductRepository implements ProductRepository {
   Future<List<Product>> fetchProducts() async {
     await Future<void>.delayed(delay);
     return mockProducts;
+  }
+
+  /// 예시 데이터는 몇 개뿐이라 통계를 내지 않는다.
+  @override
+  Future<MarketStats?> fetchStats() async {
+    await Future<void>.delayed(delay);
+    return null;
   }
 }

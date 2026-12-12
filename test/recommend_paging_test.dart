@@ -1,4 +1,5 @@
 import 'package:donworry/data/product_repository.dart';
+import 'package:donworry/models/market_stats.dart';
 import 'package:donworry/models/product.dart';
 import 'package:donworry/screens/all_products_screen.dart';
 import 'package:donworry/screens/recommend_screen.dart';
@@ -31,6 +32,9 @@ class FakeRepository implements ProductRepository {
 
   @override
   Future<List<Product>> fetchProducts() async => products;
+
+  @override
+  Future<MarketStats?> fetchStats() async => null;
 }
 
 /// 예금 25개 + 위험한 코인 1개

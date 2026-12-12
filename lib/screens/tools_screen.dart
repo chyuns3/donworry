@@ -9,6 +9,7 @@ import 'fraud_check_screen.dart';
 import 'glossary_screen.dart';
 import 'goal_screen.dart';
 import 'share_screen.dart';
+import 'stats_screen.dart';
 
 /// 도구 탭: 추천 밖에서 돈 걱정을 덜어 주는 작은 도구들. 카드 하나에 한 가지 일.
 /// Stateless: 도구 카드 목록이 고정이고 누르면 다른 화면으로 가기만 해서
@@ -41,6 +42,14 @@ class ToolsScreen extends StatelessWidget {
         caption: say(context, '진단 결과와 관심 상품을 글로 정리해 복사해요',
             '내 결과를 글로 만들어 드려요. 복사해서 가족에게 보내세요'),
         page: () => const ShareScreen(),
+      ),
+      _Tool(
+        icon: Icons.bar_chart_rounded,
+        color: AppColors.accent,
+        title: say(context, '숫자로 보는 예금·적금', '예금·적금, 숫자로 보기'),
+        caption: say(context, '금감원 상품 전체로 평균 금리와 우대 조건을 세어 봤어요',
+            '은행과 저축은행이 보통 이자를 얼마나 주는지 보여 드려요'),
+        page: () => const StatsScreen(),
       ),
       _Tool(
         icon: Icons.menu_book_outlined,

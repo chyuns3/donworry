@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../models/market_stats.dart';
 import '../models/product.dart';
 import 'product_repository.dart';
 
@@ -64,5 +65,17 @@ class JsonServerProductRepository implements ProductRepository {
     return list
         .map((e) => Product.fromJson(e as Map<String, dynamic>))
         .toList(growable: false);
+  }
+
+  /// GET /stats. db.json을 통계 없이 만들었으면(404) null.
+  @override
+  Future<MarketStats?> fetchStats() async {
+    final res = await _client.get(Uri.parse('$baseUrl/stats')).timeout(timeout);
+    if (res.statusCode == 404) return null;
+    if (res.statusCode != 200) {
+      throw http.ClientException('HTTP ${res.statusCode}', res.request?.url);
+    }
+    final json = jsonDecode(utf8.decode(res.bodyBytes));
+    return json is Map<String, dynamic> && json.isNotEmpty ? MarketStats.fromJson(json) : null;
   }
 }

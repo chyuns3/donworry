@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../data/product_repository.dart';
+import '../models/market_stats.dart';
 import '../models/product.dart';
 
 class ProductProvider extends ChangeNotifier {
@@ -15,6 +16,7 @@ class ProductProvider extends ChangeNotifier {
 
   void useSample() {
     _repository = MockProductRepository();
+    _stats = null;
     reload();
   }
   late Future<List<Product>> _future;
@@ -25,6 +27,16 @@ class ProductProvider extends ChangeNotifier {
   DateTime get asOf => _repository.asOf;
   bool get isSample => _repository.isSample;
   String get source => _repository.source;
+
+  Future<MarketStats?>? _stats;
+
+  /// 통계 화면이 쓴다. 처음 열 때 한 번 받고, reloadStats로 다시 받는다.
+  Future<MarketStats?> get stats => _stats ??= _repository.fetchStats();
+
+  void reloadStats() {
+    _stats = _repository.fetchStats();
+    notifyListeners();
+  }
 
   void reload() {
     _future = _repository.fetchProducts();
