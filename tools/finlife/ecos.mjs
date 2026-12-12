@@ -8,6 +8,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
+import { forApp, withMarket } from './stats.mjs';
+
 const ROOT = new URL('../../', import.meta.url);
 const MONTHS = 24;
 
@@ -96,6 +98,11 @@ async function main() {
     if (!s) continue;
     p.market = { label: s.label, source: market.source, points: s.points };
     n++;
+  }
+  // 돈워리 통계에 '시중 평균보다 기본 금리가 높은 상품 비율'을 더한다
+  const statsUrl = new URL('tools/finlife/stats.json', ROOT);
+  if (existsSync(statsUrl)) {
+    db.stats = forApp(withMarket(JSON.parse(readFileSync(statsUrl, 'utf8')), market));
   }
   writeFileSync(dbUrl, `${JSON.stringify(db, null, 2)}\n`);
   console.log(`시중 평균 금리: 예금·적금 ${n}개에 붙임`);

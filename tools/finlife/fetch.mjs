@@ -7,6 +7,7 @@
 // json-server가 읽고, 앱은 json-server에서 상품을 받는다.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { addSnapshot, toProducts, topByRate } from './convert.mjs';
+import { buildStats, forApp } from './stats.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const read = (path) => JSON.parse(readFileSync(new URL(path, ROOT), 'utf8'));
@@ -69,6 +70,9 @@ async function main() {
   const parking = read('tools/finlife/parking.json');
   let savingsProducts;
   let meta;
+  // 돈워리 자체 통계 (받은 상품 전부로 계산). 키 없이 만들 때는 마지막으로 계산한 것을 쓴다.
+  const statsUrl = new URL('tools/finlife/stats.json', ROOT);
+  let stats = existsSync(statsUrl) ? JSON.parse(readFileSync(statsUrl, 'utf8')) : null;
 
   if (sample) {
     savingsProducts = read('tools/finlife/sample_savings.json');
@@ -106,6 +110,9 @@ async function main() {
     for (const p of savingsProducts) p.rateHistory = history[p.id] ?? [];
     const days = new Set(Object.values(history).flat().map((h) => h.date));
     console.log(`금리 기록: 상품 ${Object.keys(history).length}개, ${days.size}일치`);
+    stats = buildStats(all, savingsProducts, today());
+    writeFileSync(statsUrl, `${JSON.stringify(stats, null, 2)}\n`);
+    console.log(`통계: 성인 가입 가능 ${stats.n}개 (아이 전용 ${stats.excludedForKids}개 뺌)`);
     meta = {
       asOf: today(),
       sample: false,
@@ -119,6 +126,8 @@ async function main() {
   const db = {
     meta,
     products: [...parking, ...savingsProducts, ...investments],
+    // ecos.mjs가 시중 평균과 견준 값을 더해 다시 쓴다
+    ...(stats ? { stats: forApp(stats) } : {}),
     profiles: old.profiles ?? [],
     favorites: old.favorites ?? [],
   };

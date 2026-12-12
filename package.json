@@ -7,7 +7,7 @@
     "data": "node tools/finlife/fetch.mjs && node tools/finlife/ecos.mjs && node tools/finlife/logos.mjs",
     "data:sample": "node tools/finlife/fetch.mjs --sample",
     "server": "json-server --watch db.json --port 3000",
-    "test:data": "node --test tools/finlife/convert.test.mjs tools/finlife/logos.test.mjs tools/finlife/ecos.test.mjs",
+    "test:data": "node --test tools/finlife/convert.test.mjs tools/finlife/logos.test.mjs tools/finlife/ecos.test.mjs tools/finlife/stats.test.mjs",
     "logos": "node tools/finlife/logos.mjs",
     "market": "node tools/finlife/ecos.mjs"
   },
