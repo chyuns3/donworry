@@ -1,5 +1,6 @@
 import 'package:donworry/app/easy.dart';
 import 'package:donworry/data/product_repository.dart';
+import 'package:donworry/logic/rate_change.dart';
 import 'package:donworry/models/market_stats.dart';
 import 'package:donworry/models/product.dart';
 import 'package:donworry/screens/stats_screen.dart';
@@ -43,6 +44,36 @@ final statsJson = <String, dynamic>{
     },
   ],
   'marketSource': '한국은행 경제통계시스템(ECOS), 신규취급액 기준',
+  'changes': {
+    'dates': ['2026-12-10', '2026-12-12', '2026-12-15'],
+    'sinceFirst': {
+      'from': '2026-12-10',
+      'n': 676,
+      'up': 20,
+      'down': 40,
+      'topUp': [
+        {
+          'name': '정기적금',
+          'provider': '진주저축은행',
+          'kind': 'savings',
+          'before': 3.5,
+          'after': 3.8,
+          'diff': 0.3,
+        },
+      ],
+      'topDown': [
+        {
+          'name': '정기예금',
+          'provider': '동양저축은행',
+          'kind': 'deposit',
+          'before': 4.35,
+          'after': 3.96,
+          'diff': -0.39,
+        },
+      ],
+    },
+    'sinceLast': {'from': '2026-12-12', 'n': 676, 'up': 15, 'down': 28},
+  },
 };
 
 class _Repo implements ProductRepository {
@@ -87,6 +118,58 @@ void main() {
     expect(outOfTen(0.75), 8);
   });
 
+  test('금리 변화: 기록이 하루뿐이면 없고, 많은 쪽을 한 문장으로', () {
+    final c = MarketStats.fromJson(statsJson).changes!;
+    expect(c.days, 3);
+    expect(c.topDown.single.diff, closeTo(-0.39, 1e-9));
+    expect(
+      MarketStats.fromJson({
+        ...statsJson,
+        'changes': {
+          'dates': ['2026-12-15'],
+          'sinceFirst': null,
+        },
+      }).changes,
+      isNull,
+    );
+    expect(
+      MarketStats.fromJson({...statsJson}..remove('changes')).changes,
+      isNull,
+    );
+    final more = RateChanges(
+      days: 2,
+      from: DateTime(2026, 12, 10),
+      n: 3,
+      up: 2,
+      down: 1,
+      topUp: const [],
+      topDown: const [],
+    );
+    expect(changeSummary(more), '12월 10일 이후 금리를 내린 상품보다 올린 상품이 많아요');
+    expect(changeSummary(more, easy: true), '12월 10일 이후 이자를 내린 곳보다 올린 곳이 많아요');
+  });
+
+  test('관심 상품의 마지막 금리 변화', () {
+    Product with_(List<RatePoint> h) => Product(
+      id: 'x',
+      name: 'x',
+      provider: 'p',
+      kind: ProductKind.deposit,
+      risk: 1,
+      rate: 3.47,
+      summary: '',
+      rateHistory: h,
+    );
+    expect(rateChangeText(with_(const [RatePoint('2026-12-10', 3.5)])), isNull);
+    final p = with_(const [
+      RatePoint('2026-12-10', 3.5),
+      RatePoint('2026-12-12', 3.48),
+      RatePoint('2026-12-15', 3.47),
+    ]);
+    expect(rateChangeText(p), '최고 금리 3.48% → 3.47% (12월 15일)');
+    expect(rateChangeText(p, easy: true), '이자를 내렸어요 3.48% → 3.47% (12월 15일)');
+  });
+
   test('추천 목록의 기본 금리가 전체보다 낮으면 조건을 확인하라고 한다', () {
     final s = MarketStats.fromJson(statsJson);
     expect(pickedInsight(s), contains('기본 금리는 전체 평균보다 낮아요'));
@@ -98,7 +181,7 @@ void main() {
   });
 
   testWidgets('통계 화면: 권역 막대, 시중 평균 비교, 추천과 전체, 출처', (tester) async {
-    tester.view.physicalSize = const Size(1080, 3200);
+    tester.view.physicalSize = const Size(1080, 6000);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -115,10 +198,21 @@ void main() {
     expect(findTextContaining('66개는 나이 조건'), findsOneWidget);
     expect(findTextContaining('돈워리가 직접 계산'), findsOneWidget);
     expect(findTextContaining('정부 공식 통계가 아니에요'), findsOneWidget);
+    // 금리 변화 (쌓은 기록 3번)
+    expect(findTextContaining('기록(3번)'), findsOneWidget);
+    expect(findText('20개'), findsOneWidget);
+    expect(findText('40개'), findsOneWidget);
+    expect(findText('12월 10일 이후 금리를 올린 상품보다 내린 상품이 많아요'), findsOneWidget);
+    expect(
+      findTextContaining('지난번(12월 12일) 받은 뒤로는 15개 오르고 28개 내렸어요'),
+      findsOneWidget,
+    );
+    expect(findText('진주저축은행 · 정기적금'), findsOneWidget);
+    expect(findText('4.35% → 3.96%'), findsOneWidget);
   });
 
   testWidgets('쉬운 말 모드에서는 쉬운 낱말로', (tester) async {
-    tester.view.physicalSize = const Size(1080, 3200);
+    tester.view.physicalSize = const Size(1080, 6000);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -168,8 +262,11 @@ void main() {
       ),
     );
     await settle(tester);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -1500));
-    await settle(tester);
-    expect(tester.takeException(), isNull);
+    // 끝까지 내리며 넘침을 본다
+    for (var i = 0; i < 4; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+    }
   });
 }

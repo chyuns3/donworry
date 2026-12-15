@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../app/easy.dart';
 import '../app/motion.dart';
 import '../app/theme.dart';
+import '../logic/rate_change.dart';
 import '../logic/recommender.dart';
 import '../models/product.dart';
 import '../viewmodels/favorite_provider.dart';
@@ -45,7 +46,11 @@ class _SwitchRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 AnimatedSwitcher(
                   duration: Motion.of(context, Motion.base),
-                  child: Text(caption, key: ValueKey(caption), style: AppText.caption),
+                  child: Text(
+                    caption,
+                    key: ValueKey(caption),
+                    style: AppText.caption,
+                  ),
                 ),
               ],
             ),
@@ -165,10 +170,8 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
     await _favorites.store?.writeFavoriteIds(const []);
     await profile.reset();
     if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      fadeRoute<void>(const StartScreen()),
-      (_) => false,
-    );
+    Navigator.of(context)
+        .pushAndRemoveUntil(fadeRoute<void>(const StartScreen()), (_) => false);
   }
 
   void _remove(Product product) {
@@ -197,6 +200,9 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
       profile,
       easy: EasyMode.of(context),
     );
+    final changeText = rateChangeText(product, easy: EasyMode.of(context));
+    final change = lastRateChange(product);
+    final rateUp = change != null && change.after.rate > change.before.rate;
     return SizeTransition(
       sizeFactor: curved,
       child: FadeTransition(
@@ -208,9 +214,8 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
             borderRadius: BorderRadius.circular(14),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                fadeRoute<void>(ProductDetailScreen(product: product)),
-              ),
+              onTap: () => Navigator.of(context)
+                  .push(fadeRoute<void>(ProductDetailScreen(product: product))),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 14, 8, 14),
                 child: Row(
@@ -225,6 +230,28 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
                             '${product.provider} · $rate',
                             style: AppText.caption,
                           ),
+                          // 지난번 받은 뒤 금리가 바뀌었으면 알려 준다 (돈워리가 쌓은 기록)
+                          if (changeText != null)
+                            Row(
+                              children: [
+                                Icon(
+                                  rateUp
+                                      ? Icons.arrow_upward_rounded
+                                      : Icons.arrow_downward_rounded,
+                                  size: 14,
+                                  color: AppColors.accent,
+                                ),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(
+                                    changeText,
+                                    style: AppText.caption.copyWith(
+                                      color: AppColors.accent,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
                     ),
@@ -267,11 +294,16 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
                 const SizedBox(height: 4),
                 Text(
                   profile.type.label,
-                  style: AppText.title.copyWith(fontSize: 22, color: AppColors.accent),
+                  style: AppText.title.copyWith(
+                    fontSize: 22,
+                    color: AppColors.accent,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  EasyMode.of(context) ? profile.type.easySummary : profile.type.summary,
+                  EasyMode.of(context)
+                      ? profile.type.easySummary
+                      : profile.type.summary,
                   style: AppText.body,
                 ),
                 const SizedBox(height: 2),
@@ -284,7 +316,9 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
                         label: '다시 진단하기',
                         tone: ButtonTone.neutral,
                         height: 48,
-                        onPressed: () => Navigator.of(context).push(fadeRoute<void>(const SurveyScreen())),
+                        onPressed: () =>
+                            Navigator.of(context)
+                                .push(fadeRoute<void>(const SurveyScreen())),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -293,9 +327,9 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
                         label: '가족에게 보내기',
                         tone: ButtonTone.neutral,
                         height: 48,
-                        onPressed: () => Navigator.of(context).push(
-                          fadeRoute<void>(const ShareScreen()),
-                        ),
+                        onPressed: () =>
+                            Navigator.of(context)
+                                .push(fadeRoute<void>(const ShareScreen())),
                       ),
                     ),
                   ],
@@ -335,7 +369,8 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
             padding: const EdgeInsets.fromLTRB(20, 4, 12, 4),
             child: _SwitchRow(
               title: '다크패턴 예시 켜기 (발표용)',
-              caption: '켜면 설문 마지막의 광고 수신 동의가 미리 체크된 채로 나와요. '
+              caption:
+                  '켜면 설문 마지막의 광고 수신 동의가 미리 체크된 채로 나와요. '
                   '실제로 광고를 보내지 않아요',
               value: profileProvider.darkPatternDemo,
               onChanged: profileProvider.setDarkPatternDemo,

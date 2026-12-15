@@ -26,6 +26,27 @@ String pickedInsight(MarketStats s, {bool easy = false}) {
   return easy ? '추천 목록은 조건 없이 받는 이자도 전체 평균보다 많아요' : '추천 목록은 기본 금리도 전체 평균보다 높아요';
 }
 
+String _md(DateTime d) => '${d.month}월 ${d.day}일';
+
+/// 금리 변화 한 문장: 오른 상품과 내린 상품 중 어느 쪽이 많은지
+String changeSummary(RateChanges c, {bool easy = false}) {
+  final since = '${_md(c.from)} 이후';
+  if (c.up == 0 && c.down == 0) {
+    return easy ? '$since 이자가 바뀐 상품이 없어요' : '$since 금리가 바뀐 상품이 없어요';
+  }
+  if (c.down > c.up) {
+    return easy
+        ? '$since 이자를 올린 곳보다 내린 곳이 많아요'
+        : '$since 금리를 올린 상품보다 내린 상품이 많아요';
+  }
+  if (c.up > c.down) {
+    return easy
+        ? '$since 이자를 내린 곳보다 올린 곳이 많아요'
+        : '$since 금리를 내린 상품보다 올린 상품이 많아요';
+  }
+  return easy ? '$since 올린 곳과 내린 곳이 같아요' : '$since 오른 상품과 내린 상품 수가 같아요';
+}
+
 /// 도구 탭의 '숫자로 보는 예금·적금'.
 /// 금감원에 올라온 12개월 예금·적금 전부를 돈워리가 세어 본 통계를 보여 준다 (계산은 tools/finlife/stats.mjs).
 /// Stateless: 통계는 ProductProvider가 받아 두고, 이 화면은 그리기만 해서
@@ -114,7 +135,18 @@ class _StatsView extends StatelessWidget {
           _Legend(easy: easy),
         ],
       ),
-      // 2. 시중 평균과 견주기
+      // 2. 금리 변화 (돈워리가 쌓은 기록)
+      if (s.changes case final c?)
+        _Section(
+          title: say(context, '금리가 바뀐 상품', '이자가 바뀐 상품'),
+          caption: say(
+            context,
+            '금감원은 지난 금리를 주지 않아서, 돈워리가 자료를 받을 때마다 쌓은 기록(${c.days}번)으로 셌어요. 우대 조건을 채운 최고 금리 기준이에요',
+            '돈워리가 자료를 받을 때마다 적어 둔 기록(${c.days}번)으로 셌어요',
+          ),
+          children: [_ChangesView(changes: c, easy: easy)],
+        ),
+      // 3. 시중 평균과 견주기
       if (s.versusMarket.isNotEmpty)
         _Section(
           title: say(context, '시중 평균보다 높은 상품', '보통보다 이자를 더 주는 곳'),
@@ -127,7 +159,7 @@ class _StatsView extends StatelessWidget {
             for (final v in s.versusMarket) _ShareRow(v: v, easy: easy),
           ],
         ),
-      // 3. 추천 목록 vs 전체
+      // 4. 추천 목록 vs 전체
       _Section(
         title: say(context, '돈워리 추천 목록과 전체', '추천 목록은 어떤가요'),
         children: [
@@ -149,7 +181,7 @@ class _StatsView extends StatelessWidget {
           ),
         ],
       ),
-      // 4. 가입 조건
+      // 5. 가입 조건
       _Section(
         title: say(context, '가입 조건이 있는 상품', '아무나 못 드는 상품'),
         children: [
@@ -213,6 +245,149 @@ String _month(String ym) {
   return parts.length == 2
       ? '${parts[0]}년 ${int.tryParse(parts[1]) ?? parts[1]}월'
       : ym;
+}
+
+class _ChangesView extends StatelessWidget {
+  const _ChangesView({required this.changes, required this.easy});
+
+  final RateChanges changes;
+  final bool easy;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = changes;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _MoveCount(
+                icon: Icons.arrow_upward_rounded,
+                color: AppColors.accent,
+                label: easy ? '올린 곳' : '오른 상품',
+                count: c.up,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _MoveCount(
+                icon: Icons.arrow_downward_rounded,
+                color: AppColors.textSub,
+                label: easy ? '내린 곳' : '내린 상품',
+                count: c.down,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text(
+          keepWords(changeSummary(c, easy: easy)),
+          style: AppText.body.copyWith(fontSize: 15),
+        ),
+        if (c.lastFrom case final last? when last.isAfter(c.from))
+          Text(
+            keepWords(
+              '지난번(${_md(last)}) 받은 뒤로는 ${c.lastUp}개 오르고 ${c.lastDown}개 내렸어요',
+            ),
+            style: AppText.caption,
+          ),
+        if (c.topUp.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Text(easy ? '많이 올린 곳' : '많이 오른 상품', style: AppText.caption),
+          const SizedBox(height: 4),
+          for (final m in c.topUp) _MoveRow(move: m),
+        ],
+        if (c.topDown.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(easy ? '많이 내린 곳' : '많이 내린 상품', style: AppText.caption),
+          const SizedBox(height: 4),
+          for (final m in c.topDown) _MoveRow(move: m),
+        ],
+      ],
+    );
+  }
+}
+
+class _MoveCount extends StatelessWidget {
+  const _MoveCount({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.count,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: '$label $count개',
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: AppColors.bg,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 16, color: color),
+                const SizedBox(width: 4),
+                Flexible(child: Text(label, style: AppText.caption)),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text('$count개', style: AppText.figureSmall.copyWith(color: color)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MoveRow extends StatelessWidget {
+  const _MoveRow({required this.move});
+
+  final RateMove move;
+
+  @override
+  Widget build(BuildContext context) {
+    final change = '${pct(move.before)}% → ${pct(move.after)}%';
+    return Semantics(
+      label: '${move.provider} ${move.name}, $change',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${move.provider} · ${move.name}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.label.copyWith(fontSize: 14),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              change,
+              style: AppText.caption.copyWith(
+                color: move.diff > 0 ? AppColors.accent : AppColors.textSub,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _Section extends StatelessWidget {
