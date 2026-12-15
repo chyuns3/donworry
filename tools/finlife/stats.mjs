@@ -104,6 +104,62 @@ export function withMarket(stats, market) {
   return { ...stats, versusMarket, marketSource: market?.source ?? '' };
 }
 
+/** 기록에서 그날 금리 (기록은 바뀐 날만 남기므로, 그날까지의 마지막 값) */
+export function rateOn(points, date) {
+  let rate = null;
+  for (const p of points ?? []) if (p.date <= date) rate = p.rate;
+  return rate;
+}
+
+function countMoves(adults, history, from) {
+  const moves = [];
+  for (const p of adults) {
+    const before = rateOn(history[p.id], from);
+    if (before == null) continue; // 그날에는 없던 상품
+    moves.push({ name: p.name, provider: p.provider, kind: p.kind, before, after: p.rate, diff: round(p.rate - before) });
+  }
+  return {
+    from,
+    n: moves.length,
+    up: moves.filter((m) => m.diff > 0).length,
+    down: moves.filter((m) => m.diff < 0).length,
+    moves,
+  };
+}
+
+/**
+ * 돈워리가 받을 때마다 쌓은 금리 기록(rate_history.json)으로 본 최고 금리 변화.
+ * finlife는 지난 금리를 주지 않아서, 처음 받은 날부터만 셀 수 있다.
+ * - 처음 기록한 날 → 오늘: 오른·내린 상품 수와 가장 많이 오른·내린 상품 3개씩
+ * - 지난번 받은 날 → 오늘: 오른·내린 상품 수
+ */
+export function buildChanges(all, history, today) {
+  const dates = [...new Set(Object.values(history).flat().map((h) => h.date))].sort();
+  const past = dates.filter((d) => d < today);
+  if (!past.length) return { dates, sinceFirst: null, sinceLast: null };
+  const adults = all.filter(forAdults);
+  const first = countMoves(adults, history, past[0]);
+  const last = countMoves(adults, history, past.at(-1));
+  // 한 금융사가 셋을 다 채우지 않게 금융사마다 하나씩
+  const pick = (list) => {
+    const seen = new Set();
+    return list.filter((m) => !seen.has(m.provider) && seen.add(m.provider)).slice(0, 3);
+  };
+  const byDiff = [...first.moves].sort((a, b) => b.diff - a.diff);
+  return {
+    dates,
+    sinceFirst: {
+      from: first.from,
+      n: first.n,
+      up: first.up,
+      down: first.down,
+      topUp: pick(byDiff.filter((m) => m.diff > 0)),
+      topDown: pick(byDiff.filter((m) => m.diff < 0).reverse()),
+    },
+    sinceLast: { from: last.from, n: last.n, up: last.up, down: last.down },
+  };
+}
+
 /** db.json에 넣을 모양: 상품별 숫자 목록(baseRates)은 뺀다. */
 export function forApp(stats) {
   return { ...stats, groups: stats.groups.map(({ baseRates, ...g }) => g) };

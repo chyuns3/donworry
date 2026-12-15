@@ -7,7 +7,7 @@
 // json-server가 읽고, 앱은 json-server에서 상품을 받는다.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { addSnapshot, toProducts, topByRate } from './convert.mjs';
-import { buildStats, forApp } from './stats.mjs';
+import { buildChanges, buildStats, forApp } from './stats.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const read = (path) => JSON.parse(readFileSync(new URL(path, ROOT), 'utf8'));
@@ -110,7 +110,7 @@ async function main() {
     for (const p of savingsProducts) p.rateHistory = history[p.id] ?? [];
     const days = new Set(Object.values(history).flat().map((h) => h.date));
     console.log(`금리 기록: 상품 ${Object.keys(history).length}개, ${days.size}일치`);
-    stats = buildStats(all, savingsProducts, today());
+    stats = { ...buildStats(all, savingsProducts, today()), changes: buildChanges(all, history, today()) };
     writeFileSync(statsUrl, `${JSON.stringify(stats, null, 2)}\n`);
     console.log(`통계: 성인 가입 가능 ${stats.n}개 (아이 전용 ${stats.excludedForKids}개 뺌)`);
     meta = {
