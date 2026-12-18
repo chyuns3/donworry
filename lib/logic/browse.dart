@@ -8,7 +8,7 @@ enum ProductFilter {
   deposit('예금', '예금'),
   savings('적금', '적금'),
   parking('입출금', '언제든 꺼내는 통장'),
-  invest('고위험', '줄 수 있는 상품');
+  invest('고위험', '돈이 줄 수 있는 상품');
 
   const ProductFilter(this.label, this.easyLabel);
 
