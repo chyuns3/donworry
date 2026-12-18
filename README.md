@@ -37,7 +37,7 @@ GAI3008-01 응용모바일프로그래밍 기말 프로젝트 · 개인 과제
 | FutureBuilder 4상태 | `lib/screens/recommend_screen.dart` | 로딩(회색 자리) · 오류(다시 불러오기 / 예시 데이터로 보기) · 빈 · 데이터 |
 | Provider (ChangeNotifier) | `lib/viewmodels/` `ProfileProvider` · `ProductProvider` · `FavoriteProvider` | 성향을 결과·추천·상세·내 정보가 함께 씀, 관심 상품을 상세와 내 정보가 함께 씀 |
 | json-server 0.17.4 읽기·쓰기 | `db.json`, `package.json`(`npm run server`), `lib/data/json_server_repository.dart`, `lib/data/user_data_repository.dart` | 읽기 `GET /meta`·`/products` / 쓰기 진단 `POST /profiles`·다시 진단 `PATCH /profiles/:id`, 관심 상품 `POST`·`DELETE /favorites/:id` |
-| 애니메이션 + 동작 줄이기 | `lib/app/motion.dart`, `lib/widgets/product_card.dart`(Hero) | `MediaQuery.disableAnimations`가 켜지면 모든 움직임 0 |
+| 애니메이션 + 동작 줄이기 | `lib/app/motion.dart`, `lib/widgets/product_card.dart`(Hero) | Android '애니메이션 삭제'(`disableAnimations`)나 iOS '동작 줄이기'(`reduceMotion`)가 켜지면 모든 움직임 0 |
 | 공공 데이터 (앱 밖에서) | `tools/finlife/` | 금감원 finlife(예금·적금·금융회사), 한국은행 ECOS(시중 평균 금리) → `db.json` |
 
 패키지: `provider`, `http`, `shared_preferences`(진단 답·관심 상품·보기 설정을 휴대폰에도 저장해 서버가 꺼져도 동작)
@@ -109,7 +109,7 @@ flowchart LR
 
 - 목록 → 상세 상품 카드 **Hero**: 어느 상품을 눌렀는지 맥락을 잇는다 (`lib/widgets/product_card.dart`)
 - 계산기 이자 숫자가 굴러가며 바뀜: 금액을 바꾼 결과를 알린다 (`product_detail_screen.dart`)
-- 휴대폰의 '동작 줄이기'가 켜지면 `Motion.of()`가 모든 길이를 0으로 만든다 (`lib/app/motion.dart`)
+- 휴대폰의 '동작 줄이기'가 켜지면 `Motion.of()`가 모든 길이를 0으로 만든다 (`lib/app/motion.dart`). Android는 `disableAnimations`, iOS는 `reduceMotion`만 켜지므로 둘 다 본다 (12주 과제에서 엔진 소스로 확인, `test/motion_test.dart`)
 
 ## 5. 검증과 고찰
 
@@ -142,7 +142,7 @@ flowchart LR
 
 ### 테스트
 
-- `flutter test` 108개: 통계 화면(4상태, 쉬운 말, 작은 화면 넘침, 금리 변화), 관심 상품 금리 변화 문구, 분류·검색 규칙, 순서 바꾸기와 고른 분류 기억, 상품 비교(전체보기가 아니면 성향보다 위험한 상품 없음), 6개씩 나눠 보이기와 더 보기 버튼, json-server 쓰기(POST→PATCH→DELETE, 404면 다시 POST, 서버가 꺼져도 휴대폰 저장, 빠르게 담았다 빼도 서버에 찌꺼기 없음), 페르소나 3명 오추천 0건, 성향별 순위, 금리 상승 보너스 한도, 파킹통장 조건, 작은 화면(360px)+큰 글씨 전체 화면 넘침, 설문 이전·X 버튼 등
+- `flutter test` 111개: 동작 줄이기(Android·iOS 신호 3개), 통계 화면(4상태, 쉬운 말, 작은 화면 넘침, 금리 변화), 관심 상품 금리 변화 문구, 분류·검색 규칙, 순서 바꾸기와 고른 분류 기억, 상품 비교(전체보기가 아니면 성향보다 위험한 상품 없음), 6개씩 나눠 보이기와 더 보기 버튼, json-server 쓰기(POST→PATCH→DELETE, 404면 다시 POST, 서버가 꺼져도 휴대폰 저장, 빠르게 담았다 빼도 서버에 찌꺼기 없음), 페르소나 3명 오추천 0건, 성향별 순위, 금리 상승 보너스 한도, 파킹통장 조건, 작은 화면(360px)+큰 글씨 전체 화면 넘침, 설문 이전·X 버튼 등
 - `npm run test:data` 26개: finlife 변환(나이·한도·첫 거래·판매 한정 읽기), 로고, ECOS 변환, 자체 통계(평균·가운데값, 아이 전용 빼기, 시중 평균 비교, 금리 기록으로 본 변화)
 
 ### 실기기 · 사용자 리뷰
@@ -218,4 +218,4 @@ npm run test:data              # 데이터 변환 테스트
 | 고침 | 실제 finlife 응답을 보니 한 달 한도가 글이 아니라 `max_limit` 칸에 있어 변환을 고침, '가장 유리해요'가 순위 1등에 붙던 것을 세후 금리 1등으로, 계산기가 한 달 한도를 넘겨 계산하던 것, 설문 자동 넘김이 스크린리더 사용자의 읽던 자리를 바꾸던 것 |
 | 버림 | 실제 상품의 지난 금리를 지어내기(자료가 없음), 실제 은행 이름에 지어낸 파킹통장 금리 붙이기, 앱이 실행 중에 은행 사이트에서 로고 받기, 앱이 금감원 API를 직접 부르기(키 노출) |
 
-AI 규칙: [AGENTS.md](AGENTS.md) · 계획: [docs/goal.md](docs/goal.md) · 확장: [docs/menu.md](docs/menu.md) · 진행 기록: [docs/progress.md](docs/progress.md) · 발표 근거: [docs/evidence.md](docs/evidence.md) · 스토어 페이지: [docs/store.md](docs/store.md)
+AI 규칙: [AGENTS.md](AGENTS.md) · 계획: [docs/goal.md](docs/goal.md) · 확장: [docs/menu.md](docs/menu.md) · 진행 기록: [docs/progress.md](docs/progress.md) · 발표 근거: [docs/evidence.md](docs/evidence.md) · 스토어 페이지: [docs/store.md](docs/store.md) · [이미지](docs/store_page/store_page.png) · 등록정보·출시 계획: [docs/store-listing.md](docs/store-listing.md) · 포트폴리오: [docs/portfolio.md](docs/portfolio.md)
