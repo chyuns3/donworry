@@ -464,9 +464,12 @@ class Recommender {
   static String _easyReason(Product p, Profile profile, {bool best = false}) {
     final bestText = best ? ' 보여 드린 것 중 이자를 가장 많이 줘요.' : '';
     if (p.kind.isSaving) {
-      final example = interest(p, 1000000, profile);
+      // 적금은 한 달 한도가 100만 원보다 작으면 한도만큼 넣는다고 계산한다 (못 넣는 돈으로 이자를 부풀리지 않게)
+      final limit = p.maxMonthly;
+      final amount = p.kind == ProductKind.savings && limit != null && limit < 1000000 ? limit : 1000000;
+      final example = interest(p, amount, profile);
       final per = p.kind == ProductKind.savings
-          ? '매달 100만 원씩 ${p.months}달 넣으면'
+          ? '매달 ${manWon(amount)}씩 ${p.months}달 넣으면'
           : '100만 원을 ${p.months}달 맡기면';
       final head = isTaxFree(p, profile)
           ? '만 65세가 넘어서 이자에 세금을 안 내요.'

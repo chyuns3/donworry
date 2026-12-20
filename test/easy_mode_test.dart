@@ -1,7 +1,9 @@
 import 'package:donworry/data/mock_products.dart';
+import 'package:donworry/app/format.dart';
 import 'package:donworry/logic/recommender.dart';
 import 'package:donworry/logic/survey.dart';
 import 'package:donworry/main.dart';
+import 'package:donworry/models/product.dart';
 import 'package:donworry/models/profile.dart';
 import 'package:donworry/models/risk.dart';
 import 'package:donworry/viewmodels/profile_provider.dart';
@@ -57,5 +59,24 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(findTextContaining('3분이면 찾아 드려요'), findsOneWidget);
+  });
+
+  test('쉬운 말 적금 설명은 한 달 한도보다 많이 넣는다고 계산하지 않는다', () {
+    const profile = Profile(age: 72, type: RiskType.stable);
+    const limited = Product(
+      id: 'lim',
+      name: '한도 적금',
+      provider: '가은행',
+      kind: ProductKind.savings,
+      risk: 1,
+      rate: 6,
+      summary: '',
+      maxMonthly: 300000,
+    );
+    final easy = Recommender.reason(limited, profile, easy: true);
+    expect(easy, contains('매달 30만 원씩'));
+    expect(easy, isNot(contains('100만 원')));
+    final expected = Recommender.interest(limited, 300000, profile).net;
+    expect(easy, contains(won(expected)));
   });
 }
