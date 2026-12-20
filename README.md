@@ -109,7 +109,7 @@ flowchart LR
 
 - 목록 → 상세 상품 카드 **Hero**: 어느 상품을 눌렀는지 맥락을 잇는다 (`lib/widgets/product_card.dart`)
 - 계산기 이자 숫자가 굴러가며 바뀜: 금액을 바꾼 결과를 알린다 (`product_detail_screen.dart`)
-- 돈 모으는 순서 칸의 돼지 저금통: 동전 하나가 들어가고 단계만큼(1/3·2/3·가득) 차올라 "지금 단계까지 모았다"를 글보다 먼저 알린다. 저금통·동전은 직접 그린 SVG 세 겹(`assets/illust`, `lib/widgets/piggy_bank.dart`). 동작 줄이기면 찬 모습만 바로 보여 준다
+- 돈 모으는 순서 칸의 돼지 저금통: 원화 동전 하나가 입구로 쏙 들어가고 저금통이 살짝 출렁인 뒤, 단계만큼 안의 동전이 보인다(1단계 비어 있음 → 2단계 몇 개 → 3단계 바닥부터 쌓이고 둘레에도 떨어짐). "지금 단계까지 모았다"를 글보다 먼저 알린다. 저금통·동전은 직접 그린 SVG(`assets/illust`, `lib/widgets/piggy_bank.dart`). 동작 줄이기면 다 쌓인 모습만 바로 보여 준다
 - 휴대폰의 '동작 줄이기'가 켜지면 `Motion.of()`가 모든 길이를 0으로 만든다 (`lib/app/motion.dart`). Android는 `disableAnimations`, iOS는 `reduceMotion`만 켜지므로 둘 다 본다 (12주 과제에서 엔진 소스로 확인, `test/motion_test.dart`)
 
 ## 5. 검증과 고찰
