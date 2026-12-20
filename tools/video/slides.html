@@ -47,6 +47,8 @@
   .img { flex: none; display: flex; align-items: center; justify-content: center; max-width: 600px; }
   .img img { max-width: 600px; max-height: 720px; border-radius: 24px; }
   .review { grid-template-columns: 150px 1fr 50px 1.2fr; }
+  .body.wide { flex-direction: column; gap: 36px; }
+  .body.wide .img, .body.wide .img img { max-width: 1640px; max-height: 600px; }
   .slide.center { align-items: center; justify-content: center; text-align: center; }
   .slide.center h1 { font-size: 96px; }
   .slide.center .img img { max-height: 520px; margin-top: 40px; }
@@ -110,7 +112,7 @@ function build(b) {
     const img = sl.image ? `<div class="img"><img src="${esc(sl.image)}"></div>` : '';
     frame.innerHTML = `<div class="slide ${center ? 'center' : ''}">
       ${sl.eyebrow ? `<div class="eyebrow">${esc(sl.eyebrow)}</div>` : ''}<h1>${esc(sl.heading)}</h1>
-      ${center ? img : `<div class="body"><div class="builds ${allGrid ? 'grid2' : ''}">${sl.builds.map((b, i) => `<div class="b ${i < base + shown - base && i < shown ? '' : 'hidden'}">${build(b)}</div>`).join('')}</div>${img}</div>`}
+      ${center ? img : `<div class="body ${sl.image && sl.builds.length <= 1 ? 'wide' : ''}"><div class="builds ${allGrid ? 'grid2' : ''}">${sl.builds.map((b, i) => `<div class="b ${i < base + shown - base && i < shown ? '' : 'hidden'}">${build(b)}</div>`).join('')}</div>${img}</div>`}
       </div>${center ? '' : '<div class="brand">돈워리</div>'}`;
     frame.dataset.base = base;
   }

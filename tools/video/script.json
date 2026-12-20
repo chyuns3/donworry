@@ -620,7 +620,7 @@
       "slide": {
         "eyebrow": "④ 알리기",
         "heading": "스토어 페이지",
-        "image": "../../docs/store_page/store_page.png",
+        "image": "/docs/store_page/store_page.png",
         "builds": [
           {
             "type": "note",

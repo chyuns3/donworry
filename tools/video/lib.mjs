@@ -35,14 +35,17 @@ const TYPES = {
   '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8', '.log': 'text/plain; charset=utf-8',
 };
 
-/** dir 아래 파일을 그대로 내주는 서버. handler가 true를 돌려주면 그 요청은 끝난 것 */
+/** dir 아래 파일을 그대로 내주는 서버. handler가 true를 돌려주면 그 요청은 끝난 것.
+ *  /docs/ 로 시작하면 저장소의 docs 폴더에서 내준다 (슬라이드의 스토어 이미지 등) */
 export function serveStatic(dir, port, handler) {
   const server = createServer(async (req, res) => {
     try {
       if (handler && (await handler(req, res))) return;
       const url = new URL(req.url, 'http://x');
-      let path = normalize(join(dir, decodeURIComponent(url.pathname)));
-      if (!path.startsWith(normalize(dir))) { res.writeHead(403).end(); return; }
+      const docs = url.pathname.startsWith('/docs/') && dir === HERE;
+      const base = docs ? join(ROOT, 'docs') : dir;
+      let path = normalize(join(base, decodeURIComponent(docs ? url.pathname.slice(5) : url.pathname)));
+      if (!path.startsWith(normalize(base))) { res.writeHead(403).end(); return; }
       if (existsSync(path) && statSync(path).isDirectory()) path = join(path, 'index.html');
       if (!existsSync(path)) { res.writeHead(404).end('not found'); return; }
       const size = statSync(path).size;
