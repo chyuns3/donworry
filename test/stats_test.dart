@@ -269,4 +269,21 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+
+  testWidgets('"10개 중 2개"는 좁은 화면·큰 글씨에서도 한 줄', (tester) async {
+    tester.view.physicalSize = const Size(360 * 3, 6000 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(size: Size(360, 6000), textScaler: TextScaler.linear(1.3)),
+        child: _app(_Repo(() async => MarketStats.fromJson(statsJson))),
+      ),
+    );
+    await settle(tester);
+    final text = find.text('10개 중 2개');
+    expect(text, findsOneWidget);
+    // 한 줄 높이: 13 × 1.45 × 1.3 ≈ 24.5 (두 줄이면 49)
+    expect(tester.getSize(text).height, lessThan(30));
+  });
 }

@@ -597,14 +597,19 @@ class _ShareRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
+            // 한 줄로: 좁은 화면·큰 글씨에서는 줄바꿈 대신 조금 작게
             SizedBox(
-              width: 64,
-              child: Text(
-                text,
-                textAlign: TextAlign.right,
-                style: AppText.caption.copyWith(
-                  color: AppColors.text,
-                  fontWeight: FontWeight.w600,
+              width: 76,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  text,
+                  maxLines: 1,
+                  style: AppText.caption.copyWith(
+                    color: AppColors.text,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
