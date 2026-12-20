@@ -41,38 +41,44 @@ class PiggyBank extends StatefulWidget {
   /// 단계별 크기 (가로, 세로). 가로가 조금 더 커져 통통해진다.
   static Size scaleFor(int step) => Size(0.86 + 0.07 * step, 0.89 + 0.055 * step);
 
-  /// 단계별 안의 동전. 아래(바닥)부터 그려야 위 동전이 앞에 놓인다.
-  static const inside = <List<PiggyCoin>>[
-    [],
-    [
-      PiggyCoin(66, 132, 28, -8, CoinView.flat),
-      PiggyCoin(92, 134, 28, 6, CoinView.tilt),
-      PiggyCoin(118, 132, 28, -12, CoinView.flat),
-      PiggyCoin(138, 124, 22, 14, CoinView.front),
-      PiggyCoin(100, 121, 26, -20, CoinView.tilt),
-    ],
-    [
-      PiggyCoin(52, 134, 28, 4, CoinView.flat),
-      PiggyCoin(78, 139, 28, -6, CoinView.flat),
-      PiggyCoin(104, 140, 28, 8, CoinView.flat),
-      PiggyCoin(130, 136, 28, -4, CoinView.flat),
-      PiggyCoin(150, 128, 24, 18, CoinView.tilt),
-      PiggyCoin(64, 124, 28, -14, CoinView.tilt),
-      PiggyCoin(90, 126, 28, 10, CoinView.tilt),
-      PiggyCoin(116, 125, 28, -8, CoinView.flat),
-      PiggyCoin(44, 114, 28, 12, CoinView.side),
-      PiggyCoin(136, 118, 22, -16, CoinView.front),
-      PiggyCoin(74, 110, 24, -22, CoinView.front),
-      PiggyCoin(98, 112, 28, 16, CoinView.tilt),
-      PiggyCoin(120, 110, 26, -10, CoinView.flat),
-      PiggyCoin(56, 98, 26, 28, CoinView.tilt),
-      PiggyCoin(84, 96, 28, -10, CoinView.tilt),
-      PiggyCoin(108, 96, 24, 20, CoinView.front),
-      PiggyCoin(70, 82, 26, 6, CoinView.flat),
-      PiggyCoin(94, 80, 26, -14, CoinView.tilt),
-      PiggyCoin(118, 84, 26, -35, CoinView.side),
-    ],
+  /// 단계별 안의 동전. 바닥부터 빈틈없이 쌓아 둔다 (아래부터 그려야 위 동전이 앞에 얹힌다).
+  ///  1단계는 비어 있고, 2단계는 바닥에 낮은 더미, 3단계는 가운데가 봉긋하게 거의 가득.
+  static final inside = <List<PiggyCoin>>[
+    const [],
+    _heap(seed: 2, top: 122, mound: 12),
+    _heap(seed: 5, top: 62, mound: 30),
   ];
+
+  /// 몸(가운데 103,93 · 반지름 67×53) 안에 아래에서 [top]까지 동전 더미를 쌓는다.
+  /// 가장자리는 [mound]만큼 낮아 가운데가 봉긋하다. 눈 둘레는 비운다.
+  static List<PiggyCoin> _heap({required int seed, required double top, required double mound}) {
+    final r = math.Random(seed);
+    final coins = <PiggyCoin>[];
+    var row = 0;
+    for (var y = 146.0; y >= top - 4; y -= 7.5, row++) {
+      final t = (y - 93) / 53;
+      if (t.abs() >= 1) continue;
+      final half = 67 * math.sqrt(1 - t * t) - 4;
+      for (var x = 103 - half + (row.isOdd ? 7 : 0); x <= 103 + half; x += 14) {
+        final cx = x + r.nextDouble() * 6 - 3;
+        final cy = y + r.nextDouble() * 4 - 2;
+        final edge = (cx - 103) / 67;
+        if (cy < top + mound * edge * edge) continue;
+        if ((Offset(cx, cy) - const Offset(141, 80)).distance < 15) continue;
+        final pick = r.nextDouble();
+        final low = y > 128;
+        final view = pick < (low ? 0.5 : 0.3)
+            ? CoinView.flat
+            : pick < (low ? 0.9 : 0.7)
+                ? CoinView.tilt
+                : pick < (low ? 0.95 : 0.88)
+                    ? CoinView.front
+                    : CoinView.side;
+        coins.add(PiggyCoin(cx, cy, 24 + r.nextDouble() * 5, r.nextDouble() * 70 - 35, view));
+      }
+    }
+    return coins;
+  }
 
   /// 가득 찼을 때 저금통 둘레 바닥에 떨어진 동전
   static const around = <PiggyCoin>[
@@ -200,7 +206,8 @@ class _PiggyBankState extends State<PiggyBank> with SingleTickerProviderStateMix
                                 for (var i = 0; i < coins.length; i++)
                                   coins[i].build(
                                     s,
-                                    _part(t, 0.45 + i * 0.02, 0.62 + i * 0.02),
+                                    _part(t, 0.45 + 0.3 * i / coins.length,
+                                        0.62 + 0.3 * i / coins.length),
                                     drop: 6,
                                     opacity: 0.92,
                                     // 위에 있는 동전일수록 더 출렁인다
