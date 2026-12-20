@@ -56,6 +56,3 @@ app.*.map.json
 # json-server (npm)
 node_modules/
 
-# 발표 영상 도구: 만든 영상·녹음은 저장소에 넣지 않는다 (목소리는 개인 정보)
-tools/video/out/
-tools/video/takes/
