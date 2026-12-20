@@ -8,8 +8,9 @@ import '../logic/money_steps.dart';
 import '../models/profile.dart';
 import '../screens/goal_screen.dart';
 import 'common.dart';
+import 'piggy_bank.dart';
 
-/// 돈 모으는 순서 3단계와 지금 단계. 선이 지금 단계까지 차오른다.
+/// 돈 모으는 순서 3단계와 지금 단계. 돼지 저금통이 단계만큼 차고, 선이 지금 단계까지 차오른다.
 class MoneyStepsCard extends StatelessWidget {
   const MoneyStepsCard({super.key, required this.profile});
 
@@ -29,11 +30,25 @@ class MoneyStepsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(say(context, '돈 모으는 순서', '돈은 이 순서로 모아요'), style: AppText.caption),
-            const SizedBox(height: 4),
-            Text(
-              '지금은 ${now + 1}단계 · ${easy ? step.easyTitle : step.title}',
-              style: AppText.heading,
+            Row(
+              children: [
+                PiggyBank(level: (now + 1) / moneySteps.length),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(say(context, '돈 모으는 순서', '돈은 이 순서로 모아요'),
+                          style: AppText.caption),
+                      const SizedBox(height: 4),
+                      Text(
+                        keepWords('지금은 ${now + 1}단계 · ${easy ? step.easyTitle : step.title}'),
+                        style: AppText.heading,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             ExcludeSemantics(child: _Stepper(current: now, easy: easy)),

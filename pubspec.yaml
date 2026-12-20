@@ -37,6 +37,7 @@ dependencies:
   provider: ^6.1.5+1
   shared_preferences: ^2.5.6
   http: ^1.6.0
+  flutter_svg: ^2.6.0
 
 dev_dependencies:
   flutter_test:
@@ -63,6 +64,8 @@ flutter:
   # 금융회사 로고 (npm run data가 받아 둔다. 권리는 각 금융회사에 있음)
   assets:
     - assets/logos/
+    # 돈 모으는 순서 칸의 돼지 저금통·동전 (직접 그린 SVG)
+    - assets/illust/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
