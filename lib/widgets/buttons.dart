@@ -38,7 +38,7 @@ class _PressScaleState extends State<PressScale> {
   }
 }
 
-/// primary: 하려는 일(파랑), neutral: 다른 길(회색), danger: 거절·빼기·지우기(빨강)
+/// primary: 하려는 일(강조색), neutral: 다른 길(회색), danger: 거절·빼기·지우기(빨강)
 enum ButtonTone { primary, neutral, danger }
 
 /// 화면 아래에 크게 놓는 버튼. 비활성일 때는 회색으로 바뀐다.

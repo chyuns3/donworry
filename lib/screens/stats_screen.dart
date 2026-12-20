@@ -419,7 +419,7 @@ class _Section extends StatelessWidget {
   }
 }
 
-/// 한 권역의 기본(진한 파랑) + 우대(연한 파랑) 막대. 0부터 그려 차이를 부풀리지 않는다.
+/// 한 권역의 기본(진한 강조색) + 우대(연한 강조색) 막대. 0부터 그려 차이를 부풀리지 않는다.
 class _RateBar extends StatelessWidget {
   const _RateBar({
     required this.group,

@@ -1,33 +1,36 @@
 import 'package:flutter/material.dart';
 
-/// 색은 회색 계열 하나와 강조색(신뢰의 파랑) 하나를 쓴다.
+/// 색은 따뜻한 회색 계열 하나와 강조색(짙은 청록) 하나를 쓴다.
+/// 처음엔 신뢰의 파랑이었지만 토스와 너무 닮았다는 리뷰(12/20)로 바꿨다.
+/// 청록은 신뢰감을 지키면서 저축·자람을 떠올리게 하고, 돼지 저금통의 분홍·금빛과 어울린다.
+/// 글자는 흰 바탕과 앱 바탕에서 모두 명도 대비 4.5:1 이상 (textMuted 5.5, accent 6.3).
 /// 빨강(warn)은 거절·빼기·지우기 버튼과 손실 경고에만 쓴다.
 /// 위험 등급 색은 의미가 있을 때(배지 점, 비율 막대)만 쓴다.
 class AppColors {
   AppColors._();
 
-  static const bg = Color(0xFFF2F4F7);
+  static const bg = Color(0xFFF5F3EF);
   static const surface = Color(0xFFFFFFFF);
-  static const text = Color(0xFF191F28);
-  static const textSub = Color(0xFF4E5968);
-  static const textMuted = Color(0xFF8B95A1);
-  static const line = Color(0x14191F28);
-  static const lineStrong = Color(0xFFCDD3DB);
-  static const fill = Color(0xFFE9EDF2);
-  static const accent = Color(0xFF1F5FD6);
-  static const accentSoft = Color(0xFFE6EFFD);
-  static const warn = Color(0xFFD63A3A);
-  static const warnSoft = Color(0xFFFDECEC);
+  static const text = Color(0xFF22201C);
+  static const textSub = Color(0xFF57524B);
+  static const textMuted = Color(0xFF6E6860);
+  static const line = Color(0x1422201C);
+  static const lineStrong = Color(0xFFD6D1C9);
+  static const fill = Color(0xFFEDE9E3);
+  static const accent = Color(0xFF0E6B66);
+  static const accentSoft = Color(0xFFE2F1EE);
+  static const warn = Color(0xFFC8322F);
+  static const warnSoft = Color(0xFFFDECEA);
 
   /// 화면 바깥(웹·태블릿에서 휴대폰 너비 밖)
-  static const outside = Color(0xFFE2E7EE);
+  static const outside = Color(0xFFE8E4DD);
 
   static Color risk(int level) => switch (level) {
-        1 => const Color(0xFF1F5FD6),
-        2 => const Color(0xFF2E8FA8),
-        3 => const Color(0xFFC08A1E),
+        1 => const Color(0xFF0E6B66),
+        2 => const Color(0xFF2F6F9F),
+        3 => const Color(0xFFA9761A),
         4 => const Color(0xFFE0702A),
-        _ => const Color(0xFFD63A3A),
+        _ => const Color(0xFFC8322F),
       };
 }
 
@@ -123,7 +126,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.text,
         contentTextStyle: const TextStyle(color: Colors.white, fontSize: 15),
-        actionTextColor: const Color(0xFF9CC2FF),
+        actionTextColor: const Color(0xFF8FD6CF),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       bottomSheetTheme: const BottomSheetThemeData(

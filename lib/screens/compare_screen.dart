@@ -107,7 +107,7 @@ class _PickSheet extends StatelessWidget {
   }
 }
 
-/// 두 상품을 나란히. 항목마다 왼쪽·오른쪽 값을 한 줄에, 더 나은 쪽은 파랑으로.
+/// 두 상품을 나란히. 항목마다 왼쪽·오른쪽 값을 한 줄에, 더 나은 쪽은 강조색으로.
 /// Stateless: 두 상품과 진단은 바뀌지 않고 읽어서 그리기만 해서
 class CompareScreen extends StatelessWidget {
   const CompareScreen({super.key, required this.left, required this.right});
@@ -307,7 +307,7 @@ class _RowView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 더 나은 쪽은 파란 바탕 + 체크, 못한 쪽은 흐리게. 차이가 없으면 둘 다 보통 글씨.
+    // 더 나은 쪽은 강조색 바탕 + 체크, 못한 쪽은 흐리게. 차이가 없으면 둘 다 보통 글씨.
     final decided = row.better != 0;
     Widget value(String text, bool good) {
       final label = Text(

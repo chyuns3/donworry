@@ -12,7 +12,7 @@ import 'common.dart';
 String _monthDay(DateTime d) => '${d.month}월 ${d.day}일';
 
 /// 상품 상세의 '금리 변화 보기'. 누르면 지금까지 기록한 금리를 선 그래프로 보여 준다.
-/// 카드와 같은 숫자(이 사람 기준 세후 최고 금리)를 파란 선으로,
+/// 카드와 같은 숫자(이 사람 기준 세후 최고 금리)를 강조색 선으로,
 /// 한국은행 ECOS 시중 평균 금리(같은 세금 기준)를 회색 점선으로 함께 그린다.
 /// 금감원은 상품별 지난 금리를 주지 않아서, 상품 선은 데이터를 받은 날부터 쌓인다.
 class RateHistoryCard extends StatefulWidget {
@@ -359,7 +359,7 @@ class _LinePainter extends CustomPainter {
       }
     }
 
-    // 이 상품: 파란 선과 점
+    // 이 상품: 강조색 선과 점
     if (mine.length >= 2) {
       final line = Path()..moveTo(at(mine.first).dx, at(mine.first).dy);
       for (final p in mine.skip(1)) {
