@@ -34,6 +34,9 @@ UserDataRepository _defaultUserData() =>
         ? const NoUserDataRepository()
         : JsonServerUserDataRepository();
 
+/// 가로로 긴 화면에서 앱을 보여 줄 최대 너비
+const phoneMaxWidth = 480.0;
+
 class DonWorryApp extends StatelessWidget {
   const DonWorryApp({super.key, this.repository, this.store, this.userData});
 
@@ -86,16 +89,19 @@ class DonWorryApp extends StatelessWidget {
               builder: (context, scale, _) => MediaQuery(
                 data: MediaQuery.of(context)
                     .copyWith(textScaler: TextScaler.linear(scale)),
-                // 웹·태블릿처럼 넓은 화면에서는 휴대폰 너비로 가운데에 보여 준다.
-                child: ColoredBox(
-                  color: AppColors.outside,
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 480),
-                      child: child!,
-                    ),
-                  ),
-                ),
+                // PC 웹처럼 가로로 긴 화면에서만 휴대폰 너비로 가운데에 보여 준다.
+                // 세로 화면(휴대폰·에뮬레이터 세로 모드)은 너비가 넓어도 꽉 채운다.
+                child: MediaQuery.sizeOf(context).width > MediaQuery.sizeOf(context).height
+                    ? ColoredBox(
+                        color: AppColors.outside,
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: phoneMaxWidth),
+                            child: child!,
+                          ),
+                        ),
+                      )
+                    : child!,
               ),
             ),
           ),
