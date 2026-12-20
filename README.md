@@ -148,7 +148,7 @@ flowchart LR
 
 ### 실기기 · 사용자 리뷰
 
-- 실기기: 개발 PC가 Windows이고 휴대폰이 iPhone이라 iOS 빌드(Xcode 필요)를 할 수 없어, Android APK를 에뮬레이터(BlueStacks)에서 실행한다 (교수님 의견). 설치 사진·30초 영상: _녹화 후 추가_
+- 실기기: 개발 PC가 Windows이고 휴대폰이 iPhone이라 iOS 빌드(Xcode 필요)를 할 수 없어, Android APK를 에뮬레이터(BlueStacks)에서 실행한다 (교수님 의견). 설치 사진: [BlueStacks에 설치됨](docs/screenshots/09_bluestacks_installed.jpg) · [BlueStacks에서 실행](docs/screenshots/10_bluestacks_running.jpg) (12/21, `app-debug.apk`). 30초 데모: 발표 영상의 '사회 초년생' 시연 장면
 - 사용자 리뷰 2~3명: [docs/reviews.md](docs/reviews.md) (반영 · 보류 · 안 함)
 
 ### 알려진 한계

@@ -60,6 +60,5 @@ try {
   await browser.close();
   app.close();
   store.close();
-  json.kill();
-  try { execFileSync('cmd', ['/c', `for /f "tokens=5" %p in ('netstat -ano ^| findstr :3000 ^| findstr LISTENING') do taskkill /PID %p /F`], { stdio: 'ignore' }); } catch {}
+  if (process.platform === 'win32') { try { execFileSync('taskkill', ['/T', '/F', '/PID', String(json.pid)], { stdio: 'ignore' }); } catch {} } else json.kill();
 }
