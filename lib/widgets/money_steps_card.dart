@@ -32,7 +32,7 @@ class MoneyStepsCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                PiggyBank(step: now),
+                PiggyBank(key: ValueKey(now), step: now),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

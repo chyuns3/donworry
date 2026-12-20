@@ -1,107 +1,196 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../app/motion.dart';
 
-/// 돈 모으는 단계만큼 원화 동전이 쌓이는 돼지 저금통.
+/// 돈 모으는 단계만큼 원화 동전이 쌓이고, 단계가 높을수록 조금씩 통통해지는 돼지 저금통.
 ///
-/// 왜 움직이나: 동전 하나가 저금통 입구로 쏙 들어가고 저금통이 살짝 출렁인 뒤
-/// 안의 동전이 보이며 "지금 단계까지 모았다"를 글보다 먼저 알려 준다.
-/// '동작 줄이기'가 켜져 있으면 동전은 떨어지지 않고 다 쌓인 모습만 바로 보여 준다.
+/// 왜 움직이나:
+///  * 동전 하나가 뒤집히며 저금통 입구로 쏙 들어가고, 저금통이 지난 단계 크기에서
+///    지금 단계 크기로 부풀며 안의 동전이 보인다 → "지금 단계까지 모았다"를 글보다 먼저 알린다.
+///  * 화면을 위아래로 움직이면 안의 동전이 관성으로 살짝 출렁였다 제자리로 돌아온다
+///    → 저금통 안에 진짜 동전이 들어 있는 것처럼 느끼게 한다.
+/// '동작 줄이기'가 켜져 있으면 둘 다 하지 않고 지금 단계 모습만 보여 준다.
 ///
 /// 단계마다 (step):
 ///  0 비상금 마련: 안은 아직 비어 있다 (동전 하나가 막 들어가는 중)
-///  1 목돈 모으기: 동전 몇 개가 바닥에 따로따로, 비쳐 보이게
-///  2 조금 더 불리기: 안에 바닥부터 동전이 쌓이고(얼굴 쪽은 비움), 둘레에도 떨어져 있다
+///  1 목돈 모으기: 바닥에 동전 몇 개가 따로따로, 비쳐 보이게
+///  2 조금 더 불리기: 바닥부터 동전이 쌓이고(얼굴 쪽은 비움), 둘레에도 떨어져 있다
 ///
-/// 그림 (assets/illust, 같은 200×170 칸): piggy_back(다리·꼬리·몸 바탕)
-/// → 몸 모양으로 자른 동전들 + 분홍 막(유리처럼 비쳐 보이게) → piggy_front(테두리·얼굴).
-class PiggyBank extends StatelessWidget {
-  const PiggyBank({super.key, required this.step, this.width = 132});
+/// 그림 (assets/illust): piggy_back(다리·꼬리·몸 바탕) → 몸 모양으로 자른 동전 + 분홍 막
+/// → piggy_front(테두리·얼굴). 동전은 네 각도(앞면·비스듬·누움·옆면) SVG를 섞어 쓴다.
+class PiggyBank extends StatefulWidget {
+  const PiggyBank({super.key, required this.step, this.width = 140});
 
   final int step;
+
+  /// 가장 큰(마지막 단계) 저금통의 너비. 단계가 낮으면 이 안에서 조금 작게 그린다.
   final double width;
 
-  static const _w = 200.0;
-  static const _h = 170.0;
+  static const viewW = 200.0;
+  static const viewH = 170.0;
 
   /// 저금통 입구(동전 구멍)의 가운데
   static const slot = Offset(100, 47);
 
-  static const duration = Duration(milliseconds: 1500);
+  static const duration = Duration(milliseconds: 1700);
 
-  /// 단계별로 안에 보이는 동전 (가운데 x, y, 지름, 기울기°, 눕힘 0~1)
-  static const inside = <List<_Coin>>[
+  /// 단계별 크기 (가로, 세로). 가로가 조금 더 커져 통통해진다.
+  static Size scaleFor(int step) => Size(0.86 + 0.07 * step, 0.89 + 0.055 * step);
+
+  /// 단계별 안의 동전. 아래(바닥)부터 그려야 위 동전이 앞에 놓인다.
+  static const inside = <List<PiggyCoin>>[
     [],
     [
-      _Coin(66, 130, 26, -18, 0.9),
-      _Coin(92, 135, 26, 12, 0.45),
-      _Coin(118, 131, 26, 28, 0.8),
-      _Coin(142, 126, 24, -8, 0.5),
-      _Coin(104, 118, 24, -30, 0.95),
+      PiggyCoin(66, 132, 28, -8, CoinView.flat),
+      PiggyCoin(92, 134, 28, 6, CoinView.tilt),
+      PiggyCoin(118, 132, 28, -12, CoinView.flat),
+      PiggyCoin(138, 124, 22, 14, CoinView.front),
+      PiggyCoin(100, 121, 26, -20, CoinView.tilt),
     ],
     [
-      _Coin(59, 137, 26, 42, 0.95),
-      _Coin(81, 139, 26, -15, 0.95),
-      _Coin(102, 135, 24, -28, 0.85),
-      _Coin(125, 137, 26, -40, 0.95),
-      _Coin(142, 134, 24, -40, 0.95),
-      _Coin(50, 118, 28, -5, 0.55),
-      _Coin(72, 124, 26, 18, 0.85),
-      _Coin(93, 118, 24, -5, 0.7),
-      _Coin(115, 122, 24, 42, 0.7),
-      _Coin(55, 106, 26, 8, 0.7),
-      _Coin(80, 108, 24, -40, 0.45),
-      _Coin(100, 105, 24, 30, 0.45),
-      _Coin(119, 103, 24, -40, 0.45),
-      _Coin(67, 89, 24, 42, 0.85),
-      _Coin(90, 86, 26, -5, 0.7),
-      _Coin(113, 92, 24, 18, 0.45),
-      _Coin(82, 70, 24, -15, 0.55),
-      _Coin(105, 75, 26, 42, 0.85),
+      PiggyCoin(52, 134, 28, 4, CoinView.flat),
+      PiggyCoin(78, 139, 28, -6, CoinView.flat),
+      PiggyCoin(104, 140, 28, 8, CoinView.flat),
+      PiggyCoin(130, 136, 28, -4, CoinView.flat),
+      PiggyCoin(150, 128, 24, 18, CoinView.tilt),
+      PiggyCoin(64, 124, 28, -14, CoinView.tilt),
+      PiggyCoin(90, 126, 28, 10, CoinView.tilt),
+      PiggyCoin(116, 125, 28, -8, CoinView.flat),
+      PiggyCoin(44, 114, 28, 12, CoinView.side),
+      PiggyCoin(136, 118, 22, -16, CoinView.front),
+      PiggyCoin(74, 110, 24, -22, CoinView.front),
+      PiggyCoin(98, 112, 28, 16, CoinView.tilt),
+      PiggyCoin(120, 110, 26, -10, CoinView.flat),
+      PiggyCoin(56, 98, 26, 28, CoinView.tilt),
+      PiggyCoin(84, 96, 28, -10, CoinView.tilt),
+      PiggyCoin(108, 96, 24, 20, CoinView.front),
+      PiggyCoin(70, 82, 26, 6, CoinView.flat),
+      PiggyCoin(94, 80, 26, -14, CoinView.tilt),
+      PiggyCoin(118, 84, 26, -35, CoinView.side),
     ],
   ];
 
   /// 가득 찼을 때 저금통 둘레 바닥에 떨어진 동전
-  static const around = <_Coin>[
-    _Coin(14, 158, 26, -10, 0.45),
-    _Coin(38, 165, 24, 20, 0.5),
-    _Coin(100, 165, 24, 0, 0.45),
-    _Coin(170, 161, 26, 15, 0.5),
-    _Coin(191, 152, 24, -18, 1),
+  static const around = <PiggyCoin>[
+    PiggyCoin(16, 160, 28, 0, CoinView.flat),
+    PiggyCoin(40, 165, 22, -10, CoinView.flat),
+    PiggyCoin(104, 166, 22, 6, CoinView.flat),
+    PiggyCoin(176, 160, 26, 10, CoinView.tilt),
+    PiggyCoin(193, 151, 24, -14, CoinView.front),
   ];
 
   @override
+  State<PiggyBank> createState() => _PiggyBankState();
+}
+
+class _PiggyBankState extends State<PiggyBank> with SingleTickerProviderStateMixin {
+  // 동전 출렁임: 용수철 하나 (d: 밀린 정도, v: 속도). 동전마다 무게를 달리 곱한다.
+  late final Ticker _ticker = createTicker(_tick);
+  double _d = 0;
+  double _v = 0;
+  Duration _last = Duration.zero;
+
+  ScrollPosition? _position;
+  double? _lastPixels;
+
+  static const _stiffness = 170.0;
+  static const _damping = 9.0;
+  static const _maxShift = 7.0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position != _position) {
+      _position?.removeListener(_onScroll);
+      _position = position;
+      _lastPixels = position?.hasPixels == true ? position!.pixels : null;
+      _position?.addListener(_onScroll);
+    }
+  }
+
+  void _onScroll() {
+    final position = _position;
+    if (position == null || !position.hasPixels) return;
+    final pixels = position.pixels;
+    final delta = pixels - (_lastPixels ?? pixels);
+    _lastPixels = pixels;
+    if (delta == 0 || !mounted || Motion.reduced(context)) return;
+    // 화면이 위로 가면(delta > 0) 동전은 관성으로 아래로 밀린다
+    _v = (_v + delta * 4).clamp(-260.0, 260.0);
+    if (!_ticker.isActive) {
+      _last = Duration.zero;
+      _ticker.start();
+    }
+  }
+
+  void _tick(Duration elapsed) {
+    final dt = ((elapsed - _last).inMicroseconds / 1e6).clamp(0.0, 0.032);
+    _last = elapsed;
+    final a = -_stiffness * _d - _damping * _v;
+    _v += a * dt;
+    _d = (_d + _v * dt).clamp(-_maxShift, _maxShift);
+    if (_d.abs() < 0.02 && _v.abs() < 0.3) {
+      _d = 0;
+      _v = 0;
+      _ticker.stop();
+    }
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_onScroll);
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final s = width / _w;
-    final coins = inside[step.clamp(0, inside.length - 1)];
-    final full = step >= inside.length - 1;
+    final step = widget.step.clamp(0, PiggyBank.inside.length - 1);
+    final coins = PiggyBank.inside[step];
+    final full = step == PiggyBank.inside.length - 1;
+    final from = step == 0
+        ? Size(PiggyBank.scaleFor(0).width * 0.95, PiggyBank.scaleFor(0).height * 0.95)
+        : PiggyBank.scaleFor(step - 1);
+    final to = PiggyBank.scaleFor(step);
+    final s = widget.width / PiggyBank.viewW;
+
     return ExcludeSemantics(
       child: SizedBox(
-        width: width,
-        height: _h * s,
+        width: widget.width,
+        height: PiggyBank.viewH * s,
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: 1),
-          duration: Motion.of(context, duration),
+          duration: Motion.of(context, PiggyBank.duration),
           builder: (context, t, _) {
-            // 0~0.45 동전이 입구로 / 0.42~0.6 저금통이 살짝 출렁 / 0.45~1 안의 동전이 하나씩 보임
-            final fall = _part(t, 0, 0.45);
-            final wobble = math.sin(_part(t, 0.42, 0.6) * math.pi);
+            // 0~0.42 동전이 입구로 / 0.4~0.9 저금통이 부풀어 지금 단계 크기로 / 0.45~1 안의 동전이 보임
+            final fall = _part(t, 0, 0.42);
+            final grow = Curves.easeOutBack.transform(_part(t, 0.4, 0.9));
+            final sx = _lerp(from.width, to.width, grow);
+            final sy = _lerp(from.height, to.height, grow);
             return Stack(
               clipBehavior: Clip.none,
               children: [
-                if (full)
-                  for (var i = 0; i < around.length; i++)
-                    around[i].build(s, _part(t, 0.55 + i * 0.06, 0.8 + i * 0.04), drop: 10),
                 Positioned.fill(
-                  child: Transform.scale(
-                    scaleX: 1 + 0.03 * wobble,
-                    scaleY: 1 - 0.04 * wobble,
-                    alignment: Alignment.bottomCenter,
+                  child: Transform(
+                    alignment: const Alignment(0, 0.86), // 발 밑을 기준으로 커진다
+                    transform: Matrix4.diagonal3Values(sx, sy, 1),
                     child: Stack(
+                      clipBehavior: Clip.none,
                       children: [
+                        if (full)
+                          for (var i = 0; i < PiggyBank.around.length; i++)
+                            PiggyBank.around[i].build(
+                              s,
+                              _part(t, 0.55 + i * 0.06, 0.8 + i * 0.04),
+                              drop: 10,
+                              shake: _d * 0.3 * _weight(i),
+                            ),
                         Positioned.fill(child: _svg('piggy_back')),
                         Positioned.fill(
                           child: ClipPath(
@@ -111,14 +200,17 @@ class PiggyBank extends StatelessWidget {
                                 for (var i = 0; i < coins.length; i++)
                                   coins[i].build(
                                     s,
-                                    _part(t, 0.45 + i * 0.025, 0.6 + i * 0.025),
+                                    _part(t, 0.45 + i * 0.02, 0.62 + i * 0.02),
                                     drop: 6,
-                                    opacity: 0.9,
+                                    opacity: 0.92,
+                                    // 위에 있는 동전일수록 더 출렁인다
+                                    shake: _d * _weight(i) * (1 + (145 - coins[i].y) / 120),
+                                    sway: i.isEven ? 1 : -1,
                                   ),
                                 // 분홍 막: 동전이 저금통 안에 비쳐 보이게
                                 Positioned.fill(
                                   child: ColoredBox(
-                                    color: const Color(0xFFF9C5CF).withValues(alpha: 0.28),
+                                    color: const Color(0xFFF9C5CF).withValues(alpha: 0.26),
                                   ),
                                 ),
                               ],
@@ -130,28 +222,8 @@ class PiggyBank extends StatelessWidget {
                     ),
                   ),
                 ),
-                // 입구로 들어가는 동전: 입구 아래로 내려간 만큼 잘려 안으로 사라진다
-                if (fall > 0 && fall < 1)
-                  Positioned(
-                    left: 0,
-                    top: -60 * s,
-                    width: width,
-                    height: (60 + slot.dy) * s,
-                    child: ClipRect(
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          _Coin(
-                            slot.dx,
-                            60 - 22 + Curves.easeIn.transform(fall) * (slot.dy + 13 + 22),
-                            26,
-                            (1 - fall) * 160,
-                            1,
-                          ).build(s, 1),
-                        ],
-                      ),
-                    ),
-                  ),
+                // 입구로 들어가는 동전: 뒤집히며 떨어지고, 입구 아래로 내려간 만큼 잘려 안으로 사라진다
+                if (fall > 0 && fall < 1) _fallingCoin(s, fall, from),
               ],
             );
           },
@@ -160,40 +232,94 @@ class PiggyBank extends StatelessWidget {
     );
   }
 
+  Widget _fallingCoin(double s, double fall, Size scale) {
+    // 입구는 발 밑(0.86 지점)을 기준으로 줄어든 저금통 위에 있다
+    final pivotY = PiggyBank.viewH * (1 + 0.86) / 2;
+    final slotY = pivotY - (pivotY - PiggyBank.slot.dy) * scale.height;
+    const lead = 60.0;
+    const size = 26.0;
+    final y = lead - 24 + Curves.easeIn.transform(fall) * (slotY + 14 + 24);
+    final flip = math.cos(fall * math.pi * 3).abs().clamp(0.18, 1.0);
+    return Positioned(
+      left: 0,
+      top: -lead * s,
+      width: widget.width,
+      height: (lead + slotY) * s,
+      child: ClipRect(
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: (PiggyBank.slot.dx - size / 2) * s,
+              top: (y - size / 2) * s,
+              width: size * s,
+              height: size * s,
+              child: Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.diagonal3Values(flip, 1, 1),
+                child: _svg('coin_front'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 동전마다 다른 무게 (0.6~1.1)
+  static double _weight(int i) => 0.6 + (i * 37 % 50) / 100;
+
+  static double _lerp(double a, double b, double t) => a + (b - a) * t;
+
   /// t가 [from, to] 구간에서 0→1로 가는 값
   static double _part(double t, double from, double to) =>
       ((t - from) / (to - from)).clamp(0.0, 1.0);
-
-  static Widget _svg(String name) =>
-      SvgPicture.asset('assets/illust/$name.svg', fit: BoxFit.contain);
 }
 
-/// 원화 동전 하나. [tilt]는 눕힌 정도 (1 앞면, 0에 가까울수록 옆으로 누움).
-class _Coin {
-  const _Coin(this.x, this.y, this.size, this.angle, this.tilt);
+Widget _svg(String name) => SvgPicture.asset('assets/illust/$name.svg', fit: BoxFit.contain);
+
+/// 동전을 보는 각도
+enum CoinView {
+  front('coin_front'),
+  tilt('coin_tilt'),
+  flat('coin_flat'),
+  side('coin_side');
+
+  const CoinView(this.asset);
+  final String asset;
+}
+
+/// 원화 동전 하나 (가운데 x, y, 크기, 기울기°, 보는 각도). 좌표는 200×170 그림 기준.
+class PiggyCoin {
+  const PiggyCoin(this.x, this.y, this.size, this.angle, this.view);
 
   final double x;
   final double y;
   final double size;
   final double angle;
-  final double tilt;
+  final CoinView view;
 
   /// [shown] 0→1 동안 위에서 [drop]만큼 내려앉으며 나타난다.
-  Widget build(double s, double shown, {double drop = 0, double opacity = 1}) {
+  /// [shake]만큼 아래로 밀리고 [sway] 쪽으로 조금 기운다 (스크롤 관성).
+  Widget build(
+    double s,
+    double shown, {
+    double drop = 0,
+    double opacity = 1,
+    double shake = 0,
+    double sway = 1,
+  }) {
     final d = size * s;
     return Positioned(
-      left: x * s - d / 2,
-      top: (y - drop * (1 - shown)) * s - d / 2,
+      left: (x + shake * 0.35 * sway) * s - d / 2,
+      top: (y - drop * (1 - shown) + shake) * s - d / 2,
       width: d,
       height: d,
       child: Opacity(
         opacity: opacity * shown,
         child: Transform.rotate(
-          angle: angle * math.pi / 180,
-          child: Transform.scale(
-            scaleY: tilt,
-            child: SvgPicture.asset('assets/illust/coin.svg'),
-          ),
+          angle: (angle + shake * 2.5 * sway) * math.pi / 180,
+          child: _svg(view.asset),
         ),
       ),
     );
@@ -206,7 +332,7 @@ class _BodyClipper extends CustomClipper<Path> {
 
   @override
   Path getClip(Size size) {
-    final k = size.width / PiggyBank._w;
+    final k = size.width / PiggyBank.viewW;
     return Path()
       ..moveTo(36 * k, 94 * k)
       ..cubicTo(34 * k, 60 * k, 64 * k, 40 * k, 104 * k, 41 * k)
