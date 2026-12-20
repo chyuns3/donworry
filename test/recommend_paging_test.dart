@@ -151,4 +151,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('아직 찾아본 말이 없어요'), findsOneWidget);
   });
+
+  testWidgets('분류 버튼은 골라도 크기가 같아 줄 수가 바뀌지 않는다 (360px, 큰 글씨)', (tester) async {
+    tester.view.physicalSize = const Size(360, 20000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final profile = ProfileProvider()
+      ..diagnose(age: 30, scores: {
+        'purpose': 1, 'period': 1, 'loss': 0, 'experience': 0, 'emergency': 2, 'share': 1,
+      });
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: profile),
+        ChangeNotifierProvider(create: (_) => FavoriteProvider()),
+        ChangeNotifierProvider(create: (_) => SearchProvider()),
+        ChangeNotifierProvider(create: (_) => BrowseProvider()),
+        ChangeNotifierProvider(create: (_) => ProductProvider(FakeRepository(products))),
+      ],
+      child: MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.3)),
+          child: child!,
+        ),
+        home: const Scaffold(body: RecommendScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final labels = ['예금', '적금', '입출금', '고위험', '전체보기'];
+    Size sizeOf(String l) => tester.getSize(
+        find.ancestor(of: findText(l), matching: find.byType(InkWell)).first);
+    Rect rowOf(String l) => tester.getRect(find
+        .ancestor(of: findText('전체보기'), matching: find.byType(Wrap))
+        .first);
+    final before = {for (final l in labels) l: sizeOf(l)};
+    final wrapBefore = rowOf('전체보기');
+
+    await tester.tap(findText('전체보기'));
+    await tester.pumpAndSettle();
+
+    for (final l in labels) {
+      expect(sizeOf(l), before[l], reason: '$l 버튼 크기가 바뀜');
+    }
+    expect(rowOf('전체보기').height, wrapBefore.height);
+    expect(tester.takeException(), isNull);
+  });
 }

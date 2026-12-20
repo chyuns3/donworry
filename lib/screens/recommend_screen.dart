@@ -390,7 +390,9 @@ class _ProductListState extends State<_ProductList> {
   }
 }
 
-/// 분류 버튼. 고르면 파랑, 아니면 회색 (두 상태 모두 같은 크기)
+/// 분류 버튼. 고르면 테두리·배경·굵은 글씨로 표시한다.
+/// 체크 아이콘을 붙이거나 굵기만 바꾸면 버튼이 넓어져 한 줄이 두 줄로 넘어가므로,
+/// 굵은 글씨 너비를 미리 잡아 두어 고르기 전후 크기가 같다.
 class _FilterChip extends StatelessWidget {
   const _FilterChip({required this.label, required this.selected, required this.onTap});
 
@@ -398,37 +400,51 @@ class _FilterChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  /// 굵은 글씨일 때의 너비. 고르기 전에도 이만큼 자리를 잡는다.
+  static double _width(BuildContext context, String text, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width.ceilToDouble();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final style = AppText.label.copyWith(fontSize: 15);
+    final bold = style.copyWith(fontWeight: FontWeight.w700);
     return Semantics(
       button: true,
       selected: selected,
       child: Material(
         color: selected ? AppColors.accentSoft : AppColors.surface,
         shape: StadiumBorder(
-          side: BorderSide(color: selected ? AppColors.accent : AppColors.lineStrong),
+          side: BorderSide(
+            color: selected ? AppColors.accent : AppColors.lineStrong,
+            width: 1.5,
+          ),
         ),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (selected) ...[
-                  const Icon(Icons.check, size: 16, color: AppColors.accent),
-                  const SizedBox(width: 4),
-                ],
-                Text(
-                  label,
-                  style: AppText.label.copyWith(
-                    fontSize: 15,
-                    color: selected ? AppColors.accent : AppColors.textSub,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
-              ],
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: _width(context, label, bold)),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: selected
+                    ? bold.copyWith(color: AppColors.accent)
+                    : style.copyWith(
+                        color: AppColors.textSub,
+                        fontWeight: FontWeight.w500,
+                      ),
+              ),
             ),
           ),
         ),
