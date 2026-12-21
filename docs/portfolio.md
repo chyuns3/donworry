@@ -42,12 +42,14 @@
 
 ## 13주 (11/26) — 실기기 · 디버그 · 릴리스
 
+수업 (강의 자료 w13_deck): 실기기 연결(USB·무선 디버깅, iPhone은 Mac + Xcode 필요), 실행 모드 3개(debug로 고치고 → profile로 확인 → release로 설치), 디버깅 사이클(재현 → 에러 두 줄 읽기 → 가설 1개 → 한 곳만 고치기 → 다시 실행 → 커밋), 자주 만나는 에러(RenderFlex overflow, dispose 뒤 setState, 실폰의 localhost, 릴리스에서만 빠지는 INTERNET 권한), 설치본의 이름·ID·버전·아이콘, 다른 사람이 폰으로 판정하는 개선 루프.
+
 | 칸 | 내용 |
 |---|---|
 | **1. 만든 것** | 수업 실습으로 VS Code에서 Flutter 앱 만들기를 연습했다. 실습 앱을 debug와 release로 빌드해 보고, 내 폰이 iPhone이라 Android 에뮬레이터에 APK를 설치했다. |
 | **2. 막힌 것** | Windows에서는 iPhone 빌드를 할 수 없었다. C 드라이브 용량이 부족해 Android SDK 설치가 멈췄다. |
 | **3. 해결** | 교수님께 확인받고 에뮬레이터 APK로 대신했다. SDK와 AVD를 D 드라이브로 옮겼다. |
-| **4. 다음** | 14주 멘토링에서 "iPhone이라 iOS 빌드가 안 된다"를 질문 → APK + 에뮬레이터로 결정 |
+| **4. 다음** | 14주 멘토링에서 "iPhone이라 iOS 빌드가 안 된다"를 질문 → APK + 에뮬레이터로 결정. 이 주에 배운 함정을 돈워리에 미리 넣었다: INTERNET 권한과 평문 허용을 `src/main` 매니페스트에(`android/app/src/main/AndroidManifest.xml:3`), 에뮬레이터 주소 10.0.2.2는 한 곳에서만(`lib/data/json_server_repository.dart:27`), 서버 응답 뒤 `mounted` 확인, 작은 화면·큰 글꼴 넘침 테스트(`test/small_screen_test.dart`), 동작 줄이기 존중. '한 번에 하나만 고치고 바로 커밋'은 AGENTS.md 규칙이 됐다. |
 | **5. 증거** | 수업 실습 캡처, APK 빌드 로그. 이 경험이 기말 AGENTS.md의 analyze → test → build apk 규칙이 됐다 |
 
 ## 14주 (12/3) — 기말 안내 · 멘토링 · 돈워리 시작
