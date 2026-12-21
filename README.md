@@ -4,7 +4,7 @@
 
 GAI3008-01 응용모바일프로그래밍 기말 프로젝트 · 개인 과제
 
-**발표 영상 (5분 29초, 30초 데모 포함):** 업로드 후 링크 추가 · **발표 자료:** [docs/presentation.pdf](docs/presentation.pdf) · **포트폴리오:** [docs/portfolio.md](docs/portfolio.md) · **리뷰 기록:** [docs/reviews.md](docs/reviews.md)
+**발표 영상 (5분 29초, 30초 데모 포함):** [YouTube 부분공개](https://www.youtube.com/watch?v=aGGcc-ap-CE) · **발표 자료:** [docs/presentation.pdf](docs/presentation.pdf) · **포트폴리오:** [docs/portfolio.md](docs/portfolio.md) · **리뷰 기록:** [docs/reviews.md](docs/reviews.md)
 
 > 정보 제공 목적이며 투자 권유가 아닙니다. 예금·적금은 금융감독원 공시, 파킹통장은 은행연합회 공시의 실제 금리이고, 투자 상품(ETF·주식·코인)은 예시입니다.
 

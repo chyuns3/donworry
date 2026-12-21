@@ -119,5 +119,5 @@
 | 흐름 | 완료 | 화면 5개 + 도구 5개 연결, 순서 바꾸기·비교·통계(금리 변화 포함)까지 |
 | 데이터 | 완료 | json-server 읽기(상품·통계)·쓰기(진단·관심 상품), 4상태. 12/20 finlife·ECOS 다시 받음, 금리 기록 5일치(12/10~12/20) |
 | 폰에서 | 완료 | BlueStacks(Android 13)에 APK 설치·실행 사진(docs/screenshots/09·10). 에뮬레이터와 달랐던 점: 세로 화면이 480보다 넓어 양옆이 비어서, 가로로 긴 화면에서만 너비를 막게 고침(`bd6b412`). 30초 데모는 발표 영상의 시연 장면 |
-| 알리기 | 진행 | 스토어 이미지(docs/store_page/, 12/21 지금 화면으로 다시 찍음)·등록정보와 출시 계획(docs/store-listing.md)·포트폴리오(docs/portfolio.md) 완료. 리뷰 3개(교수님·친구 2명) 받아 모두 고침(저금통·분류 버튼·색), docs/reviews.md에 기록. 발표 자료 docs/presentation.pdf. 내 목소리로 발표 영상 완성(5분 29초, 영상 도구는 저장소에서 뺌). 남은 것: YouTube 부분공개, 12/23 v2.0 태그 |
+| 알리기 | 진행 | 스토어 이미지(docs/store_page/, 12/21 지금 화면으로 다시 찍음)·등록정보와 출시 계획(docs/store-listing.md)·포트폴리오(docs/portfolio.md) 완료. 리뷰 3개(교수님·친구 2명) 받아 모두 고침(저금통·분류 버튼·색), docs/reviews.md에 기록. 발표 자료 docs/presentation.pdf. 내 목소리로 발표 영상 완성(5분 29초, 영상 도구는 저장소에서 뺌). YouTube 부분공개 업로드(https://www.youtube.com/watch?v=aGGcc-ap-CE). 남은 것: 12/23 v2.0 태그 |
 
