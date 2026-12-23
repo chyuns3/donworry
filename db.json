@@ -1,6 +1,6 @@
 {
   "meta": {
-    "asOf": "2026-12-20",
+    "asOf": "2026-12-23",
     "sample": false,
     "source": "금융감독원 금융상품통합비교공시 (금융상품한눈에)"
   },
@@ -829,6 +829,141 @@
       "providerColor": "#D7191F"
     },
     {
+      "id": "d-0010020-101272000057",
+      "name": "J정기예금 (만기지급식)",
+      "provider": "제주은행",
+      "providerCode": "0010020",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.15,
+      "baseRate": 2,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "saleLimits": [],
+      "firstCustomerOnly": false,
+      "firstCustomerBonus": false,
+      "onePerPerson": false,
+      "maxMonthly": null,
+      "conditions": [
+        "가입 대상: 실명의",
+        "우대 조건: 아래의 우대요건 충족시 최고 0.5%p 추가 우대",
+        "가입 방법: 영업점,인터넷,스마트폰"
+      ],
+      "providerGroup": "020000",
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.05
+        },
+        {
+          "date": "2026-12-23",
+          "rate": 4.15
+        }
+      ],
+      "market": {
+        "label": "은행 정기예금(1~2년) 평균",
+        "source": "한국은행 경제통계시스템(ECOS), 신규취급액 기준",
+        "points": [
+          {
+            "date": "2024-12-15",
+            "rate": 3.19
+          },
+          {
+            "date": "2025-01-15",
+            "rate": 3.06
+          },
+          {
+            "date": "2025-02-15",
+            "rate": 2.98
+          },
+          {
+            "date": "2025-03-15",
+            "rate": 2.89
+          },
+          {
+            "date": "2025-04-15",
+            "rate": 2.74
+          },
+          {
+            "date": "2025-05-15",
+            "rate": 2.65
+          },
+          {
+            "date": "2025-06-15",
+            "rate": 2.57
+          },
+          {
+            "date": "2025-07-15",
+            "rate": 2.52
+          },
+          {
+            "date": "2025-08-15",
+            "rate": 2.52
+          },
+          {
+            "date": "2025-09-15",
+            "rate": 2.55
+          },
+          {
+            "date": "2025-10-15",
+            "rate": 2.59
+          },
+          {
+            "date": "2025-11-15",
+            "rate": 2.85
+          },
+          {
+            "date": "2025-12-15",
+            "rate": 2.89
+          },
+          {
+            "date": "2026-01-15",
+            "rate": 2.85
+          },
+          {
+            "date": "2026-02-15",
+            "rate": 2.9
+          },
+          {
+            "date": "2026-03-15",
+            "rate": 2.95
+          },
+          {
+            "date": "2026-04-15",
+            "rate": 3.06
+          },
+          {
+            "date": "2026-05-15",
+            "rate": 3.1
+          },
+          {
+            "date": "2026-06-15",
+            "rate": 3.31
+          },
+          {
+            "date": "2026-07-15",
+            "rate": 3.49
+          },
+          {
+            "date": "2026-08-15",
+            "rate": 3.4
+          },
+          {
+            "date": "2026-09-15",
+            "rate": 3.58
+          },
+          {
+            "date": "2026-10-15",
+            "rate": 3.77
+          }
+        ]
+      },
+      "providerColor": "#0046FF"
+    },
+    {
       "id": "d-0010024-21001280",
       "name": "The든든예금(시즌2)",
       "provider": "경남은행",
@@ -1095,533 +1230,6 @@
       "providerColor": "#2C69A9"
     },
     {
-      "id": "d-0010020-101272000057",
-      "name": "J정기예금 (만기지급식)",
-      "provider": "제주은행",
-      "providerCode": "0010020",
-      "kind": "deposit",
-      "risk": 1,
-      "rate": 4.05,
-      "baseRate": 2,
-      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
-      "months": 12,
-      "minAge": null,
-      "maxAge": null,
-      "taxFreeEligible": true,
-      "saleLimits": [],
-      "firstCustomerOnly": false,
-      "firstCustomerBonus": false,
-      "onePerPerson": false,
-      "maxMonthly": null,
-      "conditions": [
-        "가입 대상: 실명의",
-        "우대 조건: 아래의 우대요건 충족시 최고 0.5%p 추가 우대",
-        "가입 방법: 영업점,인터넷,스마트폰"
-      ],
-      "providerGroup": "020000",
-      "rateHistory": [
-        {
-          "date": "2026-12-10",
-          "rate": 4.05
-        }
-      ],
-      "market": {
-        "label": "은행 정기예금(1~2년) 평균",
-        "source": "한국은행 경제통계시스템(ECOS), 신규취급액 기준",
-        "points": [
-          {
-            "date": "2024-12-15",
-            "rate": 3.19
-          },
-          {
-            "date": "2025-01-15",
-            "rate": 3.06
-          },
-          {
-            "date": "2025-02-15",
-            "rate": 2.98
-          },
-          {
-            "date": "2025-03-15",
-            "rate": 2.89
-          },
-          {
-            "date": "2025-04-15",
-            "rate": 2.74
-          },
-          {
-            "date": "2025-05-15",
-            "rate": 2.65
-          },
-          {
-            "date": "2025-06-15",
-            "rate": 2.57
-          },
-          {
-            "date": "2025-07-15",
-            "rate": 2.52
-          },
-          {
-            "date": "2025-08-15",
-            "rate": 2.52
-          },
-          {
-            "date": "2025-09-15",
-            "rate": 2.55
-          },
-          {
-            "date": "2025-10-15",
-            "rate": 2.59
-          },
-          {
-            "date": "2025-11-15",
-            "rate": 2.85
-          },
-          {
-            "date": "2025-12-15",
-            "rate": 2.89
-          },
-          {
-            "date": "2026-01-15",
-            "rate": 2.85
-          },
-          {
-            "date": "2026-02-15",
-            "rate": 2.9
-          },
-          {
-            "date": "2026-03-15",
-            "rate": 2.95
-          },
-          {
-            "date": "2026-04-15",
-            "rate": 3.06
-          },
-          {
-            "date": "2026-05-15",
-            "rate": 3.1
-          },
-          {
-            "date": "2026-06-15",
-            "rate": 3.31
-          },
-          {
-            "date": "2026-07-15",
-            "rate": 3.49
-          },
-          {
-            "date": "2026-08-15",
-            "rate": 3.4
-          },
-          {
-            "date": "2026-09-15",
-            "rate": 3.58
-          },
-          {
-            "date": "2026-10-15",
-            "rate": 3.77
-          }
-        ]
-      },
-      "providerColor": "#0046FF"
-    },
-    {
-      "id": "d-0010345-HK00012",
-      "name": "처음만난예금(모바일전용)",
-      "provider": "애큐온저축은행",
-      "providerCode": "0010345",
-      "kind": "deposit",
-      "risk": 1,
-      "rate": 4.3,
-      "baseRate": 3.9,
-      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
-      "months": 12,
-      "minAge": null,
-      "maxAge": null,
-      "taxFreeEligible": true,
-      "saleLimits": [],
-      "firstCustomerOnly": false,
-      "firstCustomerBonus": true,
-      "onePerPerson": false,
-      "maxMonthly": null,
-      "conditions": [
-        "가입 대상: 당행 정기예금 가입 이력이 없는 개인",
-        "우대 조건: 최고우대금리 : 0.4%",
-        "가입 방법: 스마트폰"
-      ],
-      "providerGroup": "030300",
-      "rateHistory": [
-        {
-          "date": "2026-12-10",
-          "rate": 4.3
-        }
-      ],
-      "market": {
-        "label": "저축은행 정기예금(1년) 평균",
-        "source": "한국은행 경제통계시스템(ECOS), 신규취급액 기준",
-        "points": [
-          {
-            "date": "2024-12-15",
-            "rate": 3.44
-          },
-          {
-            "date": "2025-01-15",
-            "rate": 3.3
-          },
-          {
-            "date": "2025-02-15",
-            "rate": 3.1
-          },
-          {
-            "date": "2025-03-15",
-            "rate": 2.98
-          },
-          {
-            "date": "2025-04-15",
-            "rate": 2.98
-          },
-          {
-            "date": "2025-05-15",
-            "rate": 2.98
-          },
-          {
-            "date": "2025-06-15",
-            "rate": 3.01
-          },
-          {
-            "date": "2025-07-15",
-            "rate": 3.02
-          },
-          {
-            "date": "2025-08-15",
-            "rate": 2.99
-          },
-          {
-            "date": "2025-09-15",
-            "rate": 2.98
-          },
-          {
-            "date": "2025-10-15",
-            "rate": 2.79
-          },
-          {
-            "date": "2025-11-15",
-            "rate": 2.75
-          },
-          {
-            "date": "2025-12-15",
-            "rate": 3.02
-          },
-          {
-            "date": "2026-01-15",
-            "rate": 3
-          },
-          {
-            "date": "2026-02-15",
-            "rate": 3.05
-          },
-          {
-            "date": "2026-03-15",
-            "rate": 3.22
-          },
-          {
-            "date": "2026-04-15",
-            "rate": 3.34
-          },
-          {
-            "date": "2026-05-15",
-            "rate": 3.39
-          },
-          {
-            "date": "2026-06-15",
-            "rate": 3.74
-          },
-          {
-            "date": "2026-07-15",
-            "rate": 4.21
-          },
-          {
-            "date": "2026-08-15",
-            "rate": 3.88
-          },
-          {
-            "date": "2026-09-15",
-            "rate": 3.81
-          },
-          {
-            "date": "2026-10-15",
-            "rate": 3.9
-          }
-        ]
-      },
-      "providerColor": "#6FC155"
-    },
-    {
-      "id": "d-0010345-HK00013",
-      "name": "다시만난예금(모바일전용)",
-      "provider": "애큐온저축은행",
-      "providerCode": "0010345",
-      "kind": "deposit",
-      "risk": 1,
-      "rate": 4.25,
-      "baseRate": 3.9,
-      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
-      "months": 12,
-      "minAge": null,
-      "maxAge": null,
-      "taxFreeEligible": true,
-      "saleLimits": [],
-      "firstCustomerOnly": false,
-      "firstCustomerBonus": false,
-      "onePerPerson": true,
-      "maxMonthly": null,
-      "conditions": [
-        "가입 대상: 개인",
-        "우대 조건: 최고우대금리 : 0.35%",
-        "가입 방법: 스마트폰"
-      ],
-      "providerGroup": "030300",
-      "rateHistory": [
-        {
-          "date": "2026-12-10",
-          "rate": 4.25
-        }
-      ],
-      "market": {
-        "label": "저축은행 정기예금(1년) 평균",
-        "source": "한국은행 경제통계시스템(ECOS), 신규취급액 기준",
-        "points": [
-          {
-            "date": "2024-12-15",
-            "rate": 3.44
-          },
-          {
-            "date": "2025-01-15",
-            "rate": 3.3
-          },
-          {
-            "date": "2025-02-15",
-            "rate": 3.1
-          },
-          {
-            "date": "2025-03-15",
-            "rate": 2.98
-          },
-          {
-            "date": "2025-04-15",
-            "rate": 2.98
-          },
-          {
-            "date": "2025-05-15",
-            "rate": 2.98
-          },
-          {
-            "date": "2025-06-15",
-            "rate": 3.01
-          },
-          {
-            "date": "2025-07-15",
-            "rate": 3.02
-          },
-          {
-            "date": "2025-08-15",
-            "rate": 2.99
-          },
-          {
-            "date": "2025-09-15",
-            "rate": 2.98
-          },
-          {
-            "date": "2025-10-15",
-            "rate": 2.79
-          },
-          {
-            "date": "2025-11-15",
-            "rate": 2.75
-          },
-          {
-            "date": "2025-12-15",
-            "rate": 3.02
-          },
-          {
-            "date": "2026-01-15",
-            "rate": 3
-          },
-          {
-            "date": "2026-02-15",
-            "rate": 3.05
-          },
-          {
-            "date": "2026-03-15",
-            "rate": 3.22
-          },
-          {
-            "date": "2026-04-15",
-            "rate": 3.34
-          },
-          {
-            "date": "2026-05-15",
-            "rate": 3.39
-          },
-          {
-            "date": "2026-06-15",
-            "rate": 3.74
-          },
-          {
-            "date": "2026-07-15",
-            "rate": 4.21
-          },
-          {
-            "date": "2026-08-15",
-            "rate": 3.88
-          },
-          {
-            "date": "2026-09-15",
-            "rate": 3.81
-          },
-          {
-            "date": "2026-10-15",
-            "rate": 3.9
-          }
-        ]
-      },
-      "providerColor": "#6FC155"
-    },
-    {
-      "id": "d-0010439-240009",
-      "name": "e-정기예금",
-      "provider": "MS저축은행",
-      "providerCode": "0010439",
-      "kind": "deposit",
-      "risk": 1,
-      "rate": 4.25,
-      "baseRate": 4.25,
-      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
-      "months": 12,
-      "minAge": null,
-      "maxAge": null,
-      "taxFreeEligible": true,
-      "saleLimits": [],
-      "firstCustomerOnly": false,
-      "firstCustomerBonus": false,
-      "onePerPerson": false,
-      "maxMonthly": null,
-      "conditions": [
-        "가입 대상: 인터넷뱅킹 및 스마트폰 뱅킹 신청자",
-        "가입 방법: 인터넷,스마트폰"
-      ],
-      "providerGroup": "030300",
-      "rateHistory": [
-        {
-          "date": "2026-12-10",
-          "rate": 4.11
-        },
-        {
-          "date": "2026-12-20",
-          "rate": 4.25
-        }
-      ],
-      "market": {
-        "label": "저축은행 정기예금(1년) 평균",
-        "source": "한국은행 경제통계시스템(ECOS), 신규취급액 기준",
-        "points": [
-          {
-            "date": "2024-12-15",
-            "rate": 3.44
-          },
-          {
-            "date": "2025-01-15",
-            "rate": 3.3
-          },
-          {
-            "date": "2025-02-15",
-            "rate": 3.1
-          },
-          {
-            "date": "2025-03-15",
-            "rate": 2.98
-          },
-          {
-            "date": "2025-04-15",
-            "rate": 2.98
-          },
-          {
-            "date": "2025-05-15",
-            "rate": 2.98
-          },
-          {
-            "date": "2025-06-15",
-            "rate": 3.01
-          },
-          {
-            "date": "2025-07-15",
-            "rate": 3.02
-          },
-          {
-            "date": "2025-08-15",
-            "rate": 2.99
-          },
-          {
-            "date": "2025-09-15",
-            "rate": 2.98
-          },
-          {
-            "date": "2025-10-15",
-            "rate": 2.79
-          },
-          {
-            "date": "2025-11-15",
-            "rate": 2.75
-          },
-          {
-            "date": "2025-12-15",
-            "rate": 3.02
-          },
-          {
-            "date": "2026-01-15",
-            "rate": 3
-          },
-          {
-            "date": "2026-02-15",
-            "rate": 3.05
-          },
-          {
-            "date": "2026-03-15",
-            "rate": 3.22
-          },
-          {
-            "date": "2026-04-15",
-            "rate": 3.34
-          },
-          {
-            "date": "2026-05-15",
-            "rate": 3.39
-          },
-          {
-            "date": "2026-06-15",
-            "rate": 3.74
-          },
-          {
-            "date": "2026-07-15",
-            "rate": 4.21
-          },
-          {
-            "date": "2026-08-15",
-            "rate": 3.88
-          },
-          {
-            "date": "2026-09-15",
-            "rate": 3.81
-          },
-          {
-            "date": "2026-10-15",
-            "rate": 3.9
-          }
-        ]
-      },
-      "providerColor": "#95C51B"
-    },
-    {
       "id": "d-0013351-240099",
       "name": "OK e-안심앱플러스정기예금6 (변동금리)",
       "provider": "OK저축은행",
@@ -1760,17 +1368,17 @@
       "providerColor": "#EC5E2A"
     },
     {
-      "id": "d-0010391-KJ0004A",
-      "name": "꿈 찾아 정기예금(비대면)",
-      "provider": "국제저축은행",
-      "providerCode": "0010391",
+      "id": "d-0010453-240016",
+      "name": "톡톡정기예금(비대면)",
+      "provider": "부림저축은행",
+      "providerCode": "0010453",
       "kind": "deposit",
       "risk": 1,
-      "rate": 4.22,
-      "baseRate": 4.22,
+      "rate": 4.23,
+      "baseRate": 4.23,
       "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
       "months": 12,
-      "minAge": 19,
+      "minAge": null,
       "maxAge": null,
       "taxFreeEligible": true,
       "saleLimits": [],
@@ -1779,18 +1387,22 @@
       "onePerPerson": false,
       "maxMonthly": null,
       "conditions": [
-        "가입 대상: 만 19세 이상의 개인",
-        "가입 방법: 스마트폰"
+        "가입 대상: 개인고객",
+        "가입 방법: 인터넷,스마트폰"
       ],
       "providerGroup": "030300",
       "rateHistory": [
         {
           "date": "2026-12-10",
+          "rate": 4.1
+        },
+        {
+          "date": "2026-12-12",
           "rate": 4.2
         },
         {
-          "date": "2026-12-17",
-          "rate": 4.22
+          "date": "2026-12-23",
+          "rate": 4.23
         }
       ],
       "market": {
@@ -1890,7 +1502,8 @@
             "rate": 3.9
           }
         ]
-      }
+      },
+      "providerColor": "#95C51B"
     },
     {
       "id": "d-0010478-240003",
@@ -2160,10 +1773,10 @@
       }
     },
     {
-      "id": "d-0010358-240025",
-      "name": "e-회전정기예금",
-      "provider": "HB저축은행",
-      "providerCode": "0010358",
+      "id": "d-0010508-02081",
+      "name": "회전E-정기예금",
+      "provider": "상상인플러스저축은행",
+      "providerCode": "0010508",
       "kind": "deposit",
       "risk": 1,
       "rate": 4.21,
@@ -2180,16 +1793,16 @@
       "maxMonthly": null,
       "conditions": [
         "가입 대상: 제한없음",
-        "가입 방법: 인터넷"
+        "가입 방법: 인터넷,스마트폰"
       ],
       "providerGroup": "030300",
       "rateHistory": [
         {
           "date": "2026-12-10",
-          "rate": 4.26
+          "rate": 4.13
         },
         {
-          "date": "2026-12-12",
+          "date": "2026-12-20",
           "rate": 4.21
         }
       ],
@@ -2290,7 +1903,410 @@
             "rate": 3.9
           }
         ]
-      }
+      },
+      "providerColor": "#00B9B3"
+    },
+    {
+      "id": "d-0010508-02082",
+      "name": "회전정기예금(비대면)",
+      "provider": "상상인플러스저축은행",
+      "providerCode": "0010508",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.21,
+      "baseRate": 4.21,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "saleLimits": [],
+      "firstCustomerOnly": false,
+      "firstCustomerBonus": false,
+      "onePerPerson": false,
+      "maxMonthly": null,
+      "conditions": [
+        "가입 대상: 제한없음",
+        "가입 방법: 스마트폰"
+      ],
+      "providerGroup": "030300",
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.13
+        },
+        {
+          "date": "2026-12-20",
+          "rate": 4.21
+        }
+      ],
+      "market": {
+        "label": "저축은행 정기예금(1년) 평균",
+        "source": "한국은행 경제통계시스템(ECOS), 신규취급액 기준",
+        "points": [
+          {
+            "date": "2024-12-15",
+            "rate": 3.44
+          },
+          {
+            "date": "2025-01-15",
+            "rate": 3.3
+          },
+          {
+            "date": "2025-02-15",
+            "rate": 3.1
+          },
+          {
+            "date": "2025-03-15",
+            "rate": 2.98
+          },
+          {
+            "date": "2025-04-15",
+            "rate": 2.98
+          },
+          {
+            "date": "2025-05-15",
+            "rate": 2.98
+          },
+          {
+            "date": "2025-06-15",
+            "rate": 3.01
+          },
+          {
+            "date": "2025-07-15",
+            "rate": 3.02
+          },
+          {
+            "date": "2025-08-15",
+            "rate": 2.99
+          },
+          {
+            "date": "2025-09-15",
+            "rate": 2.98
+          },
+          {
+            "date": "2025-10-15",
+            "rate": 2.79
+          },
+          {
+            "date": "2025-11-15",
+            "rate": 2.75
+          },
+          {
+            "date": "2025-12-15",
+            "rate": 3.02
+          },
+          {
+            "date": "2026-01-15",
+            "rate": 3
+          },
+          {
+            "date": "2026-02-15",
+            "rate": 3.05
+          },
+          {
+            "date": "2026-03-15",
+            "rate": 3.22
+          },
+          {
+            "date": "2026-04-15",
+            "rate": 3.34
+          },
+          {
+            "date": "2026-05-15",
+            "rate": 3.39
+          },
+          {
+            "date": "2026-06-15",
+            "rate": 3.74
+          },
+          {
+            "date": "2026-07-15",
+            "rate": 4.21
+          },
+          {
+            "date": "2026-08-15",
+            "rate": 3.88
+          },
+          {
+            "date": "2026-09-15",
+            "rate": 3.81
+          },
+          {
+            "date": "2026-10-15",
+            "rate": 3.9
+          }
+        ]
+      },
+      "providerColor": "#00B9B3"
+    },
+    {
+      "id": "d-0010560-C614010",
+      "name": "e- 회전정기예금",
+      "provider": "참저축은행",
+      "providerCode": "0010560",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.21,
+      "baseRate": 4.21,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": null,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "saleLimits": [],
+      "firstCustomerOnly": false,
+      "firstCustomerBonus": false,
+      "onePerPerson": false,
+      "maxMonthly": null,
+      "conditions": [
+        "가입 대상: 제한없음",
+        "가입 방법: 인터넷,스마트폰"
+      ],
+      "providerGroup": "030300",
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.3
+        },
+        {
+          "date": "2026-12-15",
+          "rate": 4.21
+        }
+      ],
+      "market": {
+        "label": "저축은행 정기예금(1년) 평균",
+        "source": "한국은행 경제통계시스템(ECOS), 신규취급액 기준",
+        "points": [
+          {
+            "date": "2024-12-15",
+            "rate": 3.44
+          },
+          {
+            "date": "2025-01-15",
+            "rate": 3.3
+          },
+          {
+            "date": "2025-02-15",
+            "rate": 3.1
+          },
+          {
+            "date": "2025-03-15",
+            "rate": 2.98
+          },
+          {
+            "date": "2025-04-15",
+            "rate": 2.98
+          },
+          {
+            "date": "2025-05-15",
+            "rate": 2.98
+          },
+          {
+            "date": "2025-06-15",
+            "rate": 3.01
+          },
+          {
+            "date": "2025-07-15",
+            "rate": 3.02
+          },
+          {
+            "date": "2025-08-15",
+            "rate": 2.99
+          },
+          {
+            "date": "2025-09-15",
+            "rate": 2.98
+          },
+          {
+            "date": "2025-10-15",
+            "rate": 2.79
+          },
+          {
+            "date": "2025-11-15",
+            "rate": 2.75
+          },
+          {
+            "date": "2025-12-15",
+            "rate": 3.02
+          },
+          {
+            "date": "2026-01-15",
+            "rate": 3
+          },
+          {
+            "date": "2026-02-15",
+            "rate": 3.05
+          },
+          {
+            "date": "2026-03-15",
+            "rate": 3.22
+          },
+          {
+            "date": "2026-04-15",
+            "rate": 3.34
+          },
+          {
+            "date": "2026-05-15",
+            "rate": 3.39
+          },
+          {
+            "date": "2026-06-15",
+            "rate": 3.74
+          },
+          {
+            "date": "2026-07-15",
+            "rate": 4.21
+          },
+          {
+            "date": "2026-08-15",
+            "rate": 3.88
+          },
+          {
+            "date": "2026-09-15",
+            "rate": 3.81
+          },
+          {
+            "date": "2026-10-15",
+            "rate": 3.9
+          }
+        ]
+      },
+      "providerColor": "#F20028"
+    },
+    {
+      "id": "d-0010560-C614011",
+      "name": "비대면 회전정기예금",
+      "provider": "참저축은행",
+      "providerCode": "0010560",
+      "kind": "deposit",
+      "risk": 1,
+      "rate": 4.21,
+      "baseRate": 4.21,
+      "summary": "12개월 동안 맡기면 만기에 이자를 받아요",
+      "months": 12,
+      "minAge": 19,
+      "maxAge": null,
+      "taxFreeEligible": true,
+      "saleLimits": [],
+      "firstCustomerOnly": false,
+      "firstCustomerBonus": false,
+      "onePerPerson": false,
+      "maxMonthly": null,
+      "conditions": [
+        "가입 대상: 만19세 이상 내국인(법인불가)",
+        "가입 방법: 스마트폰"
+      ],
+      "providerGroup": "030300",
+      "rateHistory": [
+        {
+          "date": "2026-12-10",
+          "rate": 4.3
+        },
+        {
+          "date": "2026-12-15",
+          "rate": 4.21
+        }
+      ],
+      "market": {
+        "label": "저축은행 정기예금(1년) 평균",
+        "source": "한국은행 경제통계시스템(ECOS), 신규취급액 기준",
+        "points": [
+          {
+            "date": "2024-12-15",
+            "rate": 3.44
+          },
+          {
+            "date": "2025-01-15",
+            "rate": 3.3
+          },
+          {
+            "date": "2025-02-15",
+            "rate": 3.1
+          },
+          {
+            "date": "2025-03-15",
+            "rate": 2.98
+          },
+          {
+            "date": "2025-04-15",
+            "rate": 2.98
+          },
+          {
+            "date": "2025-05-15",
+            "rate": 2.98
+          },
+          {
+            "date": "2025-06-15",
+            "rate": 3.01
+          },
+          {
+            "date": "2025-07-15",
+            "rate": 3.02
+          },
+          {
+            "date": "2025-08-15",
+            "rate": 2.99
+          },
+          {
+            "date": "2025-09-15",
+            "rate": 2.98
+          },
+          {
+            "date": "2025-10-15",
+            "rate": 2.79
+          },
+          {
+            "date": "2025-11-15",
+            "rate": 2.75
+          },
+          {
+            "date": "2025-12-15",
+            "rate": 3.02
+          },
+          {
+            "date": "2026-01-15",
+            "rate": 3
+          },
+          {
+            "date": "2026-02-15",
+            "rate": 3.05
+          },
+          {
+            "date": "2026-03-15",
+            "rate": 3.22
+          },
+          {
+            "date": "2026-04-15",
+            "rate": 3.34
+          },
+          {
+            "date": "2026-05-15",
+            "rate": 3.39
+          },
+          {
+            "date": "2026-06-15",
+            "rate": 3.74
+          },
+          {
+            "date": "2026-07-15",
+            "rate": 4.21
+          },
+          {
+            "date": "2026-08-15",
+            "rate": 3.88
+          },
+          {
+            "date": "2026-09-15",
+            "rate": 3.81
+          },
+          {
+            "date": "2026-10-15",
+            "rate": 3.9
+          }
+        ]
+      },
+      "providerColor": "#F20028"
     },
     {
       "id": "s-0010024-21001292",
@@ -4489,7 +4505,7 @@
     }
   ],
   "stats": {
-    "asOf": "2026-12-20",
+    "asOf": "2026-12-23",
     "source": "금융감독원 금융상품한눈에 12개월 예금·적금을 돈워리가 직접 계산",
     "n": 675,
     "excludedForKids": 15,
@@ -4501,7 +4517,7 @@
         "label": "은행 예금",
         "n": 39,
         "baseAvg": 3.16,
-        "baseMedian": 3.43,
+        "baseMedian": 3.39,
         "maxAvg": 3.67,
         "maxMedian": 3.75,
         "bonusAvg": 0.51,
@@ -4513,10 +4529,10 @@
         "group": "030300",
         "label": "저축은행 예금",
         "n": 323,
-        "baseAvg": 3.95,
+        "baseAvg": 3.93,
         "baseMedian": 4,
-        "maxAvg": 3.96,
-        "maxMedian": 4.01,
+        "maxAvg": 3.94,
+        "maxMedian": 4,
         "bonusAvg": 0.01,
         "bigBonusShare": 0.01
       },
@@ -4528,8 +4544,8 @@
         "n": 48,
         "baseAvg": 2.94,
         "baseMedian": 2.9,
-        "maxAvg": 4.02,
-        "maxMedian": 4,
+        "maxAvg": 4.01,
+        "maxMedian": 3.97,
         "bonusAvg": 1.08,
         "bigBonusShare": 0.4
       },
@@ -4549,20 +4565,20 @@
     ],
     "all": {
       "n": 675,
-      "baseAvg": 3.62,
+      "baseAvg": 3.61,
       "baseMedian": 3.9,
-      "maxAvg": 3.91,
-      "maxMedian": 4,
+      "maxAvg": 3.9,
+      "maxMedian": 3.95,
       "bonusAvg": 0.29,
       "bigBonusShare": 0.09
     },
     "picked": {
       "n": 32,
-      "baseAvg": 3.28,
+      "baseAvg": 3.3,
       "baseMedian": 3.06,
       "maxAvg": 5.83,
-      "maxMedian": 4.5,
-      "bonusAvg": 2.55,
+      "maxMedian": 4.47,
+      "bonusAvg": 2.53,
       "bigBonusShare": 0.66
     },
     "conditions": {
@@ -4586,7 +4602,7 @@
         "marketRate": 3.9,
         "marketMonth": "2026-10",
         "n": 323,
-        "aboveShare": 0.82
+        "aboveShare": 0.79
       },
       {
         "key": "savings-020000",
@@ -4613,14 +4629,23 @@
         "2026-12-12",
         "2026-12-15",
         "2026-12-17",
-        "2026-12-20"
+        "2026-12-20",
+        "2026-12-23"
       ],
       "sinceFirst": {
         "from": "2026-12-10",
         "n": 675,
-        "up": 63,
-        "down": 53,
+        "up": 61,
+        "down": 94,
         "topUp": [
+          {
+            "name": "정기예금",
+            "provider": "융창저축은행",
+            "kind": "deposit",
+            "before": 3.65,
+            "after": 4.03,
+            "diff": 0.38
+          },
           {
             "name": "iM함께예금",
             "provider": "아이엠뱅크",
@@ -4636,14 +4661,6 @@
             "before": 3.5,
             "after": 3.8,
             "diff": 0.3
-          },
-          {
-            "name": "정기예금",
-            "provider": "라온저축은행",
-            "kind": "deposit",
-            "before": 3.7,
-            "after": 3.9,
-            "diff": 0.2
           }
         ],
         "topDown": [
@@ -4664,20 +4681,20 @@
             "diff": -0.39
           },
           {
-            "name": "비대면정기예금",
-            "provider": "머스트삼일저축은행",
+            "name": "한투 알아서 중도해지안심정기예금",
+            "provider": "한국투자저축은행",
             "kind": "deposit",
-            "before": 4.2,
-            "after": 4,
-            "diff": -0.2
+            "before": 4,
+            "after": 3.7,
+            "diff": -0.3
           }
         ]
       },
       "sinceLast": {
-        "from": "2026-12-17",
+        "from": "2026-12-20",
         "n": 675,
-        "up": 31,
-        "down": 24
+        "up": 6,
+        "down": 71
       }
     },
     "marketSource": "한국은행 경제통계시스템(ECOS), 신규취급액 기준"
